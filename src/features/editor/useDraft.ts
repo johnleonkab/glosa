@@ -32,8 +32,12 @@ export function useDraft(
 
   useEffect(() => {
     let cancelled = false;
-    void drafts.get(loc).then((draft) => {
+    void drafts.get(loc).then((stored) => {
       if (cancelled) return;
+      // A draft identical to the saved file holds no changes (e.g. one left behind by an
+      // older version of Glosa right after saving). Drop it instead of reporting a conflict.
+      const draft = stored && stored.text === original ? null : stored;
+      if (stored && !draft) void drafts.discard(loc).then(refreshDraftList);
       setLoaded({ key, draft: draft ?? null });
       setText(draft?.text ?? null);
       setStatus(draft ? 'stored' : 'clean');

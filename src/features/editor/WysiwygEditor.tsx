@@ -134,6 +134,8 @@ export function WysiwygEditor({
       }, 250);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
+        // Nothing is pending any more: unmounting must not report this text again.
+        timer.current = undefined;
         onChangeRef.current(joinMarkdown(doc, e.getMarkdown()));
       }, SERIALIZE_DELAY_MS);
     },
@@ -144,6 +146,7 @@ export function WysiwygEditor({
     () => () => {
       if (timer.current !== undefined) {
         clearTimeout(timer.current);
+        timer.current = undefined;
         if (!editor.isDestroyed) onChangeRef.current(joinMarkdown(doc, editor.getMarkdown()));
       }
     },
