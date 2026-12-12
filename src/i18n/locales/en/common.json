@@ -25,7 +25,6 @@
     "grantAccess": "Give access to repositories",
     "manageAccess": "Manage access",
     "private": "Private",
-    "updated": "Updated {{date}}",
     "loadError": "We couldn't load your repositories."
   },
   "tree": {
@@ -37,7 +36,10 @@
     "unsaved": "Unsaved changes",
     "containsUnsaved": "Contains unsaved changes",
     "resize": "Resize the file list",
-    "focused": "(selected)"
+    "focused": "(selected)",
+    "newDocumentName": "Name of the new document",
+    "newFolderName": "Name of the new folder",
+    "renameLabel": "New name for {{name}}"
   },
   "editor": {
     "pickFile": "Pick a document from the list to start.",
@@ -142,17 +144,8 @@
   "create": {
     "newDocument": "New document",
     "newFolder": "New folder",
-    "documentTitle": "New document",
-    "folderTitle": "New folder",
-    "name": "Name",
-    "location": "Where",
-    "topLevel": "Top folder",
-    "documentNote": "The document is saved to GitHub when it is created, as a new $t(glossary:version.one).",
-    "folderNote": "The folder is saved to GitHub when it is created, as a new $t(glossary:version.one), even if it is empty.",
     "exists": "Something with that name already exists in that folder.",
     "error": "Couldn't create it. Please try again.",
-    "creating": "Creating…",
-    "confirm": "Create",
     "problem": {
       "empty": "Type a name.",
       "slash": "The name can't contain slashes (/ or \\). Choose the folder under \"Where\".",
@@ -170,6 +163,66 @@
   "commits": {
     "createDocument": "Create document {{path}}",
     "createFolder": "Create folder {{path}}",
-    "uploadImage": "Add image {{path}}"
+    "uploadImage": "Add image {{path}}",
+    "rename": "Rename {{from}} to {{to}}"
+  },
+  "rename": {
+    "error": "Couldn't rename. Please try again.",
+    "truncated": "This repository is too large to rename from here without losing files."
+  },
+  "settings": {
+    "title": "Settings",
+    "menu": "Account and settings for {{name}}",
+    "nav": {
+      "account": "Account",
+      "preferences": "Preferences"
+    },
+    "account": {
+      "title": "Account",
+      "subtitle": "Who you are in Glosa and which accounts are connected.",
+      "profile": "Profile",
+      "connected": "Connected accounts",
+      "session": "Session",
+      "githubConnected": "Connected as @{{login}}. Your documents are stored here.",
+      "githubMissing": "Connect it to open and save documents.",
+      "googleConnected": "Connected as {{email}}. Only used to sign in.",
+      "googleMissing": "Connect it to also sign in with Google.",
+      "googleUnavailable": "Google sign-in is not enabled on this Glosa installation.",
+      "manageRepos": "Manage repositories",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "confirm": "Are you sure?",
+      "githubDisconnectNote": "Without GitHub you can't open or save documents until you connect it again. Unsaved changes stay on this device.",
+      "githubDisconnectLast": "This is your only connected account: disconnecting it signs you out. Unsaved changes stay on this device.",
+      "lastAccount": "This is your only connected account: disconnecting it signs you out.",
+      "signOutNote": "Signs you out of Glosa in this browser. Unsaved changes stay on this device.",
+      "error": "Couldn't finish that. Please try again."
+    },
+    "preferences": {
+      "title": "Preferences",
+      "subtitle": "How Glosa looks and behaves on this device.",
+      "appearance": "Appearance",
+      "theme": "Theme",
+      "themeHint": "\"System\" follows your computer's light or dark mode.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "history": {
+    "title": "History",
+    "close": "Close history",
+    "resize": "Resize the history",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "current": "Current",
+    "unsaved": "$t(glossary:unsaved.One)",
+    "unsavedNote": "They are on this device. Save a $t(glossary:version.one) to add them to the history.",
+    "empty": "This file has no saved $t(glossary:version.other) yet.",
+    "untitled": "$t(glossary:version.One) without a description",
+    "loadMore": "Load earlier $t(glossary:version.other)",
+    "error": "Couldn't load the history.",
+    "openOnGitHub": "View this $t(glossary:version.one) on GitHub",
+    "renameNote": "If the file was renamed, its $t(glossary:version.other) from before the rename are not shown here."
   }
 }

@@ -14,7 +14,16 @@ export type GitHubClient = InstanceType<typeof Octokit>;
  * so expired tokens are refreshed transparently by the AuthProvider.
  */
 export function createGitHubClient(getToken: () => Promise<string>): GitHubClient {
-  const octokit = new Octokit({ userAgent: 'glosa' });
+  const octokit = new Octokit({
+    userAgent: 'glosa',
+    request: {
+      // GitHub sends `Cache-Control: max-age=60`, so browsers would reuse a stale file list for a
+      // minute after every change. "no-cache" revalidates with the ETag instead: unchanged data
+      // comes back as a cheap 304 (not counted against the rate limit), changes show at once.
+      fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+        fetch(input, { ...init, cache: 'no-cache' }),
+    },
+  });
   octokit.hook.before('request', async (options) => {
     options.headers.authorization = `Bearer ${await getToken()}`;
   });

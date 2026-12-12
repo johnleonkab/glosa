@@ -40,6 +40,13 @@ If you need a new token, add it to both files in the same change.
 | `on-ink`         | `#fbf8f2` | `#18160f` | Text on `ink` backgrounds                           |
 
 The three accent pigments (vermilion, verdigris, lapis) are the classic manuscript pigments.
+
+**File types.** Each file in the tree and in tabs shows its extension as a small mono tag
+(`MD`, `PNG`) colored from `--ext-1` … `--ext-8`: lapis, verdigris, ochre, teal, olive, umber,
+indigo, slate. The color comes from a stable hash of the extension, so the same extension always
+has the same color; Markdown is always `--ext-1`. There is deliberately no red in this palette:
+red means change. Every tag color meets WCAG AA on every surface, in both themes. Folders use the
+folder icon (open or closed); files without an extension use the plain page icon.
 Dark mode follows the OS (`prefers-color-scheme`). Both themes must keep body text at WCAG AA
 contrast or better; `ink-faint` is for non-essential text only.
 
@@ -67,9 +74,26 @@ Document text is set at a 68ch measure. Headings in documents use weight 500–6
 ## Space, shape, depth
 
 - 4px base grid (Tailwind's default spacing scale).
-- Radius: `rounded-sm` (2px) for almost everything, `rounded-md` (4px) for dialogs. No pills.
-- One shadow, `shadow-sheet`, only for modal dialogs (a sheet of paper lifted off the desk).
+- Corners are slightly rounded: noticeable, never soft or pill-shaped.
+
+  | Token          | Radius | Use                                              |
+  | -------------- | ------ | ------------------------------------------------ |
+  | `rounded-sm`   | 4px    | Buttons, inputs, selects, tags, tree rows, chips |
+  | `rounded-md`   | 6px    | Blocks: code, tables, images, tab tops           |
+  | `rounded-lg`   | 8px    | Dialogs and menus                                |
+  | `rounded-full` | —      | Status dots only                                 |
+
+- Anything with a visible border gets a radius (tables use separate borders so the frame can
+  round). Layout panes (sidebar, editor) stay square: they are the page, not objects on it.
+- One shadow, `shadow-sheet`, only for dialogs and menus (paper lifted off the desk).
 - Borders are 1px hairlines in `rule`. The current file and notices use a 2px left rule.
+
+## Icons
+
+A tiny in-house set in `src/ui/icons.tsx`: 16px grid, 1.5px stroke, round caps and joins,
+`currentColor`. Use an icon only where it identifies an action faster than a word (create
+document, create folder); always next to a text label or with an accessible name.
+Never add an icon library.
 
 ## Layout
 
@@ -112,7 +136,7 @@ Color transitions of 100ms on hover. Nothing slides, bounces or fades in.
 - No purple, blue-to-purple or any gradients. No glassmorphism or blur.
 - No Inter, Roboto, system-ui as the brand font, and no default Tailwind palette.
 - No centered hero cards, no grids of identical feature cards, no "bento" layouts.
-- No emoji or illustrations in the UI. No icon libraries "just in case".
+- No emoji or illustrations in the UI. No icon libraries; only the in-house set, only where needed.
 - No toasts for important information: put it inline, where it applies.
 - No shadows on cards, buttons or the sidebar.
 - No Git words in the UI (commit, branch, merge, pull request, push). Use the glossary.

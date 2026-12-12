@@ -30,11 +30,26 @@
   --verdigris-wash: #dbe9dc;
   --lapis: #2b4c8c; /* links and focus */
   --on-ink: #fbf8f2;
+
+  /* File-type colors: muted pigments, never red (red means change). AA on every surface. */
+  --ext-1: #2b4c8c; /* lapis */
+  --ext-2: #28603d; /* verdigris */
+  --ext-3: #754e0a; /* ochre */
+  --ext-4: #1d6163; /* teal */
+  --ext-5: #56601a; /* olive */
+  --ext-6: #6b4a2b; /* umber */
+  --ext-7: #45507a; /* indigo */
+  --ext-8: #4b535e; /* slate */
 }
 
-/* Dark theme: ink-black page, lamp-lit text. */
+/*
+ * Dark theme: ink-black page, lamp-lit text.
+ * Follows the system unless the person picked a theme in Settings (data-theme on <html>).
+ * The variables are listed twice because CSS can't share a block between a media query and a
+ * selector; keep both lists identical.
+ */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --paper: #18160f;
     --paper-raised: #211e17;
@@ -50,7 +65,47 @@
     --verdigris-wash: #1d2e22;
     --lapis: #8eaee6;
     --on-ink: #18160f;
+
+    --ext-1: #8eaee6;
+    --ext-2: #7fb68f;
+    --ext-3: #d6a54a;
+    --ext-4: #6fbcbc;
+    --ext-5: #b5bd62;
+    --ext-6: #c9a27a;
+    --ext-7: #a8b2dc;
+    --ext-8: #a8b0ba;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #18160f;
+  --paper-raised: #211e17;
+  --paper-sunken: #12100b;
+  --rule: #353026;
+  --rule-strong: #4d473a;
+  --ink: #ebe4d4;
+  --ink-muted: #a59e8e;
+  --ink-faint: #7a7364;
+  --rubric: #e06a4f;
+  --rubric-wash: #3a1f17;
+  --verdigris: #7fb68f;
+  --verdigris-wash: #1d2e22;
+  --lapis: #8eaee6;
+  --on-ink: #18160f;
+
+  --ext-1: #8eaee6;
+  --ext-2: #7fb68f;
+  --ext-3: #d6a54a;
+  --ext-4: #6fbcbc;
+  --ext-5: #b5bd62;
+  --ext-6: #c9a27a;
+  --ext-7: #a8b2dc;
+  --ext-8: #a8b0ba;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 @theme {
@@ -76,8 +131,11 @@
   --text-display: 2.75rem;
   --text-display--line-height: 1.05;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  /* Slightly rounded: noticeable, never soft. */
+  --radius-sm: 4px; /* buttons, inputs, tags, tree rows */
+  --radius-md: 6px; /* blocks: code, tables, images, notices */
+  --radius-lg: 8px; /* dialogs, menus */
+  --radius-full: 9999px; /* status dots only */
 
   --shadow-sheet: 0 1px 0 var(--rule), 0 12px 32px -12px rgb(30 27 22 / 0.28);
 

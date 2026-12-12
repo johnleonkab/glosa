@@ -1,9 +1,18 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isEditable } from '../../core/files.ts';
 import { FOLDER_KEEP_FILE } from '../../core/github/api.ts';
 import type { TreeNode } from '../../core/github/types.ts';
+import { FileTypeBadge } from '../../ui/FileTypeBadge';
+import { ChevronIcon, FolderIcon, FolderOpenIcon } from '../../ui/icons';
+import { InlineNameInput } from './InlineNameInput';
+
+export interface PendingCreate {
+  kind: 'document' | 'folder';
+  /** Folder that will contain the new item ('' is the top level). */
+  parent: string;
+}
 
 interface FileTreeProps {
   nodes: TreeNode[];
@@ -19,6 +28,17 @@ interface FileTreeProps {
   changed: ReadonlySet<string>;
   hrefFor: (path: string) => string;
   onNavigate?: () => void;
+
+  /** A new item being named in place. */
+  pendingCreate: PendingCreate | null;
+  onSubmitCreate: (name: string) => Promise<string | null>;
+  onCancelCreate: () => void;
+
+  /** The item being renamed in place (double click or F2). */
+  renamingPath: string | null;
+  onStartRename: (path: string) => void;
+  onSubmitRename: (path: string, name: string) => Promise<string | null>;
+  onCancelRename: () => void;
 }
 
 function ancestorsOf(path: string | undefined): string[] {
@@ -32,16 +52,27 @@ function hasChangedInside(dir: string, changed: ReadonlySet<string>): boolean {
   return false;
 }
 
+const indentFor = (depth: number) => ({ paddingLeft: `${0.75 + depth * 0.875}rem` });
+
 export function FileTree(props: FileTreeProps) {
   const { nodes, currentPath, focusedPath, onFocusItem, changed, hrefFor, onNavigate } = props;
+  const { pendingCreate, onSubmitCreate, onCancelCreate } = props;
+  const { renamingPath, onStartRename, onSubmitRename, onCancelRename } = props;
   const { t } = useTranslation();
   const [open, setOpen] = useState(() => new Set(ancestorsOf(focusedPath)));
-  const [shownPath, setShownPath] = useState(focusedPath);
+  const [revealed, setRevealed] = useState<string | undefined>(focusedPath);
 
-  // When another item comes into focus, reveal it (React's "adjust state on prop change").
-  if (focusedPath !== shownPath) {
-    setShownPath(focusedPath);
-    const missing = ancestorsOf(focusedPath).filter((p) => !open.has(p));
+  // Reveal the focused item, and open the folder a new item is being created in
+  // (React's "adjust state on prop change" pattern).
+  const reveal = pendingCreate
+    ? `${pendingCreate.parent}/` // trailing slash: also open the folder itself
+    : focusedPath;
+  if (reveal !== revealed) {
+    setRevealed(reveal);
+    const wanted = pendingCreate
+      ? [...ancestorsOf(pendingCreate.parent), pendingCreate.parent].filter(Boolean)
+      : ancestorsOf(focusedPath);
+    const missing = wanted.filter((p) => !open.has(p));
     if (missing.length > 0) setOpen(new Set([...open, ...missing]));
   }
 
@@ -59,10 +90,54 @@ export function FileTree(props: FileTreeProps) {
     });
   };
 
-  const render = (list: TreeNode[], depth: number) => (
+  const renameKey = (path: string) => (e: KeyboardEvent) => {
+    if (e.key === 'F2') {
+      e.preventDefault();
+      onStartRename(path);
+    }
+  };
+
+  const pendingRow = (parent: string, depth: number) =>
+    pendingCreate?.parent === parent ? (
+      <li key="__pending__">
+        <InlineNameInput
+          initial=""
+          label={
+            pendingCreate.kind === 'folder' ? t('tree.newFolderName') : t('tree.newDocumentName')
+          }
+          glyph={pendingCreate.kind === 'folder' ? <FolderIcon /> : null}
+          style={indentFor(depth)}
+          onSubmit={onSubmitCreate}
+          onCancel={onCancelCreate}
+        />
+      </li>
+    ) : null;
+
+  const render = (list: TreeNode[], depth: number, parent: string) => (
     <ul className="space-y-px">
+      {pendingRow(parent, depth)}
       {list.map((node) => {
-        const indent = { paddingLeft: `${0.75 + depth * 0.875}rem` };
+        const indent = indentFor(depth);
+
+        if (node.path === renamingPath) {
+          return (
+            <li key={node.path}>
+              <InlineNameInput
+                initial={node.name}
+                label={t('tree.renameLabel', { name: node.name })}
+                selectStem={node.kind === 'file'}
+                glyph={node.kind === 'dir' ? <FolderIcon /> : <FileTypeBadge name={node.name} />}
+                style={indent}
+                onSubmit={(name) => onSubmitRename(node.path, name)}
+                onCancel={onCancelRename}
+              />
+              {node.kind === 'dir' &&
+                open.has(node.path) &&
+                render(node.children, depth + 1, node.path)}
+            </li>
+          );
+        }
+
         if (node.kind === 'dir') {
           const expanded = open.has(node.path);
           const dirty = hasChangedInside(node.path, changed);
@@ -76,15 +151,29 @@ export function FileTree(props: FileTreeProps) {
                   toggle(node.path);
                   onFocusItem(node.path);
                 }}
+                onDoubleClick={() => {
+                  onStartRename(node.path);
+                }}
+                onKeyDown={renameKey(node.path)}
                 style={indent}
                 className={[
-                  'flex w-full items-center gap-1.5 rounded-sm py-1 pr-2 text-left hover:bg-paper hover:text-ink',
+                  'flex w-full items-center gap-1 rounded-sm py-1 pr-2 text-left hover:bg-paper hover:text-ink',
                   focused ? 'text-ink' : 'text-ink-muted',
                   focusRing(node.path),
                 ].join(' ')}
               >
-                <span aria-hidden="true" className="w-3 font-mono text-meta text-ink-faint">
-                  {expanded ? '−' : '+'}
+                <span
+                  aria-hidden="true"
+                  className="flex w-3 shrink-0 justify-center text-ink-faint"
+                >
+                  <ChevronIcon
+                    width={12}
+                    height={12}
+                    className={`transition-transform duration-100 ${expanded ? 'rotate-90' : ''}`}
+                  />
+                </span>
+                <span aria-hidden="true" className="flex w-7 shrink-0 items-center text-ink-muted">
+                  {expanded ? <FolderOpenIcon /> : <FolderIcon />}
                 </span>
                 <span className="flex-1 truncate">{node.name}</span>
                 {focusNote(node.path)}
@@ -96,10 +185,11 @@ export function FileTree(props: FileTreeProps) {
                   />
                 )}
               </button>
-              {expanded && render(node.children, depth + 1)}
+              {expanded && render(node.children, depth + 1, node.path)}
             </li>
           );
         }
+
         if (node.name === FOLDER_KEEP_FILE) return null;
         const editable = isEditable(node.path);
         const current = node.path === currentPath;
@@ -112,18 +202,24 @@ export function FileTree(props: FileTreeProps) {
                 onFocusItem(node.path);
                 onNavigate?.();
               }}
+              onDoubleClick={(e) => {
+                e.preventDefault();
+                onStartRename(node.path);
+              }}
+              onKeyDown={renameKey(node.path)}
               aria-current={current ? 'page' : undefined}
               title={editable ? undefined : t('tree.readOnly')}
               style={indent}
               className={[
-                'flex items-center gap-1.5 rounded-sm border-l-2 py-1 pr-2',
+                'flex items-center gap-1 rounded-sm border-l-2 py-1 pr-2',
                 // Red rule: the document open in the editor. Focus adds the lapis frame.
                 current ? 'border-rubric' : 'border-transparent hover:bg-paper hover:text-ink',
                 editable ? 'text-ink' : 'text-ink-faint',
                 focusRing(node.path),
               ].join(' ')}
             >
-              <span aria-hidden="true" className="w-3" />
+              <span aria-hidden="true" className="w-3 shrink-0" />
+              <FileTypeBadge name={node.name} />
               <span className={`flex-1 truncate ${editable ? 'font-medium' : ''}`}>
                 {node.name}
               </span>
@@ -143,5 +239,5 @@ export function FileTree(props: FileTreeProps) {
     </ul>
   );
 
-  return render(nodes, 0);
+  return render(nodes, 0, '');
 }

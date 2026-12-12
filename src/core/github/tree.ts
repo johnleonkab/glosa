@@ -1,10 +1,15 @@
-import type { TreeDir, TreeNode } from './types.ts';
+import type { BlobMode, TreeDir, TreeFile, TreeNode } from './types.ts';
 
 export interface FlatEntry {
   path: string;
   type: 'blob' | 'tree' | 'commit';
   sha: string;
   size?: number;
+  mode?: string;
+}
+
+function toBlobMode(mode: string | undefined): BlobMode {
+  return mode === '100755' || mode === '120000' ? mode : '100644';
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -45,6 +50,7 @@ export function buildTree(entries: readonly FlatEntry[]): TreeNode[] {
         path: entry.path,
         sha: entry.sha,
         size: entry.size ?? 0,
+        mode: toBlobMode(entry.mode),
       });
     }
     // 'commit' entries are git submodules; Glosa ignores them for now.
@@ -61,4 +67,47 @@ export function findFile(nodes: readonly TreeNode[], path: string): TreeNode | u
       return findFile(node.children, path);
   }
   return undefined;
+}
+
+/** Every file at or under a path (a file, or all files inside a folder, at any depth). */
+export function filesUnder(nodes: readonly TreeNode[], path: string): TreeFile[] {
+  const node = findFile(nodes, path);
+  if (!node) return [];
+  if (node.kind === 'file') return [node];
+  const out: TreeFile[] = [];
+  const walk = (list: readonly TreeNode[]) => {
+    for (const n of list) {
+      if (n.kind === 'file') out.push(n);
+      else walk(n.children);
+    }
+  };
+  walk(node.children);
+  return out;
+}
+
+export interface MoveEntry {
+  path: string;
+  mode: BlobMode;
+  type: 'blob';
+  /** null deletes the path. */
+  sha: string | null;
+}
+
+/**
+ * Tree entries that move a file or folder from one path to another in a single commit:
+ * each file is added at its new path (same content) and removed from the old one.
+ */
+export function buildMoveEntries(
+  nodes: readonly TreeNode[],
+  from: string,
+  to: string,
+): MoveEntry[] {
+  const files = filesUnder(nodes, from);
+  return files.flatMap((file) => {
+    const target = to + file.path.slice(from.length);
+    return [
+      { path: target, mode: file.mode, type: 'blob' as const, sha: file.sha },
+      { path: file.path, mode: file.mode, type: 'blob' as const, sha: null },
+    ];
+  });
 }

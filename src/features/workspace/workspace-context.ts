@@ -8,10 +8,11 @@ import { mimeForImage } from '../../core/files.ts';
 import {
   createDocument as apiCreateDocument,
   createFolder as apiCreateFolder,
+  commitTreeChanges,
   getFile,
   uploadAsset,
 } from '../../core/github/api.ts';
-import { findFile } from '../../core/github/tree.ts';
+import { buildMoveEntries, findFile } from '../../core/github/tree.ts';
 import type { FileContent, RepoRef, RepoTree } from '../../core/github/types.ts';
 import {
   assetFileName,
@@ -34,6 +35,16 @@ export const IMAGE_TYPES = [
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Uploaded images go to this folder, next to the document that uses them. */
 export const ASSET_FOLDER = 'assets';
+
+export class RenameError extends Error {
+  /** truncated: the repository is too large to list every file inside the folder. */
+  readonly reason: 'truncated' | 'missing';
+  constructor(reason: RenameError['reason']) {
+    super(`Rename refused: ${reason}`);
+    this.name = 'RenameError';
+    this.reason = reason;
+  }
+}
 
 export class UploadError extends Error {
   readonly reason: 'type' | 'size';
@@ -61,6 +72,8 @@ export interface WorkspaceActions {
   createDocument: (folder: string, name: string) => Promise<string>;
   /** Returns the new folder's path. */
   createFolder: (folder: string, name: string) => Promise<string>;
+  /** Renames a file or folder in one version. Returns the new path. */
+  rename: (path: string, newName: string) => Promise<string>;
   uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
   /** Turns an image path written in a document into something an <img> can show. */
   resolveImage: (documentPath: string, src: string) => Promise<string | null>;
@@ -75,7 +88,7 @@ export function useWorkspace(): WorkspaceActions {
 }
 
 export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceActions {
-  const { github } = usePlatform();
+  const { github, drafts } = usePlatform();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   // Images uploaded in this session, by path, so they show before the tree refreshes.
@@ -86,6 +99,16 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
     const ref = { owner, repo: name };
     const treeKey = queryKeys.tree(ref, branch);
     const refreshTree = () => queryClient.invalidateQueries({ queryKey: treeKey });
+
+    /** Refreshes the file list until a new path shows up (GitHub can take a moment). */
+    const waitForPath = async (path: string) => {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        await refreshTree();
+        const tree = queryClient.getQueryData<RepoTree>(treeKey);
+        if (tree && findFile(tree.root, path)) return;
+        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+      }
+    };
 
     return {
       repo: ref,
@@ -100,7 +123,7 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           text: `# ${titleFromFileName(file)}\n`,
           message: t('commits.createDocument', { path }),
         });
-        await refreshTree();
+        await waitForPath(path);
         return path;
       },
 
@@ -111,8 +134,28 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           branch,
           message: t('commits.createFolder', { path }),
         });
-        await refreshTree();
+        await waitForPath(path);
         return path;
+      },
+
+      async rename(path, newName) {
+        const tree = queryClient.getQueryData<RepoTree>(treeKey);
+        // With a truncated listing some files inside a folder would be left behind.
+        if (tree?.truncated) throw new RenameError('truncated');
+        const entries = tree
+          ? buildMoveEntries(tree.root, path, joinPath(dirname(path), newName))
+          : [];
+        if (entries.length === 0) throw new RenameError('missing');
+        const target = joinPath(dirname(path), newName);
+        await commitTreeChanges(github, ref, {
+          branch,
+          entries,
+          message: t('commits.rename', { from: path, to: target }),
+        });
+        await drafts.move(ref, branch, path, target);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(ref, branch) });
+        await waitForPath(target);
+        return target;
       },
 
       async uploadImage(file, documentPath) {
@@ -154,5 +197,5 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         return `data:${mimeForImage(path)};base64,${content.base64}`;
       },
     };
-  }, [github, queryClient, t, owner, name, branch]);
+  }, [github, drafts, queryClient, t, owner, name, branch]);
 }

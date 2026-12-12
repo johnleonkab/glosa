@@ -7,7 +7,11 @@ const SIDEBAR_DEFAULT = 288;
 
 const clampWidth = (w: number) => Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, Math.round(w)));
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 interface UiState {
+  theme: ThemePreference;
+  setTheme: (theme: ThemePreference) => void;
   sidebarOpen: boolean;
   sidebarWidth: number;
   setSidebarOpen: (open: boolean) => void;
@@ -18,6 +22,10 @@ interface UiState {
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
+      theme: 'system',
+      setTheme: (theme) => {
+        set({ theme });
+      },
       sidebarOpen: false,
       sidebarWidth: SIDEBAR_DEFAULT,
       setSidebarOpen: (sidebarOpen) => {
@@ -30,7 +38,8 @@ export const useUiStore = create<UiState>()(
     {
       name: 'glosa.ui',
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ sidebarWidth: s.sidebarWidth }),
+      // public/theme-init.js reads `theme` from this same key before the app loads.
+      partialize: (s) => ({ sidebarWidth: s.sidebarWidth, theme: s.theme }),
     },
   ),
 );

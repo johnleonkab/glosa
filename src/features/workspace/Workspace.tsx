@@ -4,34 +4,28 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
 import { isEditable } from '../../core/files.ts';
 import { findFile } from '../../core/github/tree.ts';
-import type { TreeNode } from '../../core/github/types.ts';
-import { dirname } from '../../core/paths.ts';
-import { useOpenTabs, useTabsStore } from '../../state/tabs';
+import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '../../core/paths.ts';
+import { useOpenTabs, useTabsStore, workspaceKeyOf } from '../../state/tabs';
 import { useUiStore } from '../../state/ui';
 import { Button } from '../../ui/Button';
+import { DocumentIcon, FolderIcon, PlusIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
 import { EditorPane } from '../editor/EditorPane';
-import { FileTree } from '../file-tree/FileTree';
+import { FileTree, type PendingCreate } from '../file-tree/FileTree';
 import { AppHeader } from './AppHeader';
-import { CreateDialog, type CreateKind } from './CreateDialog';
 import { EmptyState } from './EmptyState';
 import { SidebarResizer } from './SidebarResizer';
 import { TabBar } from './TabBar';
-import { WorkspaceContext, useWorkspaceActions } from './workspace-context';
+import {
+  RenameError,
+  WorkspaceContext,
+  isAlreadyExists,
+  useWorkspaceActions,
+} from './workspace-context';
 
 const NO_CHANGES: ReadonlySet<string> = new Set();
-
-function listFolders(nodes: TreeNode[], out: string[] = ['']): string[] {
-  for (const node of nodes) {
-    if (node.kind === 'dir') {
-      out.push(node.path);
-      listFolders(node.children, out);
-    }
-  }
-  return out;
-}
 
 /** A stable, valid id for a tab panel. */
 const panelId = (path: string) => `panel-${encodeURIComponent(path).replace(/%/g, '_')}`;
@@ -53,13 +47,15 @@ export function Workspace() {
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
   const sidebarWidth = useUiStore((s) => s.sidebarWidth);
 
-  const workspaceKey = `${owner}/${repo}@${branch ?? ''}`;
+  const workspaceKey = workspaceKeyOf(ref, branch ?? '');
   const tabs = useOpenTabs(workspaceKey);
   const openTab = useTabsStore((s) => s.open);
   const closeTab = useTabsStore((s) => s.close);
+  const renameTab = useTabsStore((s) => s.rename);
   const pruneTabs = useTabsStore((s) => s.prune);
 
-  const [creating, setCreating] = useState<CreateKind | null>(null);
+  const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
+  const [renamingPath, setRenamingPath] = useState<string | null>(null);
 
   // The item in focus in the file tree: the last folder clicked or file opened.
   // Opening a document (from the tree, a tab or a link) puts it in focus.
@@ -111,6 +107,70 @@ export function Workspace() {
         : '';
 
   const exists = (path: string) => (root ? findFile(root, path) !== undefined : false);
+
+  /** Starts naming a new item in place, inside the focused folder (or the focused file's). */
+  const startCreate = (kind: PendingCreate['kind']) => {
+    setRenamingPath(null);
+    setPendingCreate({ kind, parent: focusedFolder });
+    setSidebarOpen(true);
+  };
+
+  const nameProblem = (name: string): string | null => {
+    const problem = checkName(name);
+    return problem ? t(`create.problem.${problem}`) : null;
+  };
+
+  const submitCreate = async (name: string): Promise<string | null> => {
+    if (!pendingCreate) return null;
+    const { kind, parent } = pendingCreate;
+    const problem = nameProblem(name);
+    if (problem) return problem;
+    const fileName = kind === 'document' ? withMarkdownExtension(name) : name.trim();
+    if (exists(joinPath(parent, fileName))) return t('create.exists');
+    try {
+      if (kind === 'document') {
+        const path = await actions.createDocument(parent, name);
+        setPendingCreate(null);
+        void navigate(hrefFor(path));
+      } else {
+        const path = await actions.createFolder(parent, name);
+        setPendingCreate(null);
+        // A new folder comes into focus, so the next item is created inside it.
+        setFocused(path);
+      }
+      return null;
+    } catch (error) {
+      return isAlreadyExists(error) ? t('create.exists') : t('create.error');
+    }
+  };
+
+  const submitRename = async (path: string, name: string): Promise<string | null> => {
+    const problem = nameProblem(name);
+    if (problem) return problem;
+    const node = root ? findFile(root, path) : undefined;
+    // Markdown documents stay Markdown: "plan" becomes "plan.md".
+    const newName =
+      node?.kind === 'file' && isEditable(path) ? withMarkdownExtension(name) : name.trim();
+    if (newName === basename(path)) {
+      setRenamingPath(null);
+      return null;
+    }
+    if (exists(joinPath(dirname(path), newName))) return t('create.exists');
+    try {
+      const target = await actions.rename(path, newName);
+      const moved = (p: string) =>
+        p === path || p.startsWith(`${path}/`) ? target + p.slice(path.length) : p;
+      renameTab(workspaceKey, path, target);
+      setFocused((f) => (f ? moved(f) : f));
+      setRenamingPath(null);
+      if (filePath && moved(filePath) !== filePath) void navigate(hrefFor(moved(filePath)));
+      return null;
+    } catch (error) {
+      if (error instanceof RenameError && error.reason === 'truncated')
+        return t('rename.truncated');
+      return t('rename.error');
+    }
+  };
 
   return (
     <WorkspaceContext value={actions}>
@@ -164,21 +224,23 @@ export function Workspace() {
                   {
                     id: 'document',
                     label: t('create.newDocument'),
+                    icon: <DocumentIcon />,
                     onSelect: () => {
-                      setCreating('document');
+                      startCreate('document');
                     },
                   },
                   {
                     id: 'folder',
                     label: t('create.newFolder'),
+                    icon: <FolderIcon />,
                     onSelect: () => {
-                      setCreating('folder');
+                      startCreate('folder');
                     },
                   },
                 ]}
-                className="grid size-7 place-items-center rounded-sm text-lede leading-none text-ink-muted hover:bg-paper hover:text-ink disabled:opacity-40 aria-expanded:bg-paper aria-expanded:text-ink"
+                className="grid size-7 place-items-center rounded-sm text-ink-muted hover:bg-paper hover:text-ink disabled:opacity-40 aria-expanded:bg-paper aria-expanded:text-ink"
               >
-                +
+                <PlusIcon />
               </MenuButton>
             </div>
 
@@ -206,6 +268,21 @@ export function Workspace() {
                   currentPath={filePath || undefined}
                   focusedPath={focused}
                   onFocusItem={setFocused}
+                  pendingCreate={pendingCreate}
+                  onSubmitCreate={submitCreate}
+                  onCancelCreate={() => {
+                    setPendingCreate(null);
+                  }}
+                  renamingPath={renamingPath}
+                  onStartRename={(path) => {
+                    setPendingCreate(null);
+                    setRenamingPath(path);
+                    setFocused(path);
+                  }}
+                  onSubmitRename={submitRename}
+                  onCancelRename={() => {
+                    setRenamingPath(null);
+                  }}
                   changed={changed}
                   hrefFor={hrefFor}
                   onNavigate={() => {
@@ -272,10 +349,10 @@ export function Workspace() {
                       repoName={repo}
                       hasFiles={(root?.length ?? 0) > 0}
                       onNewDocument={() => {
-                        setCreating('document');
+                        startCreate('document');
                       }}
                       onNewFolder={() => {
-                        setCreating('folder');
+                        startCreate('folder');
                       }}
                     />
                   )}
@@ -284,28 +361,6 @@ export function Workspace() {
             </div>
           </main>
         </div>
-
-        <CreateDialog
-          kind={creating}
-          folders={root ? listFolders(root) : ['']}
-          defaultFolder={focusedFolder}
-          exists={exists}
-          onCancel={() => {
-            setCreating(null);
-          }}
-          onCreate={async (kind, folder, name) => {
-            if (kind === 'document') {
-              const path = await actions.createDocument(folder, name);
-              setCreating(null);
-              void navigate(hrefFor(path));
-            } else {
-              const path = await actions.createFolder(folder, name);
-              setCreating(null);
-              // A new folder comes into focus, so the next item is created inside it.
-              setFocused(path);
-            }
-          }}
-        />
       </div>
     </WorkspaceContext>
   );

@@ -95,7 +95,7 @@
   line-height: 1.55;
   background: var(--paper-sunken);
   border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: 0.9em 1em;
   overflow-x: auto;
 }
@@ -137,6 +137,7 @@
 .prose-glosa img {
   max-width: 100%;
   height: auto;
+  border-radius: var(--radius-md);
 }
 
 /* ---- Visual editor (TipTap / ProseMirror) ------------------------------------------- */
@@ -193,18 +194,32 @@
 /* Tables are editable cell by cell. */
 .glosa-editor .tableWrapper {
   overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
 }
+/* Separate borders so the outer frame can have rounded corners. */
 .glosa-editor table {
   display: table;
   width: 100%;
   table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
 }
 .glosa-editor th,
 .glosa-editor td {
   position: relative;
   vertical-align: top;
   padding: 0.4em 0.6em;
-  border: 1px solid var(--rule);
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.glosa-editor tr > :last-child {
+  border-right: 0;
+}
+.glosa-editor tr:last-child > * {
+  border-bottom: 0;
 }
 .glosa-editor th {
   background: var(--paper-sunken);
@@ -224,6 +239,7 @@
 
 /* Preserved Markdown the editor can't edit: shown as quiet, read-only notes. */
 .prose-glosa .glosa-raw-block {
+  border-radius: var(--radius-md);
   font-size: var(--text-meta);
   color: var(--ink-muted);
   background: transparent;
@@ -232,6 +248,7 @@
   cursor: default;
 }
 .prose-glosa .glosa-raw-inline {
+  border-radius: var(--radius-sm);
   font-size: 0.75em;
   color: var(--ink-faint);
   background: transparent;
@@ -280,6 +297,7 @@
   font-size: var(--text-meta);
   color: var(--ink-faint);
   border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-md);
   padding: 0.75em 1em;
 }
 .glosa-editor .ProseMirror-selectednode.glosa-image img,

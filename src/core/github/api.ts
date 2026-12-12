@@ -2,8 +2,15 @@ import { base64ToBytes, bytesToBase64, decodeUtf8, encodeUtf8Base64 } from '../e
 import { fileKind } from '../files.ts';
 import { joinPath } from '../paths.ts';
 import type { GitHubClient } from './client.ts';
-import { buildTree, type FlatEntry } from './tree.ts';
-import type { FileContent, RepoRef, RepoSummary, RepoTree, SavedVersion } from './types.ts';
+import { buildTree, type FlatEntry, type MoveEntry } from './tree.ts';
+import type {
+  FileContent,
+  HistoryPage,
+  RepoRef,
+  RepoSummary,
+  RepoTree,
+  SavedVersion,
+} from './types.ts';
 
 /** Images above this size are not previewed inline. */
 const MAX_INLINE_BINARY = 5 * 1024 * 1024;
@@ -63,6 +70,7 @@ export async function getRepoTree(
             path: e.path,
             type: e.type,
             sha: e.sha,
+            mode: e.mode,
             ...(e.size !== undefined ? { size: e.size } : {}),
           },
         ]
@@ -168,4 +176,93 @@ export function uploadAsset(
   params: { path: string; branch: string; bytes: Uint8Array; message: string },
 ): Promise<SavedVersion> {
   return createFile(gh, ref, { ...params, base64: bytesToBase64(params.bytes) });
+}
+
+/** GitHub answers 422 when a branch moved on while we were preparing a commit. */
+function isStaleBranch(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'status' in error && error.status === 422;
+}
+
+/**
+ * Applies tree changes (moves, renames) as one commit on top of the branch's latest commit.
+ * Never forces: if someone else saved in between, it retries once on top of their change.
+ */
+export async function commitTreeChanges(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { branch: string; entries: MoveEntry[]; message: string },
+): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    const { data: head } = await gh.request('GET /repos/{owner}/{repo}/branches/{branch}', {
+      ...ref,
+      branch: params.branch,
+    });
+    const { data: tree } = await gh.request('POST /repos/{owner}/{repo}/git/trees', {
+      ...ref,
+      base_tree: head.commit.commit.tree.sha,
+      tree: params.entries,
+    });
+    const { data: commit } = await gh.request('POST /repos/{owner}/{repo}/git/commits', {
+      ...ref,
+      message: params.message,
+      tree: tree.sha,
+      parents: [head.commit.sha],
+    });
+    try {
+      await gh.request('PATCH /repos/{owner}/{repo}/git/refs/{ref}', {
+        ...ref,
+        ref: `heads/${params.branch}`,
+        sha: commit.sha,
+        force: false,
+      });
+      return commit.sha;
+    } catch (error) {
+      if (attempt > 0 || !isStaleBranch(error)) throw error;
+    }
+  }
+}
+
+/** Versions that changed a file on a branch, newest first, one page at a time (1-based). */
+export async function listFileHistory(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { path: string; branch: string; page: number; perPage?: number },
+): Promise<HistoryPage> {
+  const perPage = params.perPage ?? 30;
+  const { data } = await gh.request('GET /repos/{owner}/{repo}/commits', {
+    ...ref,
+    path: params.path,
+    sha: params.branch,
+    page: params.page,
+    per_page: perPage,
+  });
+  return {
+    entries: data.map((c) => {
+      const [title = '', ...rest] = c.commit.message.split('\n');
+      return {
+        sha: c.sha,
+        title,
+        body: rest.join('\n').trim(),
+        authorName: c.commit.author?.name ?? c.author?.login ?? '',
+        authorLogin: c.author?.login ?? null,
+        avatarUrl: c.author?.avatar_url ?? null,
+        date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
+        url: c.html_url,
+      };
+    }),
+    hasMore: data.length === perPage,
+  };
+}
+
+/** The repository's README as text, or null when it has none. */
+export async function getReadme(gh: GitHubClient, ref: RepoRef): Promise<string | null> {
+  try {
+    const { data } = await gh.request('GET /repos/{owner}/{repo}/readme', { ...ref });
+    return decodeUtf8(base64ToBytes(data.content));
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'status' in error && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }

@@ -12,12 +12,17 @@ export interface RepoSummary extends RepoRef {
   updatedAt: string | null;
 }
 
+/** Git modes of file entries: normal, executable, symlink. */
+export type BlobMode = '100644' | '100755' | '120000';
+
 export interface TreeFile {
   kind: 'file';
   name: string;
   path: string;
   sha: string;
   size: number;
+  /** Git file mode: '100644' normal, '100755' executable, '120000' symlink. */
+  mode: BlobMode;
 }
 
 export interface TreeDir {
@@ -42,4 +47,25 @@ export type FileContent =
 export interface SavedVersion {
   commitSha: string;
   fileSha: string;
+}
+
+/** One saved version of a file, newest first. */
+export interface HistoryEntry {
+  sha: string;
+  /** First line of the version's message. */
+  title: string;
+  /** The rest of the message, if any. */
+  body: string;
+  authorName: string;
+  authorLogin: string | null;
+  avatarUrl: string | null;
+  /** ISO date. */
+  date: string;
+  /** The version on github.com. */
+  url: string;
+}
+
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  hasMore: boolean;
 }

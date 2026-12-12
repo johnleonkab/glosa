@@ -38,5 +38,7 @@ export interface AuthProvider {
   /** Returns a valid GitHub access token, refreshing it when needed. */
   getGitHubToken(): Promise<string>;
   signIn(provider: SignInProvider, returnTo?: string): void;
+  /** Disconnects one account; disconnecting the last one signs out. */
+  disconnect(provider: SignInProvider): Promise<void>;
   signOut(): Promise<void>;
 }

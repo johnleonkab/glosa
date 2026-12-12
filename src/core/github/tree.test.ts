@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTree, findFile } from './tree.ts';
+import { buildMoveEntries, buildTree, findFile } from './tree.ts';
 
 describe('buildTree', () => {
   const tree = buildTree([
@@ -29,5 +29,35 @@ describe('buildTree', () => {
 
   it('finds nested files', () => {
     expect(findFile(tree, 'docs/img/cover.png')).toMatchObject({ kind: 'file', sha: 'd' });
+  });
+});
+
+describe('buildMoveEntries', () => {
+  const tree = buildTree([
+    { path: 'docs/a.md', type: 'blob', sha: 'a', mode: '100644' },
+    { path: 'docs/img/x.png', type: 'blob', sha: 'x', mode: '100644' },
+    { path: 'docs/.gitkeep', type: 'blob', sha: 'k', mode: '100644' },
+    { path: 'docs-old/b.md', type: 'blob', sha: 'b', mode: '100644' },
+  ]);
+
+  it('moves every file inside a folder, hidden ones included, and nothing else', () => {
+    const entries = buildMoveEntries(tree, 'docs', 'notes');
+    expect(entries).toEqual(
+      expect.arrayContaining([
+        { path: 'notes/a.md', mode: '100644', type: 'blob', sha: 'a' },
+        { path: 'docs/a.md', mode: '100644', type: 'blob', sha: null },
+        { path: 'notes/img/x.png', mode: '100644', type: 'blob', sha: 'x' },
+        { path: 'notes/.gitkeep', mode: '100644', type: 'blob', sha: 'k' },
+      ]),
+    );
+    expect(entries).toHaveLength(6);
+    expect(entries.some((e) => e.path.startsWith('docs-old'))).toBe(false);
+  });
+
+  it('moves a single file', () => {
+    expect(buildMoveEntries(tree, 'docs/a.md', 'docs/b.md')).toEqual([
+      { path: 'docs/b.md', mode: '100644', type: 'blob', sha: 'a' },
+      { path: 'docs/a.md', mode: '100644', type: 'blob', sha: null },
+    ]);
   });
 });

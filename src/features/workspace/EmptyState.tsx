@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/Button';
+import { DocumentIcon, FolderIcon } from '../../ui/icons';
 
 interface EmptyStateProps {
   repoName: string;
@@ -24,9 +25,11 @@ export function EmptyState({ repoName, hasFiles, onNewDocument, onNewFolder }: E
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button variant="primary" onClick={onNewDocument}>
+              <DocumentIcon />
               {t('create.newDocument')}
             </Button>
             <Button variant="outline" onClick={onNewFolder}>
+              <FolderIcon />
               {t('create.newFolder')}
             </Button>
           </div>

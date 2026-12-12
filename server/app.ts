@@ -52,6 +52,27 @@ export function describeAuthError(error: unknown): string {
   return messages.join(' <- ') || String(error);
 }
 
+/** Revokes a GitHub App user token. Failures are logged, never shown: the session is cleared anyway. */
+async function revokeGitHubToken(config: ServerConfig, accessToken: string): Promise<void> {
+  const { clientId, clientSecret } = config.github;
+  try {
+    const res = await fetch(`https://api.github.com/applications/${clientId}/token`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'glosa',
+      },
+      body: JSON.stringify({ access_token: accessToken }),
+    });
+    if (!res.ok && res.status !== 404)
+      console.warn(`[auth] GitHub token revoke returned ${res.status}`);
+  } catch (error) {
+    console.warn('[auth] GitHub token revoke failed:', error);
+  }
+}
+
 function expiresAt(seconds: unknown): number | null {
   return typeof seconds === 'number' ? Date.now() + seconds * 1000 : null;
 }
@@ -300,6 +321,25 @@ export function createApp(config: ServerConfig, providers: Providers) {
     } catch (error) {
       return fail(describeAuthError(error));
     }
+  });
+
+  /**
+   * Disconnects one account. GitHub's token is also revoked at GitHub (best effort), so it stops
+   * working right away. Disconnecting the last account signs the person out.
+   */
+  app.post('/auth/:provider/disconnect', async (c) => {
+    if (c.req.header('X-Glosa-Request') !== '1') return c.json({ error: 'forbidden' }, 403);
+    const provider = c.req.param('provider');
+    if (provider !== 'github' && provider !== 'google') return c.notFound();
+
+    const session = await readSession(c);
+    if (provider === 'github' && session.github) {
+      await revokeGitHubToken(config, session.github.accessToken);
+      session.github = null;
+    }
+    if (provider === 'google') session.google = null;
+    await writeSession(c, session);
+    return c.body(null, 204);
   });
 
   app.post('/auth/logout', (c) => {

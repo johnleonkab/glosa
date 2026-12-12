@@ -25,7 +25,6 @@
     "grantAccess": "Dar acceso a repositorios",
     "manageAccess": "Gestionar acceso",
     "private": "Privado",
-    "updated": "Actualizado {{date}}",
     "loadError": "No pudimos cargar tus repositorios."
   },
   "tree": {
@@ -37,7 +36,10 @@
     "unsaved": "Cambios sin guardar",
     "containsUnsaved": "Contiene cambios sin guardar",
     "resize": "Cambiar el ancho de la lista de archivos",
-    "focused": "(seleccionado)"
+    "focused": "(seleccionado)",
+    "newDocumentName": "Nombre del nuevo documento",
+    "newFolderName": "Nombre de la nueva carpeta",
+    "renameLabel": "Nuevo nombre para {{name}}"
   },
   "editor": {
     "pickFile": "Elige un documento de la lista para empezar.",
@@ -142,17 +144,8 @@
   "create": {
     "newDocument": "Nuevo documento",
     "newFolder": "Nueva carpeta",
-    "documentTitle": "Nuevo documento",
-    "folderTitle": "Nueva carpeta",
-    "name": "Nombre",
-    "location": "Dónde",
-    "topLevel": "Carpeta principal",
-    "documentNote": "El documento se guarda en GitHub al crearlo, como una $t(glossary:version.one) nueva.",
-    "folderNote": "La carpeta se guarda en GitHub al crearla, como una $t(glossary:version.one) nueva, aunque esté vacía.",
     "exists": "Ya existe algo con ese nombre en esa carpeta.",
     "error": "No se pudo crear. Inténtalo de nuevo.",
-    "creating": "Creando…",
-    "confirm": "Crear",
     "problem": {
       "empty": "Escribe un nombre.",
       "slash": "El nombre no puede llevar barras (/ o \\). Elige la carpeta en «Dónde».",
@@ -170,6 +163,66 @@
   "commits": {
     "createDocument": "Crea el documento {{path}}",
     "createFolder": "Crea la carpeta {{path}}",
-    "uploadImage": "Añade la imagen {{path}}"
+    "uploadImage": "Añade la imagen {{path}}",
+    "rename": "Cambia el nombre de {{from}} a {{to}}"
+  },
+  "rename": {
+    "error": "No se pudo cambiar el nombre. Inténtalo de nuevo.",
+    "truncated": "Este repositorio es demasiado grande para cambiar el nombre desde aquí sin perder archivos."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "menu": "Cuenta y ajustes de {{name}}",
+    "nav": {
+      "account": "Cuenta",
+      "preferences": "Preferencias"
+    },
+    "account": {
+      "title": "Cuenta",
+      "subtitle": "Quién eres en Glosa y qué cuentas tienes conectadas.",
+      "profile": "Perfil",
+      "connected": "Cuentas conectadas",
+      "session": "Sesión",
+      "githubConnected": "Conectada como @{{login}}. Aquí se guardan tus documentos.",
+      "githubMissing": "Conéctala para abrir y guardar documentos.",
+      "googleConnected": "Conectada como {{email}}. Solo sirve para entrar.",
+      "googleMissing": "Conéctala para poder entrar también con Google.",
+      "googleUnavailable": "Esta instalación de Glosa no tiene activado el acceso con Google.",
+      "manageRepos": "Gestionar repositorios",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "confirm": "¿Seguro?",
+      "githubDisconnectNote": "Sin GitHub no podrás abrir ni guardar documentos hasta que la vuelvas a conectar. Los cambios sin guardar siguen en este dispositivo.",
+      "githubDisconnectLast": "Es tu única cuenta conectada: desconectarla cierra la sesión. Los cambios sin guardar siguen en este dispositivo.",
+      "lastAccount": "Es tu única cuenta conectada: desconectarla cierra la sesión.",
+      "signOutNote": "Sales de Glosa en este navegador. Los cambios sin guardar siguen en este dispositivo.",
+      "error": "No se pudo completar. Inténtalo de nuevo."
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "subtitle": "Cómo se ve y se comporta Glosa en este dispositivo.",
+      "appearance": "Apariencia",
+      "theme": "Tema",
+      "themeHint": "«Sistema» sigue el modo claro u oscuro de tu equipo.",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
+  },
+  "history": {
+    "title": "Historial",
+    "close": "Cerrar historial",
+    "resize": "Cambiar el ancho del historial",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "current": "Actual",
+    "unsaved": "$t(glossary:unsaved.One)",
+    "unsavedNote": "Están en este dispositivo. Guarda una $t(glossary:version.one) para añadirlos al historial.",
+    "empty": "Este archivo todavía no tiene $t(glossary:version.other) guardadas.",
+    "untitled": "$t(glossary:version.One) sin descripción",
+    "loadMore": "Cargar $t(glossary:version.other) anteriores",
+    "error": "No se pudo cargar el historial.",
+    "openOnGitHub": "Ver esta $t(glossary:version.one) en GitHub",
+    "renameNote": "Si el archivo cambió de nombre, sus $t(glossary:version.other) anteriores al cambio no aparecen aquí."
   }
 }

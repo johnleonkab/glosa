@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { shortcut } from '../../ui/shortcuts';
 
 interface ToolbarProps {
   editor: Editor;
@@ -11,11 +12,6 @@ interface ToolbarProps {
 
 type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
-
-function shortcut(key: string, shift = false): string {
-  return isMac ? `⌘${shift ? '⇧' : ''}${key}` : `Ctrl+${shift ? 'Shift+' : ''}${key}`;
-}
 const LEVELS: Level[] = [1, 2, 3, 4, 5, 6];
 
 /**

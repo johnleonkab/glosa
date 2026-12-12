@@ -1,11 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
 import { queryKeys, useFileContent } from '../../app/queries';
 import { saveVersion } from '../../core/github/api.ts';
 import type { FileContent, RepoRef, TreeFile } from '../../core/github/types.ts';
+import {
+  HISTORY_DEFAULT,
+  HISTORY_MAX,
+  HISTORY_MIN,
+  useTabPanel,
+  useTabsStore,
+  workspaceKeyOf,
+} from '../../state/tabs';
 import { Button } from '../../ui/Button';
+import { ColumnResizer } from '../../ui/ColumnResizer';
+import { HistoryPanel } from '../history/HistoryPanel';
+import { HistoryToggle } from '../history/HistoryToggle';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
@@ -21,7 +32,66 @@ interface EditorPaneProps {
   editable: boolean;
 }
 
+/** A document with its toolbar, plus its history column when open (remembered per tab). */
 export function EditorPane({ repo, branch, file, editable }: EditorPaneProps) {
+  const { t } = useTranslation();
+  const workspace = workspaceKeyOf(repo, branch);
+  const panel = useTabPanel(workspace, file.path);
+  const setPanel = useTabsStore((s) => s.setPanel);
+  const historyId = `history-${encodeURIComponent(file.path).replace(/%/g, '_')}`;
+
+  const toggle = (
+    <HistoryToggle
+      open={panel.historyOpen}
+      controls={historyId}
+      onToggle={() => {
+        setPanel(workspace, file.path, { historyOpen: !panel.historyOpen });
+      }}
+    />
+  );
+
+  return (
+    <div className="relative flex h-full min-h-0">
+      <div className="min-w-0 flex-1">
+        <FileBody repo={repo} branch={branch} file={file} editable={editable} toggle={toggle} />
+      </div>
+      {panel.historyOpen && (
+        <>
+          <ColumnResizer
+            label={t('history.resize')}
+            controls={historyId}
+            value={panel.historyWidth}
+            min={HISTORY_MIN}
+            max={HISTORY_MAX}
+            defaultValue={HISTORY_DEFAULT}
+            side="right"
+            onChange={(historyWidth) => {
+              setPanel(workspace, file.path, { historyWidth });
+            }}
+          />
+          <HistoryPanel
+            id={historyId}
+            repo={repo}
+            branch={branch}
+            path={file.path}
+            width={panel.historyWidth}
+            onClose={() => {
+              setPanel(workspace, file.path, { historyOpen: false });
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function FileBody({
+  repo,
+  branch,
+  file,
+  editable,
+  toggle,
+}: EditorPaneProps & { toggle: ReactNode }) {
   const { t } = useTranslation();
   const content = useFileContent(repo, file.path, file.sha);
 
@@ -40,9 +110,17 @@ export function EditorPane({ repo, branch, file, editable }: EditorPaneProps) {
     );
   }
   if (!editable || content.data.kind !== 'text') {
-    return <FileViewer content={content.data} editable={editable} />;
+    return <FileViewer content={content.data} editable={editable} toggle={toggle} />;
   }
-  return <MarkdownEditor repo={repo} branch={branch} file={file} original={content.data.text} />;
+  return (
+    <MarkdownEditor
+      repo={repo}
+      branch={branch}
+      file={file}
+      original={content.data.text}
+      toggle={toggle}
+    />
+  );
 }
 
 function isConflict(error: unknown): boolean {
@@ -54,11 +132,13 @@ function MarkdownEditor({
   branch,
   file,
   original,
+  toggle,
 }: {
   repo: RepoRef;
   branch: string;
   file: TreeFile;
   original: string;
+  toggle: ReactNode;
 }) {
   const { t } = useTranslation();
   const { github } = usePlatform();
@@ -89,6 +169,7 @@ function MarkdownEditor({
       });
       await draft.clear();
       setDialogOpen(false);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.history(repo, branch, file.path) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tree(repo, branch) });
     },
   });
@@ -142,6 +223,7 @@ function MarkdownEditor({
         >
           {t('editor.saveVersion')}
         </Button>
+        {toggle}
       </div>
 
       {draft.stale && (

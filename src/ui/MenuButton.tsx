@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 export interface MenuItem {
   id: string;
   label: string;
+  icon?: ReactNode;
   onSelect: () => void;
 }
 
@@ -109,7 +110,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
               close(false);
             }
           }}
-          className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-md border border-rule-strong bg-paper-raised py-1 shadow-sheet"
+          className="absolute right-0 top-full z-20 mt-1 min-w-48 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
         >
           {items.map((item, index) => (
             <button
@@ -127,8 +128,9 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
               onMouseEnter={() => {
                 setActive(index);
               }}
-              className="block w-full px-3 py-1.5 text-left text-ui text-ink hover:bg-paper-sunken focus:bg-paper-sunken focus:outline-none"
+              className="mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-ui text-ink hover:bg-paper-sunken focus:bg-paper-sunken focus:outline-none"
             >
+              {item.icon && <span className="text-ink-muted">{item.icon}</span>}
               {item.label}
             </button>
           ))}

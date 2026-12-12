@@ -49,6 +49,19 @@ describe('auth routes', () => {
     expect(res.status).toBe(404);
   });
 
+  it('rejects disconnect requests without the CSRF header', async () => {
+    const res = await app.request('/auth/github/disconnect', { method: 'POST' });
+    expect(res.status).toBe(403);
+  });
+
+  it('disconnecting without a session just clears the cookie', async () => {
+    const res = await app.request('/auth/google/disconnect', {
+      method: 'POST',
+      headers: { 'X-Glosa-Request': '1' },
+    });
+    expect(res.status).toBe(204);
+  });
+
   it('rejects token requests without the CSRF header', async () => {
     const res = await app.request('/api/github/token', { method: 'POST' });
     expect(res.status).toBe(403);

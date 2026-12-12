@@ -54,6 +54,16 @@ export function createWebAuthProvider(): AuthProvider {
       window.location.assign(`/auth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`);
     },
 
+    async disconnect(provider: SignInProvider) {
+      if (provider === 'github') cached = null;
+      const res = await fetch(`/auth/${provider}/disconnect`, {
+        method: 'POST',
+        headers: CSRF_HEADER,
+        credentials: 'same-origin',
+      });
+      if (!res.ok) throw new Error(`Disconnect failed (${res.status})`);
+    },
+
     async signOut() {
       cached = null;
       await fetch('/auth/logout', {

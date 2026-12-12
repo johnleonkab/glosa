@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { basename } from '../../core/paths.ts';
+import { FileTypeBadge } from '../../ui/FileTypeBadge';
 
 interface TabBarProps {
   tabs: string[];
@@ -26,7 +27,7 @@ export function TabBar({ tabs, active, changed, panelId, onSelect, onClose }: Ta
     <div
       role="tablist"
       aria-label={t('tabs.label')}
-      className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b border-rule bg-paper-sunken"
+      className="flex h-9 shrink-0 items-end gap-0.5 overflow-x-auto border-b border-rule bg-paper-sunken px-1.5"
     >
       {tabs.map((path, index) => {
         const selected = path === active;
@@ -36,10 +37,10 @@ export function TabBar({ tabs, active, changed, panelId, onSelect, onClose }: Ta
           <div
             key={path}
             className={[
-              'group flex max-w-56 shrink-0 items-center border-r border-rule',
+              'group flex h-8 max-w-56 shrink-0 items-center rounded-t-md border border-b-0',
               selected
-                ? 'bg-paper-raised text-ink shadow-[inset_0_2px_0_var(--rubric)]'
-                : 'text-ink-muted hover:bg-paper hover:text-ink',
+                ? 'border-rule bg-paper-raised text-ink shadow-[inset_0_2px_0_var(--rubric)]'
+                : 'border-transparent text-ink-muted hover:bg-paper hover:text-ink',
             ].join(' ')}
           >
             <button
@@ -61,8 +62,9 @@ export function TabBar({ tabs, active, changed, panelId, onSelect, onClose }: Ta
                 else if (e.key === 'ArrowLeft') focusTab(index - 1);
                 else if (e.key === 'Delete') onClose(path);
               }}
-              className="flex h-full min-w-0 items-center gap-2 pl-3 pr-1 text-meta"
+              className="flex h-full min-w-0 items-center gap-1 pl-2.5 pr-1 text-meta"
             >
+              <FileTypeBadge name={name} />
               <span className="truncate">{name}</span>
               {dirty && (
                 <span
