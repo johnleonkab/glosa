@@ -29,7 +29,7 @@ export function SettingRow({
 export function SettingGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h3 className="mb-2 font-mono text-meta uppercase tracking-wide text-ink-faint">{title}</h3>
+      <h3 className="mb-2 text-meta font-semibold text-ink-muted">{title}</h3>
       <div className="divide-y divide-rule rounded-md border border-rule bg-paper-raised px-4">
         {children}
       </div>

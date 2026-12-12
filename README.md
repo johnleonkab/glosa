@@ -34,3 +34,10 @@ To host it on your own server, see [docs/self-hosting.md](docs/self-hosting.md).
 Read [AGENTS.md](AGENTS.md) (project rules and commands), [DESIGN.md](DESIGN.md) (design system)
 and [docs/vocabulary.md](docs/vocabulary.md) (product language). Run `npm run check` before
 opening a pull request.
+
+## License
+
+Glosa is free software, licensed under the [GNU Affero General Public License v3.0 or later](LICENSE).
+If you run a modified version of Glosa for other people over a network, you must offer them its
+source code: set `SOURCE_URL` to where your version is published, and Glosa links to it from the
+landing page and Settings.

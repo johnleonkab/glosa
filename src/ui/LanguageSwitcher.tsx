@@ -10,7 +10,7 @@ export function LanguageSwitcher() {
       <select
         value={current}
         onChange={(e) => void i18n.changeLanguage(e.target.value)}
-        className="cursor-pointer rounded-sm bg-transparent py-1 font-mono text-meta uppercase text-ink-muted hover:text-ink"
+        className="cursor-pointer rounded-sm bg-transparent py-1 text-meta text-ink-muted hover:text-ink"
       >
         {locales.map((l) => (
           <option key={l} value={l}>

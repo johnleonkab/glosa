@@ -150,6 +150,7 @@ export function createApp(config: ServerConfig, providers: Providers) {
   app.get('/api/config', (c) =>
     c.json({
       googleEnabled: providers.google !== null,
+      sourceUrl: config.sourceUrl,
       githubAppInstallUrl: `https://github.com/apps/${config.github.appSlug}/installations/new`,
     }),
   );

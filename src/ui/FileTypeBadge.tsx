@@ -17,7 +17,7 @@ export function FileTypeBadge({ name }: { name: string }) {
     <span className="flex w-7 shrink-0 items-center" aria-hidden="true">
       <span
         style={style}
-        className="max-w-7 truncate rounded-sm bg-[color-mix(in_oklab,var(--ext)_12%,transparent)] px-[3px] font-mono text-[0.5625rem] font-medium uppercase leading-[0.875rem] tracking-tight text-[var(--ext)]"
+        className="max-w-7 truncate rounded-sm bg-[color-mix(in_oklab,var(--ext)_12%,transparent)] px-[3px] text-[0.625rem] font-bold leading-[0.875rem] text-[var(--ext)]"
       >
         {ext}
       </span>

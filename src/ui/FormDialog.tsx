@@ -81,7 +81,7 @@ export function FormDialog(props: FormDialogProps) {
               aria-describedby={field.hint ? `${id}-${field.name}-hint` : undefined}
               // eslint-disable-next-line jsx-a11y/no-autofocus -- first field of a modal dialog
               autoFocus={index === 0}
-              className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 font-mono text-ui"
+              className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 text-ui"
             />
             {field.hint && (
               <p id={`${id}-${field.name}-hint`} className="mt-2 text-meta text-ink-faint">

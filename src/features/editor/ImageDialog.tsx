@@ -83,7 +83,7 @@ export function ImageDialog({ open, onCancel, onUpload, onInsertUrl }: ImageDial
             onChange={(e) => {
               setSrc(e.target.value);
             }}
-            className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 font-mono text-ui"
+            className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 text-ui"
           />
           <label className="mt-4 block font-medium" htmlFor={`${id}-alt`}>
             {t('image.alt')}

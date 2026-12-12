@@ -187,16 +187,13 @@ export function Workspace() {
           >
             {t('tree.label')}
           </Button>
-          <nav
-            aria-label="breadcrumb"
-            className="min-w-0 truncate font-mono text-meta text-ink-muted"
-          >
+          <nav aria-label="breadcrumb" className="min-w-0 truncate text-meta text-ink-muted">
             <span className="text-ink-faint">{owner} / </span>
             <span className="text-ink">{repo}</span>
             {filePath && <span className="hidden text-ink-faint sm:inline"> / {filePath}</span>}
           </nav>
           {branch && (
-            <span className="hidden shrink-0 rounded-sm border border-rule px-1.5 py-0.5 font-mono text-meta text-ink-muted lg:inline">
+            <span className="hidden shrink-0 rounded-sm border border-rule px-1.5 py-0.5 text-meta text-ink-muted lg:inline">
               {isDefault ? t('workspace.published') : t('workspace.draftBadge', { name: branch })}
             </span>
           )}
@@ -214,9 +211,7 @@ export function Workspace() {
             ].join(' ')}
           >
             <div className="flex h-9 shrink-0 items-center gap-1 border-b border-rule pl-3 pr-1.5">
-              <h2 className="flex-1 font-mono text-meta uppercase tracking-wide text-ink-faint">
-                {t('tree.label')}
-              </h2>
+              <h2 className="flex-1 text-meta font-semibold text-ink-muted">{t('tree.label')}</h2>
               <MenuButton
                 label={t('create.menu')}
                 disabled={!root}

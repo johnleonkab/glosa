@@ -77,6 +77,8 @@ export function createWebAuthProvider(): AuthProvider {
 
 export interface PublicConfig {
   googleEnabled: boolean;
+  /** This instance's source code (AGPL-3.0 requires offering it to its users). */
+  sourceUrl: string;
   githubAppInstallUrl: string;
 }
 

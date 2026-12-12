@@ -1,4 +1,4 @@
-/* Rendered Markdown. Reads like a printed page: serif, generous measure, quiet rules. */
+/* Rendered Markdown. Reads like a book page on screen: Literata, generous measure. */
 .prose-glosa {
   font-family: var(--font-serif);
   font-size: var(--text-body);
@@ -76,7 +76,7 @@
 }
 
 .prose-glosa blockquote {
-  border-left: 2px solid var(--rubric);
+  border-left: 2px solid var(--rule-strong);
   padding-left: 1em;
   font-style: italic;
   color: var(--ink-muted);
@@ -111,9 +111,11 @@
   margin: 2em 0;
 }
 .prose-glosa hr::after {
-  content: '⁂';
-  color: var(--ink-faint);
-  letter-spacing: 0.5em;
+  content: '';
+  display: block;
+  width: 4rem;
+  margin: 0 auto;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .prose-glosa table {
@@ -143,7 +145,7 @@
 /* ---- Visual editor (TipTap / ProseMirror) ------------------------------------------- */
 
 .glosa-editor {
-  caret-color: var(--rubric);
+  caret-color: var(--lapis);
   min-height: 100%;
 }
 
@@ -228,7 +230,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--rubric-wash);
+  background: var(--note-wash);
   opacity: 0.5;
   pointer-events: none;
 }
@@ -324,4 +326,34 @@
 }
 .glosa-editor .glosa-comment-pending.glosa-comment-active {
   background: var(--note-wash);
+}
+
+/* Landing: the one orchestrated moment. The blue-pencil mark draws in, then its note appears. */
+.glosa-landing-mark {
+  background-image: linear-gradient(var(--note-wash), var(--note-wash));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-bottom: 1.5px solid var(--note);
+  border-radius: 2px;
+  animation: glosa-mark 700ms 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.glosa-landing-note {
+  animation: glosa-note 400ms 950ms ease-out both;
+}
+@keyframes glosa-mark {
+  from {
+    background-size: 0% 100%;
+    border-bottom-color: transparent;
+  }
+}
+@keyframes glosa-note {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glosa-landing-mark,
+  .glosa-landing-note {
+    animation: none;
+  }
 }

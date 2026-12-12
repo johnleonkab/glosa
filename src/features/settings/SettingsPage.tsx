@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate, useParams } from 'react-router';
+import { ChevronIcon } from '../../ui/icons';
+import { SourceLink } from '../../ui/SourceLink';
 import { AppHeader } from '../workspace/AppHeader';
 import { AccountSection } from './AccountSection';
 import { PreferencesSection } from './PreferencesSection';
@@ -49,11 +51,12 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={goBack}
-              className="mb-6 rounded-sm px-1 font-mono text-meta text-ink-faint hover:text-ink"
+              className="mb-6 flex items-center gap-1 rounded-sm px-1 text-meta text-ink-muted hover:text-ink"
             >
-              ← {t('common.back')}
+              <ChevronIcon width={14} height={14} className="rotate-180" />
+              {t('common.back')}
             </button>
-            <h1 className="mb-3 px-2 font-mono text-meta uppercase tracking-wide text-ink-faint">
+            <h1 className="mb-3 px-2 text-meta font-semibold text-ink-muted">
               {t('settings.title')}
             </h1>
             <ul className="flex gap-1 md:flex-col">
@@ -75,6 +78,11 @@ export function SettingsPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-8 px-2 text-meta text-ink-muted">
+              {t('settings.license')}
+              <br />
+              <SourceLink />
+            </p>
           </nav>
 
           <main className="max-w-2xl">

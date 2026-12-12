@@ -5,8 +5,8 @@ import { useUiStore, type ThemePreference } from '../../state/ui';
 import { SettingGroup, SettingRow } from './SettingRow';
 
 /* Fixed colors: a preview must show its theme whatever theme is active. Mirrors tokens.css. */
-const LIGHT = { paper: '#f5f0e6', ink: '#1e1b16', faint: '#857d6e', rubric: '#a8321c' };
-const DARK = { paper: '#18160f', ink: '#ebe4d4', faint: '#7a7364', rubric: '#e06a4f' };
+const LIGHT = { paper: '#fbfbf8', ink: '#1d1d1b', faint: '#85847d', pencil: '#2357c6' };
+const DARK = { paper: '#1e1e1c', ink: '#edede8', faint: '#82817a', pencil: '#93b3f6' };
 
 function Page({ colors, style }: { colors: typeof LIGHT; style?: CSSProperties }) {
   return (
@@ -16,7 +16,7 @@ function Page({ colors, style }: { colors: typeof LIGHT; style?: CSSProperties }
       <span className="mt-1 block h-1 w-10 rounded-sm" style={{ background: colors.faint }} />
       <span
         className="absolute bottom-2 right-2 size-1.5 rounded-full"
-        style={{ background: colors.rubric }}
+        style={{ background: colors.pencil }}
       />
     </span>
   );

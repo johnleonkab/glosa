@@ -212,8 +212,8 @@ export function FileTree(props: FileTreeProps) {
               style={indent}
               className={[
                 'flex items-center gap-1 rounded-sm border-l-2 py-1 pr-2',
-                // Red rule: the document open in the editor. Focus adds the lapis frame.
-                current ? 'border-rubric' : 'border-transparent hover:bg-paper hover:text-ink',
+                // Ink rule: the document open in the editor. Focus adds the blue-pencil frame.
+                current ? 'border-ink' : 'border-transparent hover:bg-paper hover:text-ink',
                 editable ? 'text-ink' : 'text-ink-faint',
                 focusRing(node.path),
               ].join(' ')}

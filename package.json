@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "description": "A Markdown editor that uses GitHub repositories as its only storage.",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnleonkab/glosa.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -25,9 +30,9 @@
   },
   "dependencies": {
     "@floating-ui/dom": "1.8.0",
-    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
+    "@fontsource-variable/literata": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
-    "@fontsource/ibm-plex-sans": "5.3.1",
     "@hono/node-server": "2.1.11",
     "@octokit/core": "7.0.8",
     "@octokit/plugin-paginate-rest": "16.0.0",

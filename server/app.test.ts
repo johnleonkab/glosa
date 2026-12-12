@@ -8,6 +8,7 @@ const config: ServerConfig = {
   publicUrl: new URL('http://localhost:5173'),
   sessionSecret: 'x'.repeat(32),
   staticDir: 'does-not-exist',
+  sourceUrl: 'https://example.com/glosa',
   github: { clientId: 'Iv1.test', clientSecret: 'secret', appSlug: 'glosa-test' },
   google: null,
 };
@@ -42,6 +43,11 @@ describe('auth routes', () => {
       'http://localhost:5173/auth/github/callback',
     );
     expect(res.headers.get('set-cookie')).toContain('HttpOnly');
+  });
+
+  it('publishes where the source code is (AGPL-3.0)', async () => {
+    const res = await app.request('/api/config');
+    expect(await res.json()).toMatchObject({ sourceUrl: 'https://example.com/glosa' });
   });
 
   it('hides Google when it is not configured', async () => {

@@ -1,15 +1,10 @@
 {
   "app": {
-    "name": "Glosa",
-    "tagline": "Write in Markdown. Every change is kept, with its history.",
-    "gloss": "<0>glosa</0> — Spanish for a note written in the margin of a text to explain or comment on it."
+    "name": "Glosa"
   },
   "auth": {
-    "title": "Sign in to start writing",
     "withGoogle": "Sign in with Google",
     "withGitHub": "Sign in with GitHub",
-    "or": "or",
-    "storageNote": "Your documents are stored in your GitHub account. Glosa keeps no copies.",
     "error": "We couldn't finish signing you in. Please try again.",
     "signOut": "Sign out",
     "connectTitle": "Connect your GitHub account",
@@ -73,11 +68,12 @@
     "retry": "Retry",
     "back": "Back",
     "language": "Language",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "sourceCode": "Source code"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
-    "draftBadge": "$t(glossary:draft.One) · {{name}}"
+    "draftBadge": "$t(glossary:draft.One) \"{{name}}\""
   },
   "toolbar": {
     "label": "Formatting",
@@ -211,7 +207,8 @@
       "languageGroup": "Language",
       "language": "Interface language",
       "languageHint": "Also used in the messages of $t(glossary:version.other) Glosa creates, such as \"Create document…\"."
-    }
+    },
+    "license": "Glosa is free software under the AGPL-3.0 license."
   },
   "history": {
     "title": "History",
@@ -296,6 +293,66 @@
     "needsAccessTitle": "One more step",
     "needsAccessBody": "{{name}} now exists on GitHub, but Glosa doesn't have access to it yet. Give it access in the app installation and come back here.",
     "giveAccess": "Give access on GitHub",
-    "checkAgain": "I've given access"
+    "checkAgain": "I've given access",
+    "ownerUpdated": "{{owner}}, updated {{date}}"
+  },
+  "landing": {
+    "signIn": "Sign in",
+    "title": "Write in Markdown. Glosa keeps every version in your GitHub.",
+    "body": "An editor for documents that need a history: drafts, proposals before publishing, and comments in the margin. You don't need to know Git, and there are no servers in between: everything lives in your repositories.",
+    "githubNote": "You need a GitHub account, which is free. <0>Create an account</0>.",
+    "specimen": {
+      "label": "A document in Glosa, with a comment in the margin and its history",
+      "title": "Launch plan",
+      "before": "The beta opens on ",
+      "marked": "March 15",
+      "after": " for the first hundred teams. After that, the waiting list opens in weekly batches.",
+      "item1": "Review the website copy",
+      "item2": "Prepare the welcome email",
+      "note": "Are we sure it is March? Sales mentioned April.",
+      "noteWhen": "5 minutes ago",
+      "v1": "You saved a version",
+      "v1When": "today, 10:42",
+      "v2": "Ana saved a version",
+      "v2When": "yesterday, 18:05"
+    },
+    "vocabulary": {
+      "title": "Git, without the jargon",
+      "body": "Glosa uses everything Git offers, but calls each thing by a name people understand.",
+      "github": "On GitHub",
+      "glosa": "In Glosa",
+      "meaning": "What it is",
+      "meanings": {
+        "version": "A snapshot of the document you can go back to any time.",
+        "draft": "A parallel copy to work on without touching what is published.",
+        "proposal": "Asking for a draft to become the published version.",
+        "comment": "A conversation about the document or a passage in it.",
+        "repository": "A GitHub repository where your documents live."
+      },
+      "terms": {
+        "version": "$t(glossary:version.One)",
+        "draft": "$t(glossary:draft.One)",
+        "proposal": "$t(glossary:proposal.One)",
+        "comment": "$t(glossary:comment.One)",
+        "repository": "$t(glossary:repository.One)"
+      }
+    },
+    "own": {
+      "title": "Your documents stay yours",
+      "database": {
+        "title": "No database",
+        "body": "Glosa reads and writes straight to your GitHub repositories. It keeps no copies."
+      },
+      "markdown": {
+        "title": "Plain Markdown",
+        "body": "Your files are normal .md files: readable on GitHub, in another editor, anywhere."
+      },
+      "openSource": {
+        "title": "Open source",
+        "body": "You can install Glosa on your computer or on your own server, under the AGPL-3.0 license."
+      }
+    },
+    "final": "Start with a new space, or with a repository you already have.",
+    "footer": "Glosa is open source under the AGPL-3.0 license."
   }
 }

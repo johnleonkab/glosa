@@ -1,63 +1,71 @@
-# Glosa design system
+# Glosa design system: "Blue pencil"
 
-A _glosa_ is a note written in the margin of a manuscript to explain or comment on the text.
-That is the whole visual idea: **a page of writing, with its history in the margin.**
-Glosa should feel like paper, ink and a careful editor, not like a SaaS dashboard.
+A _glosa_ is a note written in the margin of a text to explain or comment on it. Glosa's visual
+world is **the copy editor's desk**: white paper, black ink, and the editor's blue pencil for
+every annotation. Correction red appears only where something changed and isn't saved yet.
+Glosa should feel like a careful editor at work, not like a SaaS dashboard.
 
 The tokens below are implemented in [`src/styles/tokens.css`](src/styles/tokens.css).
 Tailwind's default palette, fonts, radii and shadows are **removed**, so only these tokens exist.
 If you need a new token, add it to both files in the same change.
 
+> History: the first system (cream paper, high-contrast serif, vermilion, all-caps mono labels)
+> landed in the "tasteful AI" defaults named by the `frontend-design` and `avoid-ai-design`
+> skills (SD1, SD2, SD4). This direction replaced it. Check new work with
+> `node .agents/skills/avoid-ai-design/scripts/detect.mjs src` when the skill is installed.
+
 ## Principles
 
 1. **The document is the interface.** Chrome (bars, panels, buttons) is quiet and thin.
    The text gets the space, the contrast and the best typeface.
-2. **Red means change.** Vermilion (`rubric`) is the color of a medieval rubricator's ink.
-   It marks things that changed or need attention: unsaved state, diffs, the current file, errors.
-   It is never decoration and never the default button color.
-3. **Notes go in the margin.** Secondary information (help, warnings, history) appears as a
-   gloss: a thin rule on the left and smaller text, set inline. Not floating cards, not toasts.
-4. **Plain words.** No Git jargon in the UI. See [docs/vocabulary.md](docs/vocabulary.md).
-5. **Calm, not cute.** No illustrations, emoji, confetti or bouncy animation.
+2. **Blue pencil annotates.** Comments, links, focus and selection are blue pencil (`lapis`,
+   `note`). Anything a person adds _about_ the text is blue.
+3. **Red means change.** Correction red (`rubric`) marks unsaved changes, errors and destructive
+   actions. Nothing else. Never decoration, never a brand color.
+4. **Notes go in the margin.** Secondary information (help, warnings, history, comments) appears
+   beside or under what it's about: a thin rule on the left and smaller text, set inline.
+   Not toasts.
+5. **Plain words.** No Git jargon in the UI. See [docs/vocabulary.md](docs/vocabulary.md).
+6. **Calm, not cute.** No illustrations, emoji, confetti or bouncy animation.
 
 ## Color
 
-| Token            | Light     | Dark      | Use                                                 |
-| ---------------- | --------- | --------- | --------------------------------------------------- |
-| `paper`          | `#f5f0e6` | `#18160f` | Page background                                     |
-| `paper-raised`   | `#fbf8f2` | `#211e17` | Document page, dialogs                              |
-| `paper-sunken`   | `#ece5d7` | `#12100b` | Sidebar, code blocks, hover                         |
-| `rule`           | `#d8cdb9` | `#353026` | Hairlines, dividers                                 |
-| `rule-strong`    | `#b9ac94` | `#4d473a` | Input borders, outline buttons                      |
-| `ink`            | `#1e1b16` | `#ebe4d4` | Body text, primary buttons                          |
-| `ink-muted`      | `#5c564b` | `#a59e8e` | Secondary text                                      |
-| `ink-faint`      | `#857d6e` | `#7a7364` | Metadata, placeholders, read-only files             |
-| `rubric`         | `#a8321c` | `#e06a4f` | **Change**: unsaved dot, current file, removed text |
-| `rubric-wash`    | `#f3dcd3` | `#3a1f17` | Selection, removed-line background                  |
-| `verdigris`      | `#2f6a45` | `#7fb68f` | Added text in diffs                                 |
-| `verdigris-wash` | `#dbe9dc` | `#1d2e22` | Added-line background                               |
-| `lapis`          | `#2b4c8c` | `#8eaee6` | Links, focus ring                                   |
-| `on-ink`         | `#fbf8f2` | `#18160f` | Text on `ink` backgrounds                           |
+| Token            | Light     | Dark      | Use                                                  |
+| ---------------- | --------- | --------- | ---------------------------------------------------- |
+| `paper`          | `#fbfbf8` | `#1e1e1c` | Page background (white paper / graphite)             |
+| `paper-raised`   | `#ffffff` | `#262624` | The document page, dialogs, panels                   |
+| `paper-sunken`   | `#f1f1ec` | `#171716` | Sidebar, code blocks, hover                          |
+| `rule`           | `#e3e3de` | `#34342f` | Hairlines, dividers                                  |
+| `rule-strong`    | `#c9c9c2` | `#4a4a44` | Input borders, outline buttons                       |
+| `ink`            | `#1d1d1b` | `#edede8` | Body text, primary buttons, the open document's rule |
+| `ink-muted`      | `#605f59` | `#aaa9a1` | Secondary text (AA everywhere)                       |
+| `ink-faint`      | `#85847d` | `#82817a` | Non-essential text only (below AA on some surfaces)  |
+| `lapis` / `note` | `#2357c6` | `#93b3f6` | **Blue pencil**: comments, links, focus, selection   |
+| `note-wash`      | `#e4ecfb` | `#22304d` | Commented text, selection background                 |
+| `rubric`         | `#c42b1c` | `#f07563` | **Correction red**: unsaved changes, errors, destroy |
+| `rubric-wash`    | `#fbe5e2` | `#3d2420` | Removed text in diffs                                |
+| `verdigris`      | `#2a6b3f` | `#86bd95` | Added text in diffs                                  |
+| `on-ink`         | `#ffffff` | `#1e1e1c` | Text on `ink` backgrounds                            |
 
-The three accent pigments (vermilion, verdigris, lapis) are the classic manuscript pigments.
+The dark theme is graphite (the desk with the lamp off): neutral greys, not navy, and the same
+job for each color. Both themes keep body text at WCAG AA or better.
 
-**File types.** Each file in the tree and in tabs shows its extension as a small mono tag
-(`MD`, `PNG`) colored from `--ext-1` … `--ext-8`: lapis, verdigris, ochre, teal, olive, umber,
-indigo, slate. The color comes from a stable hash of the extension, so the same extension always
-has the same color; Markdown is always `--ext-1`. There is deliberately no red in this palette:
-red means change. Every tag color meets WCAG AA on every surface, in both themes. Folders use the
-folder icon (open or closed); files without an extension use the plain page icon.
-Dark mode follows the OS (`prefers-color-scheme`). Both themes must keep body text at WCAG AA
-contrast or better; `ink-faint` is for non-essential text only.
+**File types.** Each file in the tree and in tabs shows its extension as a small lowercase tag
+(`md`, `png`) colored from `--ext-1` … `--ext-8`: blue pencil, verdigris, ochre, teal, olive,
+umber, indigo, slate. The color comes from a stable hash of the extension; Markdown is always
+`--ext-1`. There is no red in this palette: red means change. Every tag color meets AA on every
+surface, in both themes. Folders use the folder icon; files without an extension, a page icon.
 
 ## Typography
 
-| Role    | Family                      | Where                                        |
-| ------- | --------------------------- | -------------------------------------------- |
-| `serif` | Newsreader (variable, opsz) | Documents (the editor), page titles          |
-| `sans`  | IBM Plex Sans 400/500/600   | Interface: buttons, labels, menus            |
-| `mono`  | IBM Plex Mono 400/500       | Metadata: paths, dates, branch names, status |
+| Role    | Family                     | Where                                        |
+| ------- | -------------------------- | -------------------------------------------- |
+| `serif` | Literata (variable, opsz)  | Documents, headings, the landing's headlines |
+| `sans`  | Atkinson Hyperlegible Next | The interface: buttons, labels, menus, notes |
+| `mono`  | IBM Plex Mono 400          | Code only: code blocks, YAML, version ids    |
 
+Literata was designed for reading books on screens; Atkinson Hyperlegible was designed for the
+Braille Institute to be legible for everyone, which fits a product for people who don't know Git.
 Fonts are self-hosted through Fontsource. **Never load fonts from a CDN** (privacy, self-hosting).
 
 | Token     | Size / line height | Use                          |
@@ -67,9 +75,19 @@ Fonts are self-hosted through Fontsource. **Never load fonts from a CDN** (priva
 | `body`    | 17 / 27.2          | Document text                |
 | `lede`    | 20 / 28            | Intro paragraphs, list items |
 | `title`   | 28 / 34            | Screen titles                |
-| `display` | 44 / 1.05          | Sign-in headline only        |
+| `display` | 44–52 / 1.08       | The landing's headline only  |
 
-Document text is set at a 68ch measure. Headings in documents use weight 500–600, never bold 700+.
+**Labels are sentence case in the interface face** (`text-meta font-semibold`), never ALL CAPS,
+never mono. Keep a label only when it says something the heading doesn't. Mono is for code a
+reader actually reads (code blocks, YAML, short version ids, a repository's technical name).
+Don't join metadata with middle dots; use separate elements or a real sentence.
+
+Document text is set at a 68ch measure. Headings in documents use weight 500–600.
+
+## The signature: the proofreader's caret
+
+The wordmark is "Glosa" in Literata followed by a caret (‸) in blue pencil: the mark a copy
+editor draws to say "insert here". It's Glosa's one decorative gesture; don't add others.
 
 ## Space, shape, depth
 
@@ -79,43 +97,43 @@ Document text is set at a 68ch measure. Headings in documents use weight 500–6
   | Token          | Radius | Use                                              |
   | -------------- | ------ | ------------------------------------------------ |
   | `rounded-sm`   | 4px    | Buttons, inputs, selects, tags, tree rows, chips |
-  | `rounded-md`   | 6px    | Blocks: code, tables, images, tab tops           |
+  | `rounded-md`   | 6px    | Blocks: code, tables, images, tab tops, panels   |
   | `rounded-lg`   | 8px    | Dialogs and menus                                |
   | `rounded-full` | —      | Status dots only                                 |
 
-- Anything with a visible border gets a radius (tables use separate borders so the frame can
-  round). Layout panes (sidebar, editor) stay square: they are the page, not objects on it.
-- One shadow, `shadow-sheet`, only for dialogs and menus (paper lifted off the desk).
-- Borders are 1px hairlines in `rule`. The current file and notices use a 2px left rule.
+- Anything with a visible border gets a radius. Layout panes (sidebar, editor) stay square.
+- One shadow, `shadow-sheet`, only for dialogs, menus and floating buttons.
+- Borders are 1px hairlines in `rule`. The open document and notices use a 2px left rule.
 
 ## Icons
 
 A tiny in-house set in `src/ui/icons.tsx`: 16px grid, 1.5px stroke, round caps and joins,
-`currentColor`. Use an icon only where it identifies an action faster than a word (create
-document, create folder); always next to a text label or with an accessible name.
-Never add an icon library.
+`currentColor`. Use an icon only where it identifies an action faster than a word; always with
+a text label or an accessible name. Never add an icon library.
 
 ## Layout
 
-- **Workspace:** 48px header · 288px sunken sidebar (file tree) · document area.
-  The document area is one visual editor: a thin formatting toolbar above a page set at 68ch.
-  There is no source view and no split preview: what you see is the document.
-- **Screens without a workspace** (sign-in, repo picker) are left-aligned on an editorial grid
-  with a wide left offset (`lg:pl-[12vw]`) and an optional margin note. Never a centered card.
-- Works from 360px wide. The sidebar becomes a toggled panel below `md`.
+- **Workspace:** header, resizable file tree, the document, and one optional side column
+  (history or comments) per tab. The document area is one visual editor at a 68ch measure.
+- **Landing** (signed-out `/`): left-aligned hero with the headline and sign-in, and as its image
+  Glosa itself: a page with a passage marked in blue pencil, its margin note and its history,
+  drawn with the product's own components. Then "Git, without the jargon" as a real table,
+  then "your documents stay yours" as a definition list. No feature-card grids.
+- Works from 360px wide. The file tree and side columns become overlays below `md`.
 
 ## Components
 
 - **Buttons:** `primary` (ink fill) for the one main action on screen; `outline` for the
-  alternative; `quiet` (text only) for everything else. One primary per view.
-- **Notice:** inline gloss, 2px left rule (`rule-strong`, or `rubric` for problems).
-- **Dialog:** native `<dialog>`, `paper-raised`, `shadow-sheet`.
-- **Status:** a 6px dot (`rubric` when there are unsaved changes) plus a mono label.
+  alternative; `quiet` (text only) for everything else. One primary per view. No arrows on CTAs.
+- **Notice:** inline, 2px left rule (`rule-strong`, or `rubric` for problems).
+- **Dialog:** native `<dialog>`, `paper-raised`, `rounded-lg`, `shadow-sheet`.
+- **Status:** a 6px dot (`rubric` when there are unsaved changes) plus a short label.
 
 ## Motion
 
-Color transitions of 100ms on hover. Nothing slides, bounces or fades in.
-`prefers-reduced-motion` turns transitions off.
+Color transitions of 100ms on hover. One orchestrated moment on the landing (the blue-pencil
+mark draws in, then its note appears); nothing else slides, bounces or fades in.
+`prefers-reduced-motion` turns all of it off.
 
 ## Accessibility
 
@@ -124,19 +142,15 @@ Color transitions of 100ms on hover. Nothing slides, bounces or fades in.
 - Dialogs use native `<dialog>` (focus trap and Escape for free).
 - Language of the page follows the selected locale (`<html lang>`).
 
-## Do
-
-- Let the text breathe: generous margins around documents, tight chrome around them.
-- Use `rubric` sparingly so it keeps its meaning.
-- Prefer one hairline over a box; prefer whitespace over a hairline.
-- Use mono for anything machine-like (paths, dates, sizes), serif for anything human-written.
-
 ## Don't
 
-- No purple, blue-to-purple or any gradients. No glassmorphism or blur.
-- No Inter, Roboto, system-ui as the brand font, and no default Tailwind palette.
-- No centered hero cards, no grids of identical feature cards, no "bento" layouts.
-- No emoji or illustrations in the UI. No icon libraries; only the in-house set, only where needed.
+- No cream, parchment, beige or sand grounds; no navy or slate grounds; no espresso + orange.
+- No gradients as decoration, no glassmorphism, blur, glow or orbs.
+- No Inter, Roboto or system-ui as the brand font, and no default Tailwind palette.
+- No ALL-CAPS eyebrows, no mono labels, no `A · B · C` metadata strings, no `→` on links.
+- No accenting one word of a headline. No decorative 01 / 02 / 03.
+- No centered hero cards, no grids of identical feature cards, no fake window chrome.
+- No emoji or illustrations. No icon libraries; only the in-house set, only where needed.
 - No toasts for important information: put it inline, where it applies.
-- No shadows on cards, buttons or the sidebar.
-- No Git words in the UI (commit, branch, merge, pull request, push). Use the glossary.
+- No Git words in the UI (commit, branch, merge, pull request, push), except the landing's
+  table that explains them. Use the glossary.

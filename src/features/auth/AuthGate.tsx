@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { ConnectGitHubScreen } from './ConnectGitHubScreen';
-import { SignInScreen } from './SignInScreen';
+import { Landing } from '../landing/Landing';
 
 /** Renders children only when the person is signed in and has GitHub connected. */
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -41,7 +41,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   const { google, github } = session.data;
-  if (!google && !github) return <SignInScreen />;
+  if (!google && !github) return <Landing />;
   if (!github || expired) {
     const name = google?.name ?? google?.email ?? github?.login ?? '';
     return <ConnectGitHubScreen name={name} expired={expired} />;

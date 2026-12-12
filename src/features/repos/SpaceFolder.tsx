@@ -54,18 +54,22 @@ export function SpaceFolder({ repo }: { repo: RepoSummary }) {
 
       <div className="mt-2.5 px-0.5">
         <div className="flex items-baseline gap-2">
-          <p className="min-w-0 flex-1 truncate font-serif text-lede leading-tight group-hover:text-rubric">
+          <p className="min-w-0 flex-1 truncate font-serif text-lede leading-tight group-hover:underline group-hover:decoration-lapis group-hover:underline-offset-4">
             {repo.repo}
           </p>
           {repo.private && (
-            <span className="shrink-0 rounded-sm border border-rule-strong px-1 font-mono text-[0.625rem] uppercase leading-4 text-ink-muted">
+            <span className="shrink-0 rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink-muted">
               {t('repos.private')}
             </span>
           )}
         </div>
-        <p className="mt-0.5 truncate font-mono text-meta text-ink-faint">
-          {repo.owner}
-          {repo.updatedAt && ` · ${dateFmt.format(new Date(repo.updatedAt))}`}
+        <p className="mt-0.5 truncate text-meta text-ink-faint">
+          {repo.updatedAt
+            ? t('spaces.ownerUpdated', {
+                owner: repo.owner,
+                date: dateFmt.format(new Date(repo.updatedAt)),
+              })
+            : repo.owner}
         </p>
         {repo.description && (
           <p className="mt-1 line-clamp-2 text-meta text-ink-muted">{repo.description}</p>

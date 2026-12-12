@@ -57,7 +57,7 @@ export function AppHeader({ children }: { children?: ReactNode }) {
               {name.slice(0, 1).toUpperCase()}
             </span>
           )}
-          <span className="hidden font-mono text-meta text-ink-muted sm:inline">{name}</span>
+          <span className="hidden text-meta text-ink-muted sm:inline">{name}</span>
         </MenuButton>
       )}
     </header>

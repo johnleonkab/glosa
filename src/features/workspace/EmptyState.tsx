@@ -16,7 +16,7 @@ export function EmptyState({ repoName, hasFiles, onNewDocument, onNewFolder }: E
     <div className="h-full overflow-y-auto bg-paper-raised">
       <div className="grid gap-10 px-6 pb-16 pt-16 md:grid-cols-[minmax(0,34rem)_12rem] md:px-16 md:pt-24">
         <div>
-          <p className="font-mono text-meta uppercase tracking-wide text-ink-faint">{repoName}</p>
+          <p className="text-ui text-ink-muted">{repoName}</p>
           <h1 className="mt-3 font-serif text-title font-normal text-balance">
             {t('empty.title')}
           </h1>

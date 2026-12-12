@@ -39,7 +39,7 @@ export function TabBar({ tabs, active, changed, panelId, onSelect, onClose }: Ta
             className={[
               'group flex h-8 max-w-56 shrink-0 items-center rounded-t-md border border-b-0',
               selected
-                ? 'border-rule bg-paper-raised text-ink shadow-[inset_0_2px_0_var(--rubric)]'
+                ? 'border-rule bg-paper-raised text-ink shadow-[inset_0_2px_0_var(--ink)]'
                 : 'border-transparent text-ink-muted hover:bg-paper hover:text-ink',
             ].join(' ')}
           >

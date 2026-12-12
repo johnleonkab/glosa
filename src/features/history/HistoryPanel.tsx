@@ -64,9 +64,7 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
       className="absolute inset-y-0 right-0 z-10 flex max-w-full flex-col border-l border-rule bg-paper md:static md:shrink-0 md:border-l-0"
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule pl-4 pr-2">
-        <h2 className="flex-1 font-mono text-meta uppercase tracking-wide text-ink-faint">
-          {t('history.title')}
-        </h2>
+        <h2 className="flex-1 text-meta font-semibold text-ink-muted">{t('history.title')}</h2>
         <button
           type="button"
           aria-label={t('history.close')}
@@ -112,9 +110,7 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
 
             {byDay(entries).map((group) => (
               <li key={dayKey(group.day)} className="pb-2">
-                <p className="mb-2 font-mono text-meta uppercase tracking-wide text-ink-faint">
-                  {dayLabel(group.day)}
-                </p>
+                <p className="mb-2 text-meta font-semibold text-ink-muted">{dayLabel(group.day)}</p>
                 <ol>
                   {group.entries.map((entry) => (
                     <li key={entry.sha} className="relative pb-4">
@@ -144,10 +140,9 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
                           />
                         )}
                         <span>{entry.authorName}</span>
-                        <span aria-hidden="true">·</span>
                         <time dateTime={entry.date}>{time.format(new Date(entry.date))}</time>
                         {entry.sha === latest && (
-                          <span className="rounded-sm border border-rule-strong px-1 font-mono text-[0.625rem] uppercase leading-4 text-ink">
+                          <span className="rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink">
                             {t('history.current')}
                           </span>
                         )}

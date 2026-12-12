@@ -1,15 +1,10 @@
 {
   "app": {
-    "name": "Glosa",
-    "tagline": "Escribe en Markdown. Cada cambio queda guardado, con su historia.",
-    "gloss": "<0>glosa</0> — nota que se escribe al margen de un texto para explicarlo o comentarlo."
+    "name": "Glosa"
   },
   "auth": {
-    "title": "Entra para empezar a escribir",
     "withGoogle": "Entrar con Google",
     "withGitHub": "Entrar con GitHub",
-    "or": "o",
-    "storageNote": "Tus documentos se guardan en tu cuenta de GitHub. Glosa no guarda copias.",
     "error": "No pudimos completar el acceso. Inténtalo de nuevo.",
     "signOut": "Salir",
     "connectTitle": "Conecta tu cuenta de GitHub",
@@ -73,11 +68,12 @@
     "retry": "Reintentar",
     "back": "Volver",
     "language": "Idioma",
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "sourceCode": "Código fuente"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
-    "draftBadge": "$t(glossary:draft.One) · {{name}}"
+    "draftBadge": "$t(glossary:draft.One) «{{name}}»"
   },
   "toolbar": {
     "label": "Formato",
@@ -211,7 +207,8 @@
       "languageGroup": "Idioma",
       "language": "Idioma de la interfaz",
       "languageHint": "También se usa en los mensajes de las $t(glossary:version.other) que crea Glosa, como «Crea el documento…»."
-    }
+    },
+    "license": "Glosa es software libre con licencia AGPL-3.0."
   },
   "history": {
     "title": "Historial",
@@ -296,6 +293,66 @@
     "needsAccessTitle": "Falta un paso",
     "needsAccessBody": "{{name}} ya existe en GitHub, pero Glosa todavía no tiene acceso a él. Dale acceso en la instalación de la app y vuelve aquí.",
     "giveAccess": "Dar acceso en GitHub",
-    "checkAgain": "Ya le he dado acceso"
+    "checkAgain": "Ya le he dado acceso",
+    "ownerUpdated": "{{owner}}, actualizado el {{date}}"
+  },
+  "landing": {
+    "signIn": "Entrar",
+    "title": "Escribe en Markdown. Glosa guarda cada versión en tu GitHub.",
+    "body": "Un editor para documentos que necesitan historia: borradores, propuestas antes de publicar y comentarios en el margen. No hace falta saber Git, y no hay servidores de por medio: todo vive en tus repositorios.",
+    "githubNote": "Necesitas una cuenta de GitHub, que es gratuita. <0>Crear una cuenta</0>.",
+    "specimen": {
+      "label": "Un documento en Glosa, con un comentario en el margen y su historial",
+      "title": "Plan de lanzamiento",
+      "before": "La beta abre el ",
+      "marked": "15 de marzo",
+      "after": " para los primeros cien equipos. Después, la lista de espera se abre por tandas semanales.",
+      "item1": "Revisar los textos de la web",
+      "item2": "Preparar el correo de bienvenida",
+      "note": "¿Seguro que es marzo? Comercial habló de abril.",
+      "noteWhen": "hace 5 minutos",
+      "v1": "Guardaste una versión",
+      "v1When": "hoy, 10:42",
+      "v2": "Ana guardó una versión",
+      "v2When": "ayer, 18:05"
+    },
+    "vocabulary": {
+      "title": "Git, sin la jerga",
+      "body": "Glosa usa todo lo que ofrece Git, pero llama a cada cosa por un nombre que se entiende.",
+      "github": "En GitHub",
+      "glosa": "En Glosa",
+      "meaning": "Qué es",
+      "meanings": {
+        "version": "Una foto del documento que puedes recuperar cuando quieras.",
+        "draft": "Una copia paralela para trabajar sin tocar lo publicado.",
+        "proposal": "Pedir que un borrador pase a la versión publicada.",
+        "comment": "Una conversación sobre el documento o sobre un fragmento.",
+        "repository": "Un repositorio de GitHub donde viven tus documentos."
+      },
+      "terms": {
+        "version": "$t(glossary:version.One)",
+        "draft": "$t(glossary:draft.One)",
+        "proposal": "$t(glossary:proposal.One)",
+        "comment": "$t(glossary:comment.One)",
+        "repository": "$t(glossary:repository.One)"
+      }
+    },
+    "own": {
+      "title": "Tus documentos siguen siendo tuyos",
+      "database": {
+        "title": "Sin base de datos",
+        "body": "Glosa lee y escribe directamente en tus repositorios de GitHub. No guarda copias."
+      },
+      "markdown": {
+        "title": "Markdown de siempre",
+        "body": "Tus archivos son .md normales: se leen en GitHub, en otro editor o en cualquier sitio."
+      },
+      "openSource": {
+        "title": "Código abierto",
+        "body": "Puedes instalar Glosa en tu ordenador o en tu propio servidor, con licencia AGPL-3.0."
+      }
+    },
+    "final": "Empieza con un espacio nuevo o con un repositorio que ya tengas.",
+    "footer": "Glosa es código abierto, con licencia AGPL-3.0."
   }
 }

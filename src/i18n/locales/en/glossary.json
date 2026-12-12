@@ -1,15 +1,45 @@
 {
   "_comment": "Product vocabulary. UI strings never spell these terms out; they nest them with $t(glossary:...). See docs/vocabulary.md.",
-  "version": { "one": "version", "other": "versions", "One": "Version", "Other": "Versions" },
-  "draft": { "one": "draft", "other": "drafts", "One": "Draft", "Other": "Drafts" },
+  "version": {
+    "one": "version",
+    "other": "versions",
+    "One": "Version",
+    "Other": "Versions"
+  },
+  "draft": {
+    "one": "draft",
+    "other": "drafts",
+    "One": "Draft",
+    "Other": "Drafts"
+  },
   "proposal": {
     "one": "publish proposal",
     "other": "publish proposals",
     "One": "Publish proposal",
     "Other": "Publish proposals"
   },
-  "publish": { "verb": "publish", "Verb": "Publish" },
-  "main": { "one": "published version", "One": "Published version" },
-  "repository": { "one": "space", "other": "spaces", "One": "Space", "Other": "Spaces" },
-  "unsaved": { "one": "unsaved changes", "One": "Unsaved changes" }
+  "publish": {
+    "verb": "publish",
+    "Verb": "Publish"
+  },
+  "main": {
+    "one": "published version",
+    "One": "Published version"
+  },
+  "repository": {
+    "one": "space",
+    "other": "spaces",
+    "One": "Space",
+    "Other": "Spaces"
+  },
+  "unsaved": {
+    "one": "unsaved changes",
+    "One": "Unsaved changes"
+  },
+  "comment": {
+    "one": "comment",
+    "other": "comments",
+    "One": "Comment",
+    "Other": "Comments"
+  }
 }

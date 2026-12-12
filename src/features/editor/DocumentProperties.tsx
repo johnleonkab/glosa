@@ -21,7 +21,7 @@ export function DocumentProperties({ frontmatter }: { frontmatter: string }) {
   return (
     <section aria-labelledby={headingId} className="mx-auto mt-8 max-w-[68ch] px-6 text-ui">
       <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-1.5">
-        <h2 id={headingId} className="font-mono text-meta uppercase tracking-wide text-ink-faint">
+        <h2 id={headingId} className="text-meta font-semibold text-ink-muted">
           {t('properties.title')}
         </h2>
         {parsed.status === 'ok' && (
@@ -31,7 +31,7 @@ export function DocumentProperties({ frontmatter }: { frontmatter: string }) {
             onClick={() => {
               setShowRaw((v) => !v);
             }}
-            className="rounded-sm px-1 font-mono text-meta text-ink-faint hover:text-ink"
+            className="rounded-sm px-1 text-meta text-ink-faint hover:text-ink"
           >
             {showRaw ? t('properties.showProperties') : t('properties.showSource')}
           </button>
@@ -64,7 +64,7 @@ function PropertyList({ properties }: { properties: Property[] }) {
     <dl className="mt-1 grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-6">
       {properties.map((p) => (
         <div key={p.key} className="contents">
-          <dt className="truncate border-b border-rule/60 py-1.5 font-mono text-meta leading-5 text-ink-faint">
+          <dt className="truncate border-b border-rule/60 py-1.5 text-meta leading-5 text-ink-faint">
             {p.key}
           </dt>
           <dd className="min-w-0 border-b border-rule/60 py-1.5 text-ink">

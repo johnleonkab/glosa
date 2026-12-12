@@ -5,36 +5,38 @@
 
 @import 'tailwindcss';
 
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
 
-/* Light theme: paper and iron-gall ink. */
+/*
+ * "Blue pencil": the copy editor's desk. White paper, black ink, and the editor's blue pencil
+ * for every annotation (comments, links, focus). Correction red only marks unsaved changes,
+ * errors and destructive actions.
+ */
 :root {
   color-scheme: light;
-  --paper: #f5f0e6;
-  --paper-raised: #fbf8f2;
-  --paper-sunken: #ece5d7;
-  --rule: #d8cdb9;
-  --rule-strong: #b9ac94;
-  --ink: #1e1b16;
-  --ink-muted: #5c564b;
-  --ink-faint: #857d6e;
-  --rubric: #a8321c; /* vermilion: marks change */
-  --rubric-wash: #f3dcd3;
-  --verdigris: #2f6a45; /* added text in diffs */
-  --verdigris-wash: #dbe9dc;
-  --lapis: #2b4c8c; /* links and focus */
-  --on-ink: #fbf8f2;
-  --note: #7a5408; /* ochre: comments, the glosses in the margin */
-  --note-wash: #f2e4bf;
+  --paper: #fbfbf8;
+  --paper-raised: #ffffff;
+  --paper-sunken: #f1f1ec;
+  --rule: #e3e3de;
+  --rule-strong: #c9c9c2;
+  --ink: #1d1d1b;
+  --ink-muted: #605f59;
+  --ink-faint: #85847d;
+  --rubric: #c42b1c; /* correction red: unsaved changes, errors, destructive actions */
+  --rubric-wash: #fbe5e2;
+  --verdigris: #2a6b3f; /* added text in diffs */
+  --verdigris-wash: #e1f0e5;
+  --lapis: #2357c6; /* blue pencil: links, focus, selection */
+  --on-ink: #ffffff;
+  --note: #2357c6; /* blue pencil: comments, the glosses in the margin */
+  --note-wash: #e4ecfb;
 
   /* File-type colors: muted pigments, never red (red means change). AA on every surface. */
-  --ext-1: #2b4c8c; /* lapis */
+  --ext-1: #2357c6; /* blue pencil */
   --ext-2: #28603d; /* verdigris */
   --ext-3: #754e0a; /* ochre */
   --ext-4: #1d6163; /* teal */
@@ -45,32 +47,33 @@
 }
 
 /*
- * Dark theme: ink-black page, lamp-lit text.
+ * Dark theme: graphite, the desk with the lamp off. Neutral greys (not navy), the same jobs
+ * for each color.
  * Follows the system unless the person picked a theme in Settings (data-theme on <html>).
  * The variables are listed twice because CSS can't share a block between a media query and a
- * selector; keep both lists identical.
+ * selector; keep both lists identical (a test checks it).
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #18160f;
-    --paper-raised: #211e17;
-    --paper-sunken: #12100b;
-    --rule: #353026;
-    --rule-strong: #4d473a;
-    --ink: #ebe4d4;
-    --ink-muted: #a59e8e;
-    --ink-faint: #7a7364;
-    --rubric: #e06a4f;
-    --rubric-wash: #3a1f17;
-    --verdigris: #7fb68f;
-    --verdigris-wash: #1d2e22;
-    --lapis: #8eaee6;
-    --on-ink: #18160f;
-    --note: #d6a54a;
-    --note-wash: #3b3019;
+    --paper: #1e1e1c;
+    --paper-raised: #262624;
+    --paper-sunken: #171716;
+    --rule: #34342f;
+    --rule-strong: #4a4a44;
+    --ink: #edede8;
+    --ink-muted: #aaa9a1;
+    --ink-faint: #82817a;
+    --rubric: #f07563;
+    --rubric-wash: #3d2420;
+    --verdigris: #86bd95;
+    --verdigris-wash: #1f2f24;
+    --lapis: #93b3f6;
+    --on-ink: #1e1e1c;
+    --note: #93b3f6;
+    --note-wash: #22304d;
 
-    --ext-1: #8eaee6;
+    --ext-1: #93b3f6;
     --ext-2: #7fb68f;
     --ext-3: #d6a54a;
     --ext-4: #6fbcbc;
@@ -83,24 +86,24 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #18160f;
-  --paper-raised: #211e17;
-  --paper-sunken: #12100b;
-  --rule: #353026;
-  --rule-strong: #4d473a;
-  --ink: #ebe4d4;
-  --ink-muted: #a59e8e;
-  --ink-faint: #7a7364;
-  --rubric: #e06a4f;
-  --rubric-wash: #3a1f17;
-  --verdigris: #7fb68f;
-  --verdigris-wash: #1d2e22;
-  --lapis: #8eaee6;
-  --on-ink: #18160f;
-  --note: #d6a54a;
-  --note-wash: #3b3019;
+  --paper: #1e1e1c;
+  --paper-raised: #262624;
+  --paper-sunken: #171716;
+  --rule: #34342f;
+  --rule-strong: #4a4a44;
+  --ink: #edede8;
+  --ink-muted: #aaa9a1;
+  --ink-faint: #82817a;
+  --rubric: #f07563;
+  --rubric-wash: #3d2420;
+  --verdigris: #86bd95;
+  --verdigris-wash: #1f2f24;
+  --lapis: #93b3f6;
+  --on-ink: #1e1e1c;
+  --note: #93b3f6;
+  --note-wash: #22304d;
 
-  --ext-1: #8eaee6;
+  --ext-1: #93b3f6;
   --ext-2: #7fb68f;
   --ext-3: #d6a54a;
   --ext-4: #6fbcbc;
@@ -120,8 +123,8 @@
   --radius-*: initial;
   --shadow-*: initial;
 
-  --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'Literata Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --text-meta: 0.75rem;
@@ -143,7 +146,7 @@
   --radius-lg: 8px; /* dialogs, menus */
   --radius-full: 9999px; /* status dots only */
 
-  --shadow-sheet: 0 1px 0 var(--rule), 0 12px 32px -12px rgb(30 27 22 / 0.28);
+  --shadow-sheet: 0 1px 0 var(--rule), 0 12px 32px -12px rgb(29 29 27 / 0.24);
 
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
@@ -194,7 +197,7 @@
   }
 
   ::selection {
-    background: var(--rubric-wash);
+    background: var(--note-wash);
     color: var(--ink);
   }
 

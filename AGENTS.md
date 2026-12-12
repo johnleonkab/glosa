@@ -121,6 +121,9 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
   "Administration", which could delete repositories). Repos start with `auto_init` (a README),
   so they have a default branch. If the installation only covers selected repositories, Glosa
   explains how to give it access; without the permission it offers GitHub's own form.
+- Visual direction "Blue pencil" (see DESIGN.md): white paper, ink, blue pencil for annotations,
+  correction red only for unsaved changes/errors. The signed-out `/` is the landing page.
+  Run the avoid-ai-design scanner on UI changes when the skill is installed.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.

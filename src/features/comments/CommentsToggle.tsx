@@ -25,7 +25,7 @@ export function CommentsToggle(props: {
       ].join(' ')}
     >
       <CommentIcon />
-      {count > 0 && <span className="font-mono text-meta tabular-nums">{count}</span>}
+      {count > 0 && <span className="text-meta tabular-nums">{count}</span>}
     </button>
   );
 }

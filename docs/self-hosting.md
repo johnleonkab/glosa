@@ -103,6 +103,12 @@ npm start          # reads .env, serves dist/ and the auth routes
 
 Run it under systemd or another process manager, behind the same reverse proxy.
 
+## License obligations
+
+Glosa is AGPL-3.0. Running it unmodified needs nothing from you. If you **modify** it and let
+other people use it, publish your modified source and set `SOURCE_URL` to it: Glosa shows a
+"Source code" link on the landing page and in Settings.
+
 ## Security notes
 
 - Glosa needs HTTPS in production. Cookies are marked `Secure` when `PUBLIC_URL` is `https://`.

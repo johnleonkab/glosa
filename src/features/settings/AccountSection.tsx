@@ -101,9 +101,8 @@ export function AccountSection() {
           )}
           <div className="min-w-0">
             <p className="truncate font-serif text-lede">{name}</p>
-            <p className="truncate font-mono text-meta text-ink-faint">
-              {[google?.email, github && `@${github.login}`].filter(Boolean).join(' · ')}
-            </p>
+            {google?.email && <p className="truncate text-meta text-ink-muted">{google.email}</p>}
+            {github && <p className="truncate text-meta text-ink-muted">@{github.login}</p>}
           </div>
         </div>
       </SettingGroup>
