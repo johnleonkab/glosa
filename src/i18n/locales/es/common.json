@@ -267,7 +267,17 @@
     "openInGlosa": "Abrir en Glosa",
     "issueTitle": "Comentario en",
     "publishFailed_one": "{{count}} comentario no se pudo publicar. Sigue guardado en este dispositivo.",
-    "publishFailed_other": "{{count}} comentarios no se pudieron publicar. Siguen guardados en este dispositivo."
+    "publishFailed_other": "{{count}} comentarios no se pudieron publicar. Siguen guardados en este dispositivo.",
+    "claude": {
+      "name": "Claude",
+      "available": "Responderá en esta conversación",
+      "missing": "No está activado en este espacio",
+      "notHere": "Aquí no responde",
+      "willAnswer": "Claude responderá en esta conversación. Suele tardar uno o dos minutos.",
+      "wontAnswer": "Claude no responderá: no está activado en este espacio.",
+      "wontAnswerHere": "Claude no responderá aquí: en este espacio está configurado para otros casos.",
+      "howTo": "Cómo activarlo"
+    }
   },
   "spaces": {
     "new": "Nuevo espacio",

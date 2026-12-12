@@ -128,6 +128,11 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   painted as decorations, so comments never change the Markdown. Comments on text that isn't
   saved yet stay on the device and are published when the version is saved; discarding the
   changes discards them. Everyone needs a GitHub account to comment.
+- Claude in comments: Claude answers when a space has a GitHub Actions workflow running
+  `anthropics/claude-code-action` (`core/github/claude.ts` reads `.github/workflows` on the
+  default branch). The @ list offers Claude first and says whether it will answer here (new
+  conversations and replies are separate triggers); typing its trigger phrase shows a note
+  before sending. Glosa never writes workflows or secrets.
 - New spaces: created from the spaces page with the "Repository creation" permission (never
   "Administration", which could delete repositories). Repos start with `auto_init` (a README),
   so they have a default branch. If the installation only covers selected repositories, Glosa

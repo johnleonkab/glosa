@@ -16,6 +16,7 @@ import {
   setThreadResolved,
 } from '../../core/comments/github.ts';
 import type { PendingComment } from '../../core/comments/pending.ts';
+import { detectClaude } from '../../core/github/claude.ts';
 import type { RepoRef } from '../../core/github/types.ts';
 import { mergeReplies, mergeThreads } from '../../core/comments/recent.ts';
 
@@ -26,6 +27,7 @@ export const commentKeys = {
   threads: (r: RepoRef) => ['threads', r.owner, r.repo] as const,
   replies: (r: RepoRef, n: number) => ['replies', r.owner, r.repo, n] as const,
   mentionable: (r: RepoRef) => ['mentionable', r.owner, r.repo] as const,
+  claude: (r: RepoRef) => ['claude', r.owner, r.repo] as const,
   pending: (r: RepoRef, branch: string, path: string) =>
     ['pending-comments', r.owner, r.repo, branch, path] as const,
 };
@@ -95,6 +97,18 @@ export function useMentionable(repo: RepoRef, enabled: boolean) {
     enabled,
     staleTime: 10 * 60_000,
     retry: noRetryWhenUnavailable,
+  });
+}
+
+/** Whether Claude is set up to answer in this space's conversations (null when it isn't). */
+export function useClaudeSetup(repo: RepoRef, enabled: boolean) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: commentKeys.claude(repo),
+    queryFn: () => detectClaude(github, repo),
+    enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
   });
 }
 

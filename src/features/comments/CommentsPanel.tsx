@@ -12,6 +12,7 @@ import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { CommentText } from './CommentText';
 import { Composer } from './Composer';
+import { displayLogin } from './people';
 import { pendingId, threadId, type CommentsUi } from './comments-ui';
 import { relativeTime } from './time';
 import { useCommentActions, usePendingComments, useReplies, useThreads } from './useComments';
@@ -429,7 +430,7 @@ function ThreadCard(props: {
             className="size-[18px] rounded-sm"
           />
         )}
-        <span className="font-medium text-ink">{thread.author.login}</span>
+        <span className="font-medium text-ink">{displayLogin(thread.author.login)}</span>
         <span className="text-ink-faint">{relativeTime(thread.createdAt, lang)}</span>
         {thread.resolved && (
           <span className="ml-auto rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink-muted">
@@ -488,7 +489,7 @@ function ThreadCard(props: {
                     className="size-[18px] rounded-sm"
                   />
                 )}
-                <span className="font-medium text-ink">{reply.author.login}</span>
+                <span className="font-medium text-ink">{displayLogin(reply.author.login)}</span>
                 <span className="text-ink-faint">{relativeTime(reply.createdAt, lang)}</span>
               </p>
               <CommentText text={reply.text} className="mt-1 text-ui text-ink" />
@@ -515,6 +516,7 @@ function ThreadCard(props: {
           {!thread.resolved && (
             <Composer
               repo={repo}
+              kind="reply"
               label={t('comments.replyLabel')}
               placeholder={t('comments.replyPlaceholder')}
               submitLabel={t('comments.reply')}

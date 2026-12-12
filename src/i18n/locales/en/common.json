@@ -267,7 +267,17 @@
     "openInGlosa": "Open in Glosa",
     "issueTitle": "Comment on",
     "publishFailed_one": "{{count}} comment couldn't be published. It is still kept on this device.",
-    "publishFailed_other": "{{count}} comments couldn't be published. They are still kept on this device."
+    "publishFailed_other": "{{count}} comments couldn't be published. They are still kept on this device.",
+    "claude": {
+      "name": "Claude",
+      "available": "Will answer in this conversation",
+      "missing": "Not set up in this space",
+      "notHere": "Doesn't answer here",
+      "willAnswer": "Claude will answer in this conversation. It usually takes a minute or two.",
+      "wontAnswer": "Claude won't answer: it isn't set up in this space.",
+      "wontAnswerHere": "Claude won't answer here: in this space it's set up for other cases.",
+      "howTo": "How to set it up"
+    }
   },
   "spaces": {
     "new": "New space",

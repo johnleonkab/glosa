@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import type { RepoRef } from '../../core/github/types.ts';
 import { Button } from '../../ui/Button';
 import { shortcut } from '../../ui/shortcuts';
-import { useMentionable } from './useComments';
+import type { Person } from '../../core/comments/github.ts';
+import { useClaudeSetup, useMentionable } from './useComments';
+
+/** Where Claude's setup is documented (a GitHub Actions workflow in the repository). */
+const CLAUDE_SETUP_URL = 'https://github.com/anthropics/claude-code-action#readme';
+
+type Suggestion = { kind: 'claude'; ready: boolean } | { kind: 'person'; person: Person };
 
 interface ComposerProps {
   repo: RepoRef;
@@ -12,6 +18,8 @@ interface ComposerProps {
   submitLabel: string;
   /** Put the cursor in the field when it appears (a new comment the person just asked for). */
   focusOnMount?: boolean;
+  /** A new conversation or a reply: Claude may be set up to answer only one of them. */
+  kind?: 'thread' | 'reply';
   onSubmit: (text: string) => Promise<void>;
   onCancel?: () => void;
 }
@@ -19,6 +27,7 @@ interface ComposerProps {
 /** Where people write comments: @ suggests people with access to the repository. */
 export function Composer(props: ComposerProps) {
   const { repo, label, placeholder, submitLabel, focusOnMount, onSubmit, onCancel } = props;
+  const kind = props.kind ?? 'thread';
   const { t } = useTranslation();
   const id = useId();
   const area = useRef<HTMLTextAreaElement>(null);
@@ -28,12 +37,37 @@ export function Composer(props: ComposerProps) {
   const [mention, setMention] = useState<{ query: string; start: number } | null>(null);
   const [active, setActive] = useState(0);
   const people = useMentionable(repo, mention !== null).data ?? [];
+  const claudeQuery = useClaudeSetup(repo, true);
+  const claude = claudeQuery.data ?? null;
+  const claudeReady = claude !== null && (kind === 'thread' ? claude.newThreads : claude.replies);
+  const trigger = claude?.trigger ?? '@claude';
 
-  const suggestions = mention
-    ? people
-        .filter((p) => p.login.toLowerCase().startsWith(mention.query.toLowerCase()))
-        .slice(0, 6)
+  const query = mention?.query.toLowerCase() ?? '';
+  const suggestions: Suggestion[] = mention
+    ? [
+        ...('claude'.startsWith(query) ||
+        trigger.replace(/^[@/]/, '').toLowerCase().startsWith(query)
+          ? [{ kind: 'claude' as const, ready: claudeReady }]
+          : []),
+        ...people
+          .filter((p) => p.login.toLowerCase().startsWith(query))
+          .slice(0, 6)
+          .map((person) => ({ kind: 'person' as const, person })),
+      ]
     : [];
+
+  // Tell the person, before sending, whether Claude will actually answer.
+  const callsClaude =
+    (claude !== null && text.toLowerCase().includes(trigger.toLowerCase())) ||
+    /(^|\s)@claude\b/i.test(text);
+  const claudeNote =
+    !callsClaude || claudeQuery.isPending
+      ? null
+      : claudeReady
+        ? ('willAnswer' as const)
+        : claude
+          ? ('wontAnswerHere' as const)
+          : ('wontAnswer' as const);
   const listOpen = mention !== null && suggestions.length > 0;
 
   useEffect(() => {
@@ -56,17 +90,24 @@ export function Composer(props: ComposerProps) {
     setActive(0);
   };
 
-  const insertMention = (login: string) => {
+  /** Replaces the "@query" being typed with a mention (e.g. "@ana" or Claude's trigger phrase). */
+  const insertMention = (token: string) => {
     if (!mention || !area.current) return;
     const caret = area.current.selectionStart;
-    const next = `${text.slice(0, mention.start)}@${login} ${text.slice(caret)}`;
+    const next = `${text.slice(0, mention.start)}${token} ${text.slice(caret)}`;
     setText(next);
     setMention(null);
-    const pos = mention.start + login.length + 2;
+    const pos = mention.start + token.length + 1;
     requestAnimationFrame(() => {
       area.current?.setSelectionRange(pos, pos);
       area.current?.focus();
     });
+  };
+
+  const pick = (choice: Suggestion) => {
+    if (choice.kind === 'person') insertMention(`@${choice.person.login}`);
+    // Claude can be picked even when it won't answer: the note below says so.
+    else insertMention(trigger);
   };
 
   const submit = async () => {
@@ -115,8 +156,8 @@ export function Composer(props: ComposerProps) {
             }
             if (e.key === 'Enter' || e.key === 'Tab') {
               e.preventDefault();
-              const person = suggestions[active];
-              if (person) insertMention(person.login);
+              const choice = suggestions[active];
+              if (choice) pick(choice);
               return;
             }
             if (e.key === 'Escape') {
@@ -149,34 +190,75 @@ export function Composer(props: ComposerProps) {
           aria-label={t('comments.people')}
           className="absolute left-0 right-0 top-full z-20 mt-1 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
         >
-          {suggestions.map((person, i) => (
+          {suggestions.map((choice, i) => (
             <li
-              key={person.login}
+              key={choice.kind === 'person' ? choice.person.login : 'claude'}
               id={`${id}-person-${i}`}
               role="option"
               aria-selected={i === active}
               onMouseDown={(e) => {
                 e.preventDefault();
-                insertMention(person.login);
+                pick(choice);
               }}
               onMouseEnter={() => {
                 setActive(i);
               }}
               className={`mx-1 flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-ui ${i === active ? 'bg-paper-sunken' : ''}`}
             >
-              {person.avatarUrl && (
-                <img
-                  src={person.avatarUrl}
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="size-4 rounded-sm"
-                />
+              {choice.kind === 'person' ? (
+                <>
+                  {choice.person.avatarUrl && (
+                    <img
+                      src={choice.person.avatarUrl}
+                      alt=""
+                      width={16}
+                      height={16}
+                      className="size-4 rounded-sm"
+                    />
+                  )}
+                  {choice.person.login}
+                </>
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={`grid size-4 place-items-center rounded-sm font-serif text-[0.6875rem] font-semibold leading-none ${choice.ready ? 'bg-lapis text-paper' : 'bg-paper-sunken text-ink-faint'}`}
+                  >
+                    C
+                  </span>
+                  <span className={choice.ready ? 'text-ink' : 'text-ink-faint'}>
+                    {t('comments.claude.name')}
+                  </span>
+                  <span className="ml-auto truncate text-meta text-ink-faint">
+                    {choice.ready
+                      ? t('comments.claude.available')
+                      : claude
+                        ? t('comments.claude.notHere')
+                        : t('comments.claude.missing')}
+                  </span>
+                </>
               )}
-              {person.login}
             </li>
           ))}
         </ul>
+      )}
+
+      {claudeNote && (
+        <p
+          className={`mt-1 text-meta ${claudeNote === 'willAnswer' ? 'text-note' : 'text-ink-muted'}`}
+        >
+          {t(`comments.claude.${claudeNote}`)}{' '}
+          {claudeNote !== 'willAnswer' && (
+            <a
+              href={CLAUDE_SETUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-lapis underline underline-offset-2"
+            >
+              {t('comments.claude.howTo')}
+            </a>
+          )}
+        </p>
       )}
 
       {error && <p className="mt-1 text-meta text-rubric">{t('comments.sendError')}</p>}
