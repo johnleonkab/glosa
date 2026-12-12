@@ -48,8 +48,7 @@
     "binary": "This file can't be displayed.",
     "tooLarge": "This file is too large to display.",
     "placeholder": "Start writing…",
-    "documentLabel": "Document",
-    "frontmatter": "Document metadata"
+    "documentLabel": "Document"
   },
   "save": {
     "title": "Save a new $t(glossary:version.one)",
@@ -111,5 +110,14 @@
     "alt": "Description",
     "altHint": "Describe the image for people who can't see it.",
     "insert": "Insert"
+  },
+  "properties": {
+    "title": "Properties",
+    "showSource": "View YAML",
+    "showProperties": "View properties",
+    "invalid": "This document's properties couldn't be read. They are shown as they are and kept unchanged.",
+    "empty": "No properties.",
+    "yes": "Yes",
+    "no": "No"
   }
 }

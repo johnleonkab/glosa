@@ -48,8 +48,7 @@
     "binary": "No se puede mostrar este archivo.",
     "tooLarge": "Este archivo es demasiado grande para mostrarlo.",
     "placeholder": "Empieza a escribir…",
-    "documentLabel": "Documento",
-    "frontmatter": "Metadatos del documento"
+    "documentLabel": "Documento"
   },
   "save": {
     "title": "Guardar una $t(glossary:version.one) nueva",
@@ -111,5 +110,14 @@
     "alt": "Descripción",
     "altHint": "Describe la imagen para quien no pueda verla.",
     "insert": "Insertar"
+  },
+  "properties": {
+    "title": "Propiedades",
+    "showSource": "Ver YAML",
+    "showProperties": "Ver propiedades",
+    "invalid": "No se pudieron leer las propiedades de este documento. Se muestran tal cual y se conservan sin cambios.",
+    "empty": "Sin propiedades.",
+    "yes": "Sí",
+    "no": "No"
   }
 }

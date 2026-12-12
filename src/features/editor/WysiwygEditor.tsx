@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { joinMarkdown, splitMarkdown } from '../../core/markdown/document.ts';
 import { FormDialog } from '../../ui/FormDialog';
 import { Button } from '../../ui/Button';
+import { DocumentProperties } from './DocumentProperties';
 import { markdownExtensions } from './extensions';
 import { Toolbar } from './Toolbar';
 
@@ -88,14 +89,7 @@ export function WysiwygEditor({ initialText, label, onChange }: WysiwygEditorPro
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {doc.frontmatter && (
-          <details className="mx-auto mt-6 max-w-[68ch] px-6 text-meta text-ink-faint">
-            <summary className="cursor-pointer font-mono">{t('editor.frontmatter')}</summary>
-            <pre className="mt-2 overflow-x-auto border-l-2 border-rule-strong pl-3 font-mono">
-              {doc.frontmatter.trim()}
-            </pre>
-          </details>
-        )}
+        {doc.frontmatter && <DocumentProperties frontmatter={doc.frontmatter} />}
         <EditorContent editor={editor} />
       </div>
 

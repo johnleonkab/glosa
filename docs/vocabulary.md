@@ -18,6 +18,7 @@ Do not ship a 🟡 term in a user-facing release without validating it.
 | repository                       | espacio                      | space                | 🟡 (UI copy still says "repositorio" when talking about GitHub) |
 | uncommitted local changes        | cambios sin guardar          | unsaved changes      | 🟡                                                              |
 | locally stored draft (IndexedDB) | guardado en este dispositivo | saved on this device | 🟡                                                              |
+| frontmatter (YAML at the top)    | propiedades                  | properties           | 🟡                                                              |
 | diff                             | _(to decide)_                | _(to decide)_        | —                                                               |
 | history (`git log`)              | historial                    | history              | 🟡                                                              |
 | revert                           | _(to decide)_                | _(to decide)_        | —                                                               |
