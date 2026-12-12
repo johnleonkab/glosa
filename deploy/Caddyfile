@@ -1,0 +1,6 @@
+# HTTPS in front of Glosa. Caddy gets and renews a Let's Encrypt certificate by itself.
+# GLOSA_DOMAIN comes from .env. Without a domain of your own, "<server-ip>.sslip.io" works.
+{$GLOSA_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy glosa:8787
+}

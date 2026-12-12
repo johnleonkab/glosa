@@ -1,0 +1,30 @@
+# Production on a VPS: Glosa behind Caddy (automatic HTTPS).
+#   docker compose -f compose.prod.yaml up -d --build
+# Needs in .env: GLOSA_DOMAIN, PUBLIC_URL=https://<GLOSA_DOMAIN>, and the usual Glosa settings.
+services:
+  glosa:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - '8787'
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - glosa
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      GLOSA_DOMAIN: ${GLOSA_DOMAIN:?Set GLOSA_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

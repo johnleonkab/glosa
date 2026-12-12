@@ -79,20 +79,32 @@ npm install
 npm run dev        # web on http://localhost:5173, auth server on :8787
 ```
 
-**On a VPS with Docker**
+**On a VPS with Docker (recommended)**
+
+Any small Linux VPS works (1 GB of RAM is enough). On a fresh Ubuntu or Debian server:
 
 ```sh
-docker compose up -d --build
+curl -fsSL https://raw.githubusercontent.com/johnleonkab/glosa/main/deploy/setup-server.sh | sh
 ```
 
-The container listens on `127.0.0.1:8787`. Put a reverse proxy with TLS in front of it.
-With [Caddy](https://caddyserver.com), the whole config is:
+It installs Docker, opens ports 22/80/443 in the firewall and clones Glosa into `/opt/glosa`.
+Then create `/opt/glosa/.env` (see `.env.example`) with:
 
+- `GLOSA_DOMAIN`: your domain, or `<server-ip>.sslip.io` if you don't have one
+  ([sslip.io](https://sslip.io) points any `<ip>.sslip.io` name at that IP, so HTTPS works)
+- `PUBLIC_URL=https://<GLOSA_DOMAIN>`
+
+and start it:
+
+```sh
+cd /opt/glosa && docker compose -f compose.prod.yaml up -d --build
 ```
-glosa.example.com {
-  reverse_proxy 127.0.0.1:8787
-}
-```
+
+[Caddy](https://caddyserver.com) serves Glosa over HTTPS and renews the certificate by itself.
+Add `https://<GLOSA_DOMAIN>/auth/github/callback` (and the Google one, if you use it) to your
+OAuth settings, and set the GitHub App's Setup URL to `https://<GLOSA_DOMAIN>/`.
+
+To update: `cd /opt/glosa && git pull && docker compose -f compose.prod.yaml up -d --build`.
 
 **On a VPS without Docker**
 
