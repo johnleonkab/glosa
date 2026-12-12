@@ -106,6 +106,23 @@ OAuth settings, and set the GitHub App's Setup URL to `https://<GLOSA_DOMAIN>/`.
 
 To update: `cd /opt/glosa && git pull && docker compose -f compose.prod.yaml up -d --build`.
 
+**On Cloudflare Workers (free tier, no server to manage)**
+
+Cloudflare serves the web app as static files and runs the small sign-in server as a Worker.
+The free plan is enough for Glosa, and you get `https://glosa.<your-subdomain>.workers.dev`.
+
+```sh
+npx wrangler login                       # once, opens the browser
+npm run deploy:cloudflare                # builds dist/ and deploys the Worker
+node scripts/cloudflare-secrets.mjs https://glosa.<your-subdomain>.workers.dev
+```
+
+The last command uploads your `.env` settings as encrypted Worker secrets (with a new
+`SESSION_SECRET` for production). Then add `https://glosa.<your-subdomain>.workers.dev/auth/github/callback`
+to your GitHub App, and set its Setup URL to the same address. A custom domain can be added later
+in the Cloudflare dashboard (Workers → your Worker → Domains & Routes), then update `PUBLIC_URL`
+and the callback URLs.
+
 **On a VPS without Docker**
 
 ```sh

@@ -52,6 +52,11 @@ The refresh token stays in the encrypted cookie on the server side.
 **Electron later:** add `src/platform/electron/` implementing `AuthProvider` (GitHub device flow,
 OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need changes.
 
+**Runtimes:** `server/app.ts` is runtime-neutral (web standards only: Web Crypto, fetch,
+`btoa`). `server/index.ts` runs it on Node (dev, Docker, VPS) and adds static files;
+`server/worker.ts` runs it on Cloudflare Workers, where Cloudflare serves `dist/`. Keep Node-only
+APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
+
 ## Hard rules
 
 1. **No database and no stored user content on the server.** GitHub is the only storage.

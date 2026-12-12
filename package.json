@@ -21,6 +21,7 @@
     "build:server": "tsc -p tsconfig.server.json",
     "start": "node --env-file-if-exists=.env dist-server/index.js",
     "preview": "npm run build && npm start",
+    "deploy:cloudflare": "npm run build:web && wrangler deploy",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -79,6 +80,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
   }
 }

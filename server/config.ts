@@ -11,27 +11,35 @@ export interface ServerConfig {
   google: { clientId: string; clientSecret: string } | null;
 }
 
-function required(env: NodeJS.ProcessEnv, name: string): string {
-  const value = env[name]?.trim();
+function required(env: EnvVars, name: string): string {
+  const value = str(env, name)?.trim();
   if (!value) throw new Error(`Missing required environment variable ${name}. See .env.example.`);
   return value;
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+/** Environment variables (Node's process.env, or a Worker's env bindings). */
+export type EnvVars = Record<string, unknown>;
+
+const str = (env: EnvVars, name: string): string | undefined => {
+  const value = env[name];
+  return typeof value === 'string' ? value : undefined;
+};
+
+export function loadConfig(env: EnvVars): ServerConfig {
   const sessionSecret = required(env, 'SESSION_SECRET');
   if (sessionSecret.length < 32) {
     throw new Error('SESSION_SECRET must be at least 32 characters long.');
   }
 
-  const sourceUrl = env.SOURCE_URL?.trim();
-  const googleId = env.GOOGLE_CLIENT_ID?.trim();
-  const googleSecret = env.GOOGLE_CLIENT_SECRET?.trim();
+  const sourceUrl = str(env, 'SOURCE_URL')?.trim();
+  const googleId = str(env, 'GOOGLE_CLIENT_ID')?.trim();
+  const googleSecret = str(env, 'GOOGLE_CLIENT_SECRET')?.trim();
 
   return {
-    port: Number(env.PORT ?? 8787),
+    port: Number(str(env, 'PORT') ?? 8787),
     publicUrl: new URL(required(env, 'PUBLIC_URL')),
     sessionSecret,
-    staticDir: env.STATIC_DIR ?? 'dist',
+    staticDir: str(env, 'STATIC_DIR') ?? 'dist',
     sourceUrl: sourceUrl !== undefined && sourceUrl !== '' ? sourceUrl : DEFAULT_SOURCE_URL,
     github: {
       clientId: required(env, 'GITHUB_APP_CLIENT_ID'),

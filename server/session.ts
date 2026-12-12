@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { EncryptJWT, jwtDecrypt } from 'jose';
 
 /**
@@ -43,12 +42,13 @@ export const OAUTH_COOKIE = 'glosa_oauth';
 export const SESSION_MAX_AGE_S = 60 * 60 * 24 * 30;
 export const OAUTH_MAX_AGE_S = 60 * 10;
 
-function keyFrom(secret: string): Uint8Array {
-  return new Uint8Array(createHash('sha256').update(secret).digest());
+/** A 256-bit key from the secret. Web Crypto, so it runs in Node and in Workers alike. */
+async function keyFrom(secret: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
 }
 
 export function createSealer(secret: string) {
-  const key = keyFrom(secret);
+  const keyPromise = keyFrom(secret);
 
   return {
     async seal(payload: object, maxAgeSeconds: number): Promise<string> {
@@ -56,12 +56,12 @@ export function createSealer(secret: string) {
         .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
         .setIssuedAt()
         .setExpirationTime(`${maxAgeSeconds}s`)
-        .encrypt(key);
+        .encrypt(await keyPromise);
     },
     async unseal(token: string | undefined): Promise<unknown> {
       if (!token) return null;
       try {
-        const { payload } = await jwtDecrypt(token, key);
+        const { payload } = await jwtDecrypt(token, await keyPromise);
         return payload.data ?? null;
       } catch {
         return null;

@@ -1,12 +1,9 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { secureHeaders } from 'hono/secure-headers';
 import * as oidc from 'openid-client';
 import type { ServerConfig } from './config.ts';
 import type { Providers } from './providers.ts';
+import { STATIC_HEADERS } from './security-headers.ts';
 import {
   OAUTH_COOKIE,
   OAUTH_MAX_AGE_S,
@@ -59,7 +56,7 @@ async function revokeGitHubToken(config: ServerConfig, accessToken: string): Pro
     const res = await fetch(`https://api.github.com/applications/${clientId}/token`, {
       method: 'DELETE',
       headers: {
-        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
         'User-Agent': 'glosa',
@@ -94,6 +91,10 @@ async function fetchGitHubUser(accessToken: string) {
   };
 }
 
+/**
+ * The Glosa server: sign-in and session endpoints. Runtime-neutral (web standards only), so the
+ * same app runs on Node (server/index.ts) and on Cloudflare Workers (server/worker.ts).
+ */
 export function createApp(config: ServerConfig, providers: Providers) {
   const app = new Hono();
   const sealer = createSealer(config.sessionSecret);
@@ -124,26 +125,11 @@ export function createApp(config: ServerConfig, providers: Providers) {
     return providers.google();
   }
 
-  app.use(
-    '*',
-    secureHeaders({
-      contentSecurityPolicy: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        // CodeMirror injects its own <style> elements at runtime.
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        // Documents may embed images from any https host, as Markdown on GitHub does.
-        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-        fontSrc: ["'self'"],
-        connectSrc: ["'self'", 'https://api.github.com'],
-        frameAncestors: ["'none'"],
-        formAction: ["'self'"],
-        baseUri: ["'self'"],
-        objectSrc: ["'none'"],
-      },
-      referrerPolicy: 'strict-origin-when-cross-origin',
-    }),
-  );
+  // The same security headers the static app gets (see security-headers.ts).
+  app.use('*', async (c, next) => {
+    await next();
+    for (const [name, value] of Object.entries(STATIC_HEADERS)) c.header(name, value);
+  });
 
   // ---- Public configuration for the web client -------------------------------------------
 
@@ -350,18 +336,6 @@ export function createApp(config: ServerConfig, providers: Providers) {
   });
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
-
-  // ---- Static web app (production) -------------------------------------------------------
-
-  if (existsSync(join(config.staticDir, 'index.html'))) {
-    app.use('/assets/*', async (c, next) => {
-      await next();
-      c.header('Cache-Control', 'public, max-age=31536000, immutable');
-    });
-    app.use('*', serveStatic({ root: config.staticDir }));
-    // Client-side routes fall back to the SPA shell.
-    app.get('*', serveStatic({ path: join(config.staticDir, 'index.html') }));
-  }
 
   return app;
 }

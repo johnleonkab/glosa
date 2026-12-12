@@ -1,0 +1,20 @@
+// Cloudflare Workers deployment. `npm run deploy:cloudflare` builds the web app and deploys.
+// Everything instance-specific (PUBLIC_URL, GitHub App, Google, SESSION_SECRET, SOURCE_URL) is
+// a Worker secret, set with `wrangler secret bulk`, so this file stays the same for everyone.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "glosa",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Client-side routes (/owner/repo/file.md) load the app.
+    "not_found_handling": "single-page-application",
+    // Only sign-in and the API run the Worker; everything else is served as static files.
+    "run_worker_first": ["/auth/*", "/api/*"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+}
