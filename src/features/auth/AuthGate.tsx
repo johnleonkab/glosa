@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { usePostHog } from '@posthog/react';
 import { useTranslation } from 'react-i18next';
 import { queryKeys, useSession } from '../../app/queries';
 import { GitHubAuthError, type SessionInfo } from '../../core/auth/types.ts';
 import { Button } from '../../ui/Button';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
+import { identify, resetIdentity } from '../../platform/web/analytics';
 import { ConnectGitHubScreen } from './ConnectGitHubScreen';
 import { Landing } from '../landing/Landing';
 
@@ -53,17 +53,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 /**
  * Tells PostHog who the signed-in person is. The distinct id is the stable GitHub account id
- * (the account the app needs to work); email and names go on the person, never on events.
+ * (the account the app needs to work), with the public login. No email or real name is sent.
  * Signing out resets identity in the auth provider; this also resets if the session loses GitHub.
  */
 function useIdentifyUser(session: SessionInfo | undefined) {
-  const posthog = usePostHog();
   const identifiedId = useRef<string | null>(null);
   const github = session?.github;
-  const googleEmail = session?.google?.email;
   const githubId = github ? String(github.id) : null;
   const login = github?.login;
-  const name = github?.name;
   const hasSession = session !== undefined;
   const hasAccount = Boolean(session?.github ?? session?.google);
 
@@ -71,17 +68,13 @@ function useIdentifyUser(session: SessionInfo | undefined) {
     if (!hasSession) return;
     if (githubId) {
       if (identifiedId.current === githubId) return;
-      posthog.identify(githubId, {
-        github_login: login,
-        ...(name ? { name } : {}),
-        ...(googleEmail ? { email: googleEmail } : {}),
-      });
+      identify(githubId, login ? { github_login: login } : {});
       identifiedId.current = githubId;
     } else if (identifiedId.current && !hasAccount) {
-      posthog.reset();
+      resetIdentity();
       identifiedId.current = null;
     }
-  }, [posthog, hasSession, githubId, login, name, googleEmail, hasAccount]);
+  }, [hasSession, githubId, login, hasAccount]);
 }
 
 /** Watches queries for a GitHub token that can no longer be refreshed. */

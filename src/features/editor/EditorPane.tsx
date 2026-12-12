@@ -1,5 +1,5 @@
-import { usePostHog } from '@posthog/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { track } from '../../platform/web/analytics';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
@@ -231,7 +231,6 @@ function MarkdownEditor({
   const { t } = useTranslation();
   const { github } = usePlatform();
   const queryClient = useQueryClient();
-  const posthog = usePostHog();
   // The file as the editor would write it back untouched; opening a file never counts as a change.
   const baseline = useMemo(() => normalizeMarkdown(original), [original]);
   const draft = useDraft({ ...repo, branch, path: file.path }, baseline, file.sha);
@@ -262,7 +261,7 @@ function MarkdownEditor({
       setDialogOpen(false);
       // Comments made on the unsaved text can now point at a saved version.
       const { failed } = await commentActions.publishPending(saved.commitSha);
-      posthog.capture('version_saved', { publish_failed_comments: failed });
+      track('version_saved', { publish_failed_comments: failed });
       setUnpublished(failed);
       void queryClient.invalidateQueries({ queryKey: queryKeys.history(repo, branch, file.path) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tree(repo, branch) });
@@ -299,7 +298,7 @@ function MarkdownEditor({
           <Button
             variant="quiet"
             onClick={() => {
-              posthog.capture('draft_discarded');
+              track('draft_discarded');
               // Comments on the discarded text go with it.
               void Promise.all([draft.clear(), commentActions.discardPending()]).then(() => {
                 // Reload the editor with the saved text.

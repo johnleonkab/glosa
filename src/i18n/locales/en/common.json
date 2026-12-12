@@ -498,7 +498,11 @@
         "GOOGLE_CLIENT_SECRET": "Only if you turn on Google sign-in.",
         "SOURCE_URL": "Where your installation's source code is published. In practice required if you modify it (see license).",
         "GLOSA_DOMAIN": "Only on a VPS with Docker: your domain, or <ip>.sslip.io if you don't have one.",
-        "PORT": "The Node server's port. 8787 by default."
+        "PORT": "The Node server's port. 8787 by default.",
+        "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN": "Optional analytics with PostHog. Read when building: set it before the build (on Cloudflare, as a build variable). Without it, no analytics.",
+        "VITE_PUBLIC_POSTHOG_HOST": "Your PostHog address, e.g. https://eu.i.posthog.com.",
+        "POSTHOG_PROJECT_TOKEN": "Optional: sends a few server logs to PostHog (Node server only).",
+        "POSTHOG_HOST": "PostHog address for those logs."
       }
     },
     "run": {
