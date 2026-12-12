@@ -57,6 +57,50 @@ const person = (user: { login: string; avatar_url: string } | null | undefined):
   avatarUrl: user?.avatar_url ?? null,
 });
 
+interface IssueData {
+  number: number;
+  body?: string | null | undefined;
+  user: { login: string; avatar_url: string } | null;
+  state: string;
+  created_at: string;
+  updated_at: string;
+  comments: number;
+  html_url: string;
+}
+
+/** A Glosa thread from an issue, or null when the issue isn't one of Glosa's comments. */
+function toThread(issue: IssueData): CommentThread | null {
+  const parsed = parseIssueBody(issue.body ?? '');
+  if (!parsed) return null;
+  return {
+    number: issue.number,
+    meta: parsed.meta,
+    text: parsed.text,
+    author: person(issue.user),
+    resolved: issue.state === 'closed',
+    createdAt: issue.created_at,
+    updatedAt: issue.updated_at,
+    replyCount: issue.comments,
+    url: issue.html_url,
+  };
+}
+
+function toReply(c: {
+  id: number | bigint;
+  body?: string | null | undefined;
+  user: { login: string; avatar_url: string } | null;
+  created_at: string;
+  html_url: string;
+}): CommentReply {
+  return {
+    id: Number(c.id),
+    text: c.body ?? '',
+    author: person(c.user),
+    createdAt: c.created_at,
+    url: c.html_url,
+  };
+}
+
 /** Every comment thread in the repository (open and resolved). */
 export async function listThreads(gh: GitHubClient, ref: RepoRef): Promise<CommentThread[]> {
   try {
@@ -66,23 +110,10 @@ export async function listThreads(gh: GitHubClient, ref: RepoRef): Promise<Comme
       state: 'all',
       per_page: 100,
     });
-    return issues.flatMap((issue): CommentThread[] => {
+    return issues.flatMap((issue) => {
       if (issue.pull_request) return [];
-      const parsed = parseIssueBody(issue.body ?? '');
-      if (!parsed) return [];
-      return [
-        {
-          number: issue.number,
-          meta: parsed.meta,
-          text: parsed.text,
-          author: person(issue.user),
-          resolved: issue.state === 'closed',
-          createdAt: issue.created_at,
-          updatedAt: issue.updated_at,
-          replyCount: issue.comments,
-          url: issue.html_url,
-        },
-      ];
+      const thread = toThread(issue);
+      return thread ? [thread] : [];
     });
   } catch (error) {
     return translate(error);
@@ -100,13 +131,7 @@ export async function listReplies(
       issue_number: number,
       per_page: 100,
     });
-    return comments.map((c) => ({
-      id: Number(c.id),
-      text: c.body ?? '',
-      author: person(c.user),
-      createdAt: c.created_at,
-      url: c.html_url,
-    }));
+    return comments.map(toReply);
   } catch (error) {
     return translate(error);
   }
@@ -116,7 +141,7 @@ export async function createThread(
   gh: GitHubClient,
   ref: RepoRef,
   params: { meta: ThreadMeta; text: string; title: string; link?: { label: string; url: string } },
-): Promise<number> {
+): Promise<CommentThread> {
   try {
     const { data } = await gh.request('POST /repos/{owner}/{repo}/issues', {
       ...ref,
@@ -124,7 +149,9 @@ export async function createThread(
       body: buildIssueBody(params),
       labels: [COMMENT_LABEL],
     });
-    return data.number;
+    const thread = toThread(data);
+    if (!thread) throw new Error('GitHub did not return the new comment.');
+    return thread;
   } catch (error) {
     return translate(error);
   }
@@ -135,15 +162,16 @@ export async function replyToThread(
   ref: RepoRef,
   number: number,
   text: string,
-): Promise<void> {
+): Promise<CommentReply> {
   try {
-    await gh.request('POST /repos/{owner}/{repo}/issues/{issue_number}/comments', {
+    const { data } = await gh.request('POST /repos/{owner}/{repo}/issues/{issue_number}/comments', {
       ...ref,
       issue_number: number,
       body: text.trim(),
     });
+    return toReply(data);
   } catch (error) {
-    translate(error);
+    return translate(error);
   }
 }
 
@@ -153,16 +181,17 @@ export async function setThreadResolved(
   ref: RepoRef,
   number: number,
   resolved: boolean,
-): Promise<void> {
+): Promise<CommentThread | null> {
   try {
-    await gh.request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', {
+    const { data } = await gh.request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', {
       ...ref,
       issue_number: number,
       state: resolved ? 'closed' : 'open',
       state_reason: resolved ? 'completed' : 'reopened',
     });
+    return toThread(data);
   } catch (error) {
-    translate(error);
+    return translate(error);
   }
 }
 

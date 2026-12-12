@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
-import { usePublicConfig } from '../../app/queries';
+import { usePublicConfig, useSession } from '../../app/queries';
 import type { TextAnchor } from '../../core/comments/anchor.ts';
 import { CommentsUnavailableError, type CommentThread } from '../../core/comments/github.ts';
 import type { PendingComment } from '../../core/comments/pending.ts';
@@ -28,6 +28,81 @@ interface CommentsPanelProps {
   onClose: () => void;
 }
 
+/** A comment or reply on its way to GitHub. Shown at once; replaced by the real one when it arrives. */
+interface Outgoing {
+  id: string;
+  text: string;
+  quote: TextAnchor | null;
+  failed: boolean;
+}
+
+/** The signed-in person, shown as the author of comments still being sent. */
+function Me() {
+  const me = useSession().data?.github;
+  if (!me) return null;
+  return (
+    <>
+      <img src={me.avatarUrl} alt="" width={18} height={18} className="size-[18px] rounded-sm" />
+      <span className="font-medium text-ink">{me.login}</span>
+    </>
+  );
+}
+
+/** Status line and actions for something still being sent (or that failed to send). */
+function OutgoingStatus({
+  item,
+  onRetry,
+  onDelete,
+}: {
+  item: Outgoing;
+  onRetry: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useTranslation();
+  if (!item.failed) {
+    return (
+      <span className="text-ink-faint" role="status">
+        {t('comments.sending')}
+      </span>
+    );
+  }
+  return (
+    <span className="flex flex-1 flex-wrap items-center gap-2">
+      <span className="text-rubric" role="alert">
+        {t('comments.sendError')}
+      </span>
+      <span className="ml-auto flex gap-1">
+        <Button variant="quiet" className="h-7 px-2" onClick={onRetry}>
+          {t('common.retry')}
+        </Button>
+        <Button variant="quiet" className="h-7 px-2" onClick={onDelete}>
+          {t('comments.delete')}
+        </Button>
+      </span>
+    </span>
+  );
+}
+
+/** Sends in the background so the comment shows at once, and keeps failures for a retry. */
+function useOutgoing(send: (item: Outgoing) => Promise<void>) {
+  const [items, setItems] = useState<Outgoing[]>([]);
+  const remove = (id: string) => {
+    setItems((all) => all.filter((i) => i.id !== id));
+  };
+  const start = (item: Outgoing) => {
+    setItems((all) => [...all.filter((i) => i.id !== item.id), { ...item, failed: false }]);
+    send(item).then(
+      () => {
+        remove(item.id);
+      },
+      () => {
+        setItems((all) => all.map((i) => (i.id === item.id ? { ...i, failed: true } : i)));
+      },
+    );
+  };
+  return { items, start, remove };
+}
+
 function Quote({ text }: { text: string }) {
   return (
     <blockquote className="line-clamp-2 border-l-2 border-note pl-2 font-serif text-meta italic text-ink-muted">
@@ -49,6 +124,11 @@ export function CommentsPanel(props: CommentsPanelProps) {
   const actions = useCommentActions(repo, branch, path);
   const config = usePublicConfig().data;
   const [showResolved, setShowResolved] = useState(false);
+  const outgoing = useOutgoing(async (item) => {
+    const number = await actions.create(item.text, item.quote);
+    track('comment_created', { scope: item.quote ? 'selection' : 'document', is_pending: false });
+    ui.setActive(threadId(number));
+  });
 
   const mine = (threads.data ?? []).filter((th) => th.meta.path === path);
   const visible = mine.filter((th) => showResolved || !th.resolved);
@@ -175,12 +255,12 @@ export function CommentsPanel(props: CommentsPanelProps) {
                         });
                         ui.setActive(pendingId(created));
                       } else {
-                        const number = await actions.create(text, composingQuote);
-                        track('comment_created', {
-                          scope: composingQuote ? 'selection' : 'document',
-                          is_pending: false,
+                        outgoing.start({
+                          id: crypto.randomUUID(),
+                          text,
+                          quote: composingQuote,
+                          failed: false,
                         });
-                        ui.setActive(threadId(number));
                       }
                       ui.setComposing(null);
                     }}
@@ -201,6 +281,29 @@ export function CommentsPanel(props: CommentsPanelProps) {
               />
             ))}
 
+            {outgoing.items.map((item) => (
+              <article
+                key={item.id}
+                aria-busy={!item.failed}
+                className="rounded-md border border-rule p-3 opacity-75"
+              >
+                {item.quote && <Quote text={item.quote.exact} />}
+                <p className="mt-2 flex items-center gap-2 text-meta">
+                  <Me />
+                  <OutgoingStatus
+                    item={item}
+                    onRetry={() => {
+                      outgoing.start(item);
+                    }}
+                    onDelete={() => {
+                      outgoing.remove(item.id);
+                    }}
+                  />
+                </p>
+                <CommentText text={item.text} className="mt-1.5 text-ui text-ink" />
+              </article>
+            ))}
+
             {threads.isPending && <Loading />}
             {threads.isError && (
               <Notice
@@ -215,9 +318,13 @@ export function CommentsPanel(props: CommentsPanelProps) {
               </Notice>
             )}
 
-            {threads.isSuccess && visible.length === 0 && pending.length === 0 && !ui.composing && (
-              <p className="px-1 pt-2 text-meta text-ink-faint">{t('comments.empty')}</p>
-            )}
+            {threads.isSuccess &&
+              visible.length === 0 &&
+              pending.length === 0 &&
+              outgoing.items.length === 0 &&
+              !ui.composing && (
+                <p className="px-1 pt-2 text-meta text-ink-faint">{t('comments.empty')}</p>
+              )}
 
             {[...whole, ...placed].map((thread) => (
               <ThreadCard
@@ -304,6 +411,10 @@ function ThreadCard(props: {
   const replies = useReplies(repo, active ? thread.number : null);
   const actions = useCommentActions(repo, branch, path);
   const [busy, setBusy] = useState(false);
+  const outgoing = useOutgoing(async (item) => {
+    await actions.reply(thread.number, item.text);
+    track('comment_replied', { reply_count_before: thread.replyCount });
+  });
 
   const header = (
     <>
@@ -383,6 +494,23 @@ function ThreadCard(props: {
               <CommentText text={reply.text} className="mt-1 text-ui text-ink" />
             </div>
           ))}
+          {outgoing.items.map((item) => (
+            <div key={item.id} aria-busy={!item.failed} className="opacity-75">
+              <p className="flex items-center gap-2 text-meta">
+                <Me />
+                <OutgoingStatus
+                  item={item}
+                  onRetry={() => {
+                    outgoing.start(item);
+                  }}
+                  onDelete={() => {
+                    outgoing.remove(item.id);
+                  }}
+                />
+              </p>
+              <CommentText text={item.text} className="mt-1 text-ui text-ink" />
+            </div>
+          ))}
 
           {!thread.resolved && (
             <Composer
@@ -390,9 +518,9 @@ function ThreadCard(props: {
               label={t('comments.replyLabel')}
               placeholder={t('comments.replyPlaceholder')}
               submitLabel={t('comments.reply')}
-              onSubmit={async (text) => {
-                await actions.reply(thread.number, text);
-                track('comment_replied', { reply_count_before: thread.replyCount });
+              onSubmit={(text) => {
+                outgoing.start({ id: crypto.randomUUID(), text, quote: null, failed: false });
+                return Promise.resolve();
               }}
             />
           )}

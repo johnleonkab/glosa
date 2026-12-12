@@ -6,6 +6,8 @@ import type { TextAnchor } from '../../core/comments/anchor.ts';
 import { buildIssueTitle, type ThreadMeta } from '../../core/comments/format.ts';
 import {
   CommentsUnavailableError,
+  type CommentReply,
+  type CommentThread,
   createThread,
   listMentionable,
   listReplies,
@@ -15,6 +17,7 @@ import {
 } from '../../core/comments/github.ts';
 import type { PendingComment } from '../../core/comments/pending.ts';
 import type { RepoRef } from '../../core/github/types.ts';
+import { mergeReplies, mergeThreads } from '../../core/comments/recent.ts';
 
 /** New comments from others show up within this time while a document is open. */
 const POLL_MS = 60_000;
@@ -27,6 +30,20 @@ export const commentKeys = {
     ['pending-comments', r.owner, r.repo, branch, path] as const,
 };
 
+/**
+ * What this device just wrote, kept until GitHub's lists include it (they lag a few seconds).
+ * Without this, a refetch right after commenting could hide the new comment until a reload.
+ */
+const writtenThreads = new Map<string, CommentThread[]>();
+const writtenReplies = new Map<string, CommentReply[]>();
+const repoKey = (r: RepoRef) => `${r.owner}/${r.repo}`;
+const replyKey = (r: RepoRef, n: number) => `${r.owner}/${r.repo}#${n}`;
+
+function rememberThread(r: RepoRef, thread: CommentThread) {
+  const others = (writtenThreads.get(repoKey(r)) ?? []).filter((t) => t.number !== thread.number);
+  writtenThreads.set(repoKey(r), [...others, thread]);
+}
+
 const noRetryWhenUnavailable = (count: number, error: unknown) =>
   !(error instanceof CommentsUnavailableError) && count < 2;
 
@@ -35,7 +52,14 @@ export function useThreads(repo: RepoRef) {
   const { github } = usePlatform();
   return useQuery({
     queryKey: commentKeys.threads(repo),
-    queryFn: () => listThreads(github, repo),
+    queryFn: async () => {
+      const { threads, ahead } = mergeThreads(
+        await listThreads(github, repo),
+        writtenThreads.get(repoKey(repo)) ?? [],
+      );
+      writtenThreads.set(repoKey(repo), ahead);
+      return threads;
+    },
     staleTime: 20_000,
     // Requests revalidate with ETags, so unchanged polls are cheap 304s.
     refetchInterval: POLL_MS,
@@ -48,7 +72,15 @@ export function useReplies(repo: RepoRef, number: number | null) {
   const { github } = usePlatform();
   return useQuery({
     queryKey: commentKeys.replies(repo, number ?? 0),
-    queryFn: () => listReplies(github, repo, number ?? 0),
+    queryFn: async () => {
+      const n = number ?? 0;
+      const { replies, ahead } = mergeReplies(
+        await listReplies(github, repo, n),
+        writtenReplies.get(replyKey(repo, n)) ?? [],
+      );
+      writtenReplies.set(replyKey(repo, n), ahead);
+      return replies;
+    },
     enabled: number !== null,
     refetchInterval: POLL_MS,
     retry: noRetryWhenUnavailable,
@@ -87,6 +119,14 @@ export function useCommentActions(repo: RepoRef, branch: string, path: string) {
     const loc = { ...ref, branch, path };
     const refreshThreads = () =>
       queryClient.invalidateQueries({ queryKey: commentKeys.threads(ref) });
+    /** Shows a thread as GitHub returned it, before the (lagging) list includes it. */
+    const showThread = (thread: CommentThread) => {
+      rememberThread(ref, thread);
+      queryClient.setQueryData<CommentThread[]>(commentKeys.threads(ref), (old) => [
+        ...(old ?? []).filter((t) => t.number !== thread.number),
+        thread,
+      ]);
+    };
     const refreshPending = () =>
       queryClient.invalidateQueries({ queryKey: commentKeys.pending(ref, branch, path) });
     const link = () => ({
@@ -107,9 +147,9 @@ export function useCommentActions(repo: RepoRef, branch: string, path: string) {
     return {
       /** Publishes a comment now (its text exists in the saved version). */
       async create(text: string, quote: TextAnchor | null) {
-        const number = await publish(text, quote, null);
-        await refreshThreads();
-        return number;
+        const thread = await publish(text, quote, null);
+        showThread(thread);
+        return thread.number;
       },
 
       /** Keeps a comment on unsaved text on this device until the version is saved. */
@@ -142,27 +182,33 @@ export function useCommentActions(repo: RepoRef, branch: string, path: string) {
         let failed = 0;
         for (const comment of pending) {
           try {
-            await publish(comment.text, comment.quote, commit);
+            showThread(await publish(comment.text, comment.quote, commit));
             await pendingComments.remove(loc, comment.id);
           } catch {
             failed++;
           }
         }
-        if (pending.length > 0) await Promise.all([refreshThreads(), refreshPending()]);
+        if (pending.length > 0) await refreshPending();
         return { failed };
       },
 
       async reply(number: number, text: string) {
-        await replyToThread(github, ref, number, text);
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: commentKeys.replies(ref, number) }),
-          refreshThreads(),
+        const reply = await replyToThread(github, ref, number, text);
+        const key = replyKey(ref, number);
+        writtenReplies.set(key, [...(writtenReplies.get(key) ?? []), reply]);
+        queryClient.setQueryData<CommentReply[]>(commentKeys.replies(ref, number), (old) => [
+          ...(old ?? []).filter((r) => r.id !== reply.id),
+          reply,
         ]);
+        queryClient.setQueryData<CommentThread[]>(commentKeys.threads(ref), (old) =>
+          old?.map((t) => (t.number === number ? { ...t, replyCount: t.replyCount + 1 } : t)),
+        );
       },
 
       async setResolved(number: number, resolved: boolean) {
-        await setThreadResolved(github, ref, number, resolved);
-        await refreshThreads();
+        const thread = await setThreadResolved(github, ref, number, resolved);
+        if (thread) showThread(thread);
+        else await refreshThreads();
       },
     };
   }, [github, pendingComments, queryClient, t, owner, name, branch, path]);
