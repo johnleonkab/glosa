@@ -69,7 +69,9 @@
     "back": "Back",
     "language": "Language",
     "dismiss": "Dismiss",
-    "sourceCode": "Source code"
+    "sourceCode": "Source code",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
@@ -353,6 +355,183 @@
       }
     },
     "final": "Start with a new space, or with a repository you already have.",
-    "footer": "Glosa is open source under the AGPL-3.0 license."
+    "footer": "Glosa is open source under the AGPL-3.0 license.",
+    "home": "Glosa, home",
+    "nav": "Main navigation",
+    "selfHostLink": "Install Glosa",
+    "tour": {
+      "title": "What working in Glosa is like",
+      "saving": {
+        "title": "Nothing gets lost along the way",
+        "body": "What you write is kept on your device right away, even if you close the tab. Whenever you like, you save it as a version on GitHub, with a sentence that says what changed.",
+        "example": "Move the beta to April"
+      },
+      "properties": {
+        "title": "Document data you can read",
+        "body": "If a document starts with YAML data, like the kind Jekyll, Hugo or Astro use, Glosa shows it as properties with their names and values. The original text is never touched."
+      },
+      "images": {
+        "title": "Images that live in your repository",
+        "body": "Paste or drop an image: it is saved in an assets folder next to the document, and the text links to it with a path that also works when you view the file on GitHub."
+      },
+      "intact": {
+        "title": "Your Markdown, intact",
+        "body": "HTML, footnotes and metadata the visual editor can't edit are kept exactly as they are. Opening and saving a document never breaks what already worked.",
+        "sample": "Text with a footnote",
+        "more": "More"
+      }
+    },
+    "faq": {
+      "title": "Questions people ask",
+      "git": {
+        "q": "Do I need to know Git?",
+        "a": "No. Glosa uses Git underneath to keep every version, but all you see are documents, versions, drafts and comments."
+      },
+      "storage": {
+        "q": "Where are my documents stored?",
+        "a": "In your GitHub repositories, as normal Markdown files. Glosa has no database: changes you haven't saved as a version yet stay only in your browser."
+      },
+      "existing": {
+        "q": "Can I use a repository I already have?",
+        "a": "Yes. You give Glosa access to the repositories you choose: you see all their files and can edit the Markdown ones."
+      },
+      "private": {
+        "q": "Does it work with private repositories?",
+        "a": "Yes. Glosa only sees the repositories you give it access to, and anyone without permission on GitHub won't have it in Glosa either."
+      },
+      "leaving": {
+        "q": "What happens if I stop using Glosa?",
+        "a": "Nothing. Your documents stay on GitHub with their whole history, and any other editor can open them."
+      },
+      "comments": {
+        "q": "Where do comments go?",
+        "a": "Into the GitHub repository itself, as conversations. They are recorded, GitHub notifies the people you mention, and they can be read on github.com too."
+      },
+      "price": {
+        "q": "How much does it cost?",
+        "a": "Nothing. Glosa is free software under the AGPL-3.0 license. You only need a GitHub account, which is free too."
+      },
+      "selfHost": {
+        "q": "Can I install it on my own server?",
+        "a": "Yes, and you don't need to ask. Follow the <0>installation guide</0>: there's a free option with no server, and one for your own VPS."
+      }
+    },
+    "selfHost": {
+      "title": "Run your own",
+      "body": "Glosa is free software. You can have your own installation, with your own domain and your own GitHub app.",
+      "cta": "Read the installation guide",
+      "cloudflare": {
+        "title": "Cloudflare Workers",
+        "body": "Free, with no server to maintain. You get your own HTTPS address in a few minutes."
+      },
+      "vps": {
+        "title": "Your own server",
+        "body": "Any small VPS with Docker. One command sets it up, and HTTPS configures itself."
+      },
+      "local": {
+        "title": "Your computer",
+        "body": "To try it out, or to work without publishing anything. Node is all it takes."
+      }
+    }
+  },
+  "guide": {
+    "title": "Install your own Glosa",
+    "intro": "Glosa is free software. This guide takes you from zero to your own installation: your address, your GitHub app and, if you like, Google sign-in. Documents keep living on GitHub.",
+    "yourAddress": "your-address",
+    "facts": {
+      "need": {
+        "title": "What you need",
+        "body": "A GitHub account and, to install it, Node 24 or Docker."
+      },
+      "time": {
+        "title": "How long it takes",
+        "body": "About 15 minutes the first time."
+      },
+      "cost": {
+        "title": "What it costs",
+        "body": "Nothing on Cloudflare Workers; whatever your server costs if you use one."
+      }
+    },
+    "app": {
+      "title": "Create a GitHub app",
+      "body": "Each Glosa installation uses its own GitHub app, so you decide which repositories it can touch. Create it in <0>GitHub, Settings, Developer settings, GitHub Apps</0> with these values:",
+      "field": "Field",
+      "value": "Value",
+      "permission": "Permission",
+      "access": "Access",
+      "why": "What for",
+      "values": {
+        "name": "Any unique name, for example \"Our team's Glosa\"",
+        "on": "On",
+        "off": "Off"
+      },
+      "permissionsTitle": "Under \"Repository permissions\", grant these:",
+      "reasons": {
+        "contents": "Read documents and save versions",
+        "issues": "Store comments",
+        "pulls": "Publish proposals",
+        "creation": "Create new spaces from Glosa (optional)",
+        "metadata": "Required by GitHub"
+      },
+      "after": "Once created, copy the Client ID, generate a client secret, and note the app's short name (what follows github.com/apps/ in its address).",
+      "localhost": "If you'll also try it on your computer, add http://localhost:5173/auth/github/callback as a second Callback URL."
+    },
+    "google": {
+      "title": "Google sign-in (optional)",
+      "body": "If you want people to be able to sign in with Google too, create an OAuth client of type \"Web application\" in Google Cloud Console, with the openid, email and profile scopes. Everyone still connects their GitHub account to open documents.",
+      "redirect": "As the authorized redirect URI, use:"
+    },
+    "env": {
+      "title": "Prepare the configuration",
+      "body": "Glosa is configured with environment variables. Copy .env.example to .env and fill it in. SESSION_SECRET needs a long random string; you can generate one like this:",
+      "secretLabel": "Generate SESSION_SECRET",
+      "variable": "Variable",
+      "what": "What it is",
+      "optional": "Optional",
+      "vars": {
+        "PUBLIC_URL": "Your installation's public address, with https://.",
+        "SESSION_SECRET": "Key that encrypts sessions. Changing it signs everyone out.",
+        "GITHUB_APP_CLIENT_ID": "Your GitHub app's Client ID.",
+        "GITHUB_APP_CLIENT_SECRET": "Your GitHub app's client secret.",
+        "GITHUB_APP_SLUG": "Your app's short name (from github.com/apps/<name>).",
+        "GOOGLE_CLIENT_ID": "Only if you turn on Google sign-in.",
+        "GOOGLE_CLIENT_SECRET": "Only if you turn on Google sign-in.",
+        "SOURCE_URL": "Where your installation's source code is published. In practice required if you modify it (see license).",
+        "GLOSA_DOMAIN": "Only on a VPS with Docker: your domain, or <ip>.sslip.io if you don't have one.",
+        "PORT": "The Node server's port. 8787 by default."
+      }
+    },
+    "run": {
+      "title": "Choose where to run it",
+      "body": "All three options run the same Glosa. Pick the one that fits you.",
+      "fillIn": "fill it in",
+      "cloudflare": {
+        "title": "Cloudflare Workers (free)",
+        "body": "Cloudflare serves the web app and runs the small sign-in server. You get an address like glosa.<subdomain>.workers.dev with HTTPS. The last command uploads your configuration as encrypted secrets.",
+        "subdomain": "subdomain",
+        "spain": "In Spain, during some football matches, several internet providers block shared Cloudflare addresses, so your installation may not open for a few hours. If that matters to you, use your own server."
+      },
+      "vps": {
+        "title": "Your own server (VPS)",
+        "body": "On a fresh Ubuntu or Debian server, the first command installs Docker, opens the ports it needs and downloads Glosa. Caddy takes care of HTTPS and renews the certificate.",
+        "domain": "If you don't have a domain, set GLOSA_DOMAIN=<server-ip>.sslip.io: it works with HTTPS without buying anything."
+      },
+      "local": {
+        "title": "Your computer",
+        "body": "To try it out, or to use it just for yourself. Open http://localhost:5173 once it starts."
+      }
+    },
+    "check": {
+      "title": "Connect and check",
+      "body": "With Glosa running, go back to your GitHub app's settings and make sure the Callback URL and Setup URL use your real address. Then:",
+      "item1": "Open your address: you should see this same front page.",
+      "item2": "Sign in with GitHub and install the app on the repositories you want to use.",
+      "item3": "Open a document, change it and save a version."
+    },
+    "license": {
+      "title": "License",
+      "body": "Glosa is licensed under AGPL-3.0. Using it as is doesn't require anything from you. If you modify it and other people use it over a network, you must offer them your version's source code: publish it and set SOURCE_URL to its address, and Glosa shows the link on the front page and in Settings.",
+      "more": "Something doesn't fit? The repository's <0>technical guide</0> has every detail."
+    }
   }
 }

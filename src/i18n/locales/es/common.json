@@ -69,7 +69,9 @@
     "back": "Volver",
     "language": "Idioma",
     "dismiss": "Cerrar",
-    "sourceCode": "Código fuente"
+    "sourceCode": "Código fuente",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
@@ -353,6 +355,183 @@
       }
     },
     "final": "Empieza con un espacio nuevo o con un repositorio que ya tengas.",
-    "footer": "Glosa es código abierto, con licencia AGPL-3.0."
+    "footer": "Glosa es código abierto, con licencia AGPL-3.0.",
+    "home": "Glosa, inicio",
+    "nav": "Navegación principal",
+    "selfHostLink": "Instalar Glosa",
+    "tour": {
+      "title": "Así se trabaja en Glosa",
+      "saving": {
+        "title": "Nada se pierde por el camino",
+        "body": "Lo que escribes se guarda en tu dispositivo al momento, aunque cierres la pestaña. Cuando quieras, lo guardas como una versión en GitHub con una frase que diga qué cambiaste.",
+        "example": "Retrasa la beta a abril"
+      },
+      "properties": {
+        "title": "Los datos del documento, legibles",
+        "body": "Si un documento empieza con datos en YAML, como los que usan Jekyll, Hugo o Astro, Glosa los muestra como propiedades con su nombre y su valor. El texto original no se toca."
+      },
+      "images": {
+        "title": "Imágenes que viven en tu repositorio",
+        "body": "Pega o arrastra una imagen: se guarda en una carpeta assets junto al documento y el texto la enlaza con una ruta que también funciona al ver el archivo en GitHub."
+      },
+      "intact": {
+        "title": "Tu Markdown, intacto",
+        "body": "El HTML, las notas al pie y los metadatos que el editor visual no sabe editar se conservan tal cual. Abrir y guardar un documento nunca rompe lo que ya funcionaba.",
+        "sample": "Texto con una nota al pie",
+        "more": "Más"
+      }
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "git": {
+        "q": "¿Necesito saber Git?",
+        "a": "No. Glosa usa Git por debajo para guardar cada versión, pero tú solo ves documentos, versiones, borradores y comentarios."
+      },
+      "storage": {
+        "q": "¿Dónde se guardan mis documentos?",
+        "a": "En tus repositorios de GitHub, como archivos Markdown normales. Glosa no tiene base de datos: los cambios que aún no has guardado como versión se quedan solo en tu navegador."
+      },
+      "existing": {
+        "q": "¿Puedo usar un repositorio que ya tengo?",
+        "a": "Sí. Das acceso a Glosa a los repositorios que elijas: verás todos sus archivos y podrás editar los que estén en Markdown."
+      },
+      "private": {
+        "q": "¿Funciona con repositorios privados?",
+        "a": "Sí. Glosa solo ve los repositorios a los que le des acceso, y quien no tenga permiso en GitHub tampoco lo tendrá en Glosa."
+      },
+      "leaving": {
+        "q": "¿Qué pasa si dejo de usar Glosa?",
+        "a": "Nada. Tus documentos siguen en GitHub, con todo su historial, y se pueden abrir con cualquier otro editor."
+      },
+      "comments": {
+        "q": "¿Dónde quedan los comentarios?",
+        "a": "En el propio repositorio de GitHub, como conversaciones. Quedan registrados, GitHub avisa a quien menciones y se pueden leer también desde github.com."
+      },
+      "price": {
+        "q": "¿Cuánto cuesta?",
+        "a": "Nada. Glosa es software libre con licencia AGPL-3.0. Solo necesitas una cuenta de GitHub, que también es gratuita."
+      },
+      "selfHost": {
+        "q": "¿Puedo instalarlo en mi servidor?",
+        "a": "Sí, y no necesitas pedir permiso. Sigue la <0>guía de instalación</0>: hay una opción gratuita sin servidor y otra para tu propio VPS."
+      }
+    },
+    "selfHost": {
+      "title": "Instálalo tú",
+      "body": "Glosa es software libre. Puedes tener tu propia instalación, con tu propio dominio y tu propia app de GitHub.",
+      "cta": "Leer la guía de instalación",
+      "cloudflare": {
+        "title": "Cloudflare Workers",
+        "body": "Gratis y sin servidor que mantener. Tienes una dirección propia con HTTPS en unos minutos."
+      },
+      "vps": {
+        "title": "Tu propio servidor",
+        "body": "Cualquier VPS pequeño con Docker. Un comando lo prepara y HTTPS se configura solo."
+      },
+      "local": {
+        "title": "Tu ordenador",
+        "body": "Para probarlo o para trabajar sin publicar nada. Basta con Node."
+      }
+    }
+  },
+  "guide": {
+    "title": "Instala tu propio Glosa",
+    "intro": "Glosa es software libre. Esta guía te lleva desde cero hasta tu propia instalación: tu dirección, tu app de GitHub y, si quieres, el acceso con Google. Los documentos siguen viviendo en GitHub.",
+    "yourAddress": "tu-dirección",
+    "facts": {
+      "need": {
+        "title": "Qué necesitas",
+        "body": "Una cuenta de GitHub y, para instalarlo, Node 24 o Docker."
+      },
+      "time": {
+        "title": "Cuánto se tarda",
+        "body": "Unos 15 minutos la primera vez."
+      },
+      "cost": {
+        "title": "Cuánto cuesta",
+        "body": "Nada con Cloudflare Workers; lo que cueste tu servidor si usas uno."
+      }
+    },
+    "app": {
+      "title": "Crea una app de GitHub",
+      "body": "Cada instalación de Glosa usa su propia app de GitHub: así decides qué repositorios puede tocar. Créala en <0>GitHub, Settings, Developer settings, GitHub Apps</0> con estos valores:",
+      "field": "Campo",
+      "value": "Valor",
+      "permission": "Permiso",
+      "access": "Acceso",
+      "why": "Para qué",
+      "values": {
+        "name": "Cualquier nombre único, por ejemplo «Glosa de mi equipo»",
+        "on": "Activado",
+        "off": "Desactivado"
+      },
+      "permissionsTitle": "En «Repository permissions», concede estos permisos:",
+      "reasons": {
+        "contents": "Leer documentos y guardar versiones",
+        "issues": "Guardar los comentarios",
+        "pulls": "Propuestas de publicación",
+        "creation": "Crear espacios nuevos desde Glosa (opcional)",
+        "metadata": "Obligatorio en GitHub"
+      },
+      "after": "Al crearla, copia el «Client ID», genera un «client secret» y apunta el nombre corto de la app (lo que aparece tras github.com/apps/ en su dirección).",
+      "localhost": "Si también vas a probarla en tu ordenador, añade además http://localhost:5173/auth/github/callback como segunda Callback URL."
+    },
+    "google": {
+      "title": "Acceso con Google (opcional)",
+      "body": "Si quieres que la gente pueda entrar también con Google, crea un cliente OAuth de tipo «Aplicación web» en Google Cloud Console, con los permisos openid, email y profile. Aun así, cada persona tendrá que conectar su cuenta de GitHub para abrir documentos.",
+      "redirect": "Como URI de redirección autorizada, usa:"
+    },
+    "env": {
+      "title": "Prepara la configuración",
+      "body": "Glosa se configura con variables de entorno. Copia el archivo .env.example a .env y rellénalo. Para SESSION_SECRET necesitas una cadena aleatoria larga; puedes generarla así:",
+      "secretLabel": "Generar SESSION_SECRET",
+      "variable": "Variable",
+      "what": "Qué es",
+      "optional": "Opcional",
+      "vars": {
+        "PUBLIC_URL": "La dirección pública de tu instalación, con https://.",
+        "SESSION_SECRET": "Clave para cifrar las sesiones. Si la cambias, todo el mundo tendrá que volver a entrar.",
+        "GITHUB_APP_CLIENT_ID": "El Client ID de tu app de GitHub.",
+        "GITHUB_APP_CLIENT_SECRET": "El client secret de tu app de GitHub.",
+        "GITHUB_APP_SLUG": "El nombre corto de tu app (de github.com/apps/<nombre>).",
+        "GOOGLE_CLIENT_ID": "Solo si activas el acceso con Google.",
+        "GOOGLE_CLIENT_SECRET": "Solo si activas el acceso con Google.",
+        "SOURCE_URL": "Dónde está publicado el código de tu instalación. Obligatorio en la práctica si la modificas (ver licencia).",
+        "GLOSA_DOMAIN": "Solo en un VPS con Docker: tu dominio, o <ip>.sslip.io si no tienes.",
+        "PORT": "Puerto del servidor en Node. Por defecto, 8787."
+      }
+    },
+    "run": {
+      "title": "Elige dónde ponerlo en marcha",
+      "body": "Las tres opciones ejecutan el mismo Glosa. Elige la que encaje contigo.",
+      "fillIn": "rellénalo",
+      "cloudflare": {
+        "title": "Cloudflare Workers (gratis)",
+        "body": "Cloudflare sirve la web y ejecuta el pequeño servidor de acceso. Te da una dirección del tipo glosa.<subdominio>.workers.dev con HTTPS. El último comando sube tu configuración como secretos cifrados.",
+        "subdomain": "subdominio",
+        "spain": "En España, durante algunos partidos de fútbol, varias operadoras bloquean direcciones compartidas de Cloudflare, y tu instalación puede no abrirse durante unas horas. Si eso te afecta, usa un servidor propio."
+      },
+      "vps": {
+        "title": "Tu propio servidor (VPS)",
+        "body": "En un Ubuntu o Debian recién creado, el primer comando instala Docker, abre los puertos necesarios y descarga Glosa. Caddy se encarga del HTTPS y de renovar el certificado.",
+        "domain": "Si no tienes dominio, pon GLOSA_DOMAIN=<ip-del-servidor>.sslip.io: funciona con HTTPS sin comprar nada."
+      },
+      "local": {
+        "title": "Tu ordenador",
+        "body": "Para probarlo, o para usarlo solo tú. Abre http://localhost:5173 cuando arranque."
+      }
+    },
+    "check": {
+      "title": "Conecta y comprueba",
+      "body": "Con Glosa en marcha, vuelve a la configuración de tu app de GitHub y revisa que la Callback URL y la Setup URL usan tu dirección real. Después:",
+      "item1": "Abre tu dirección: deberías ver esta misma portada.",
+      "item2": "Entra con GitHub e instala la app en los repositorios que quieras usar.",
+      "item3": "Abre un documento, cámbialo y guarda una versión."
+    },
+    "license": {
+      "title": "Licencia",
+      "body": "Glosa tiene licencia AGPL-3.0. Usarlo tal cual no te obliga a nada. Si lo modificas y otras personas lo usan a través de la red, debes ofrecerles el código de tu versión: publícalo y pon su dirección en SOURCE_URL, y Glosa mostrará el enlace en la portada y en los ajustes.",
+      "more": "¿Algo no encaja? La <0>guía técnica del repositorio</0> tiene todos los detalles."
+    }
   }
 }

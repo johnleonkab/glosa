@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router';
 import { usePlatform } from '../../app/platform-context';
 import { usePublicConfig } from '../../app/queries';
 import { Button } from '../../ui/Button';
-import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { Notice } from '../../ui/Notice';
 import { SourceLink } from '../../ui/SourceLink';
-import { Wordmark } from '../../ui/Wordmark';
+import { Faq } from './Faq';
+import { PublicFooter, PublicHeader } from './PublicChrome';
+import { SelfHost } from './SelfHost';
 import { Specimen } from './Specimen';
+import { Tour } from './Tour';
 
 /**
  * What GitHub calls each thing, next to Glosa's name for it. These are GitHub's own words,
@@ -59,18 +61,7 @@ export function Landing() {
 
   return (
     <div className="min-h-full bg-paper">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 md:px-10">
-        <Wordmark />
-        <div className="flex items-center gap-4">
-          <LanguageSwitcher />
-          <a
-            href="#entrar"
-            className="rounded-sm px-2 py-1 text-ui font-medium text-ink hover:bg-paper-sunken"
-          >
-            {t('landing.signIn')}
-          </a>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main>
         <section className="mx-auto grid max-w-6xl items-start gap-12 px-6 pb-20 pt-8 md:px-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16 lg:pt-16">
@@ -155,7 +146,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section aria-labelledby="own-title" className="border-t border-rule">
+        <Tour />
+
+        <section aria-labelledby="own-title" className="border-t border-rule bg-paper-raised">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:px-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
             <h2 id="own-title" className="font-serif text-title font-medium">
               {t('landing.own.title')}
@@ -179,7 +172,11 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="border-t border-rule bg-paper-raised">
+        <Faq />
+
+        <SelfHost />
+
+        <section className="border-t border-rule">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:px-10 lg:flex-row lg:items-center lg:justify-between">
             <p className="max-w-xl font-serif text-lede text-ink">{t('landing.final')}</p>
             <SignInButtons />
@@ -187,13 +184,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-meta text-ink-muted md:px-10">
-        <Wordmark />
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>{t('landing.footer')}</span>
-          <SourceLink />
-        </p>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

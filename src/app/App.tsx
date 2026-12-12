@@ -10,6 +10,9 @@ import { PlatformProvider } from './platform';
 import { useApplyTheme } from './useApplyTheme';
 
 // The editor (CodeMirror, Markdown rendering) loads only when a repository is opened.
+const SelfHostingGuide = lazy(() =>
+  import('../features/guide/SelfHostingGuide').then((m) => ({ default: m.SelfHostingGuide })),
+);
 const SettingsPage = lazy(() =>
   import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
@@ -51,22 +54,32 @@ export function App({ platform }: { platform: Platform }) {
     <PlatformProvider platform={platform}>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <AuthGate>
-            <GlobalShortcuts />
-            <Suspense
-              fallback={
-                <div className="p-12">
-                  <Loading />
-                </div>
-              }
-            >
-              <Routes>
-                <Route path="/" element={<RepoPicker />} />
-                <Route path="/settings/:section?" element={<SettingsPage />} />
-                <Route path="/:owner/:repo/*" element={<Workspace />} />
-              </Routes>
-            </Suspense>
-          </AuthGate>
+          <Suspense
+            fallback={
+              <div className="p-12">
+                <Loading />
+              </div>
+            }
+          >
+            <Routes>
+              {/* Public pages, readable without signing in. */}
+              <Route path="/self-hosting" element={<SelfHostingGuide />} />
+              {/* Everything else needs a session (signed out, "/" shows the landing). */}
+              <Route
+                path="*"
+                element={
+                  <AuthGate>
+                    <GlobalShortcuts />
+                    <Routes>
+                      <Route index element={<RepoPicker />} />
+                      <Route path="settings/:section?" element={<SettingsPage />} />
+                      <Route path=":owner/:repo/*" element={<Workspace />} />
+                    </Routes>
+                  </AuthGate>
+                }
+              />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </QueryClientProvider>
     </PlatformProvider>

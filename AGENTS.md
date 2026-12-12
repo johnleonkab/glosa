@@ -127,7 +127,8 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   so they have a default branch. If the installation only covers selected repositories, Glosa
   explains how to give it access; without the permission it offers GitHub's own form.
 - Visual direction "Blue pencil" (see DESIGN.md): white paper, ink, blue pencil for annotations,
-  correction red only for unsaved changes/errors. The signed-out `/` is the landing page.
+  correction red only for unsaved changes/errors. The signed-out `/` is the landing page;
+  `/self-hosting` is a public installation guide (keep it in sync with docs/self-hosting.md).
   Run the avoid-ai-design scanner on UI changes when the skill is installed.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
