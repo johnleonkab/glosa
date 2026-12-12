@@ -33,7 +33,11 @@
     "loadError": "No pudimos cargar los archivos.",
     "truncated": "Este repositorio es muy grande y no se muestran todos los archivos.",
     "empty": "Este repositorio está vacío.",
-    "readOnly": "Solo lectura"
+    "readOnly": "Solo lectura",
+    "unsaved": "Cambios sin guardar",
+    "containsUnsaved": "Contiene cambios sin guardar",
+    "resize": "Cambiar el ancho de la lista de archivos",
+    "focused": "(seleccionado)"
   },
   "editor": {
     "pickFile": "Elige un documento de la lista para empezar.",
@@ -65,7 +69,8 @@
     "loading": "Cargando…",
     "retry": "Reintentar",
     "back": "Volver",
-    "language": "Idioma"
+    "language": "Idioma",
+    "dismiss": "Cerrar"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
@@ -109,7 +114,16 @@
     "url": "Dirección de la imagen (URL)",
     "alt": "Descripción",
     "altHint": "Describe la imagen para quien no pueda verla.",
-    "insert": "Insertar"
+    "insert": "Insertar",
+    "upload": "Subir desde tu equipo",
+    "uploadHint": "PNG, JPG, GIF, WebP, AVIF o SVG, hasta 10 MB. Se guarda en la carpeta «assets», junto al documento. También puedes pegar o arrastrar imágenes en el texto.",
+    "orUrl": "O usa una imagen que ya está en internet:",
+    "missing": "Imagen no encontrada:",
+    "uploading_one": "Subiendo imagen…",
+    "uploading_other": "Subiendo {{count}} imágenes…",
+    "tooBig": "La imagen pesa más de 10 MB.",
+    "wrongType": "Ese tipo de archivo no es una imagen admitida.",
+    "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo."
   },
   "properties": {
     "title": "Propiedades",
@@ -119,5 +133,43 @@
     "empty": "Sin propiedades.",
     "yes": "Sí",
     "no": "No"
+  },
+  "tabs": {
+    "label": "Documentos abiertos",
+    "close": "Cerrar {{name}}",
+    "notFound": "No se encontró «{{path}}». Puede que lo hayan movido o borrado."
+  },
+  "create": {
+    "newDocument": "Nuevo documento",
+    "newFolder": "Nueva carpeta",
+    "documentTitle": "Nuevo documento",
+    "folderTitle": "Nueva carpeta",
+    "name": "Nombre",
+    "location": "Dónde",
+    "topLevel": "Carpeta principal",
+    "documentNote": "El documento se guarda en GitHub al crearlo, como una $t(glossary:version.one) nueva.",
+    "folderNote": "La carpeta se guarda en GitHub al crearla, como una $t(glossary:version.one) nueva, aunque esté vacía.",
+    "exists": "Ya existe algo con ese nombre en esa carpeta.",
+    "error": "No se pudo crear. Inténtalo de nuevo.",
+    "creating": "Creando…",
+    "confirm": "Crear",
+    "problem": {
+      "empty": "Escribe un nombre.",
+      "slash": "El nombre no puede llevar barras (/ o \\). Elige la carpeta en «Dónde».",
+      "reserved": "El nombre tiene caracteres que no se pueden usar.",
+      "dot": "El nombre no puede empezar por un punto."
+    },
+    "menu": "Crear"
+  },
+  "empty": {
+    "title": "Ningún documento abierto",
+    "bodyWithFiles": "Elige un documento en la lista de archivos o crea uno nuevo.",
+    "bodyNoFiles": "Este espacio está vacío. Crea tu primer documento o una carpeta para ordenarlos.",
+    "gloss": "Cada documento guarda su historia: puedes volver a cualquier versión anterior cuando quieras."
+  },
+  "commits": {
+    "createDocument": "Crea el documento {{path}}",
+    "createFolder": "Crea la carpeta {{path}}",
+    "uploadImage": "Añade la imagen {{path}}"
   }
 }

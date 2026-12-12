@@ -152,6 +152,7 @@ function MarkdownEditor({
 
       <div className="min-h-0 flex-1 bg-paper-raised">
         <WysiwygEditor
+          documentPath={file.path}
           key={`${file.path}:${file.sha}:${editorKey}`}
           initialText={draft.text}
           label={t('editor.documentLabel')}

@@ -1,0 +1,158 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { createContext, useContext, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePlatform } from '../../app/platform-context';
+import { queryKeys } from '../../app/queries';
+import { bytesToBase64 } from '../../core/encoding.ts';
+import { mimeForImage } from '../../core/files.ts';
+import {
+  createDocument as apiCreateDocument,
+  createFolder as apiCreateFolder,
+  getFile,
+  uploadAsset,
+} from '../../core/github/api.ts';
+import { findFile } from '../../core/github/tree.ts';
+import type { FileContent, RepoRef, RepoTree } from '../../core/github/types.ts';
+import {
+  assetFileName,
+  dirname,
+  joinPath,
+  relativeFromDocument,
+  resolveFromDocument,
+  titleFromFileName,
+  withMarkdownExtension,
+} from '../../core/paths.ts';
+
+export const IMAGE_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+  'image/svg+xml',
+];
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** Uploaded images go to this folder, next to the document that uses them. */
+export const ASSET_FOLDER = 'assets';
+
+export class UploadError extends Error {
+  readonly reason: 'type' | 'size';
+  constructor(reason: UploadError['reason']) {
+    super(`Image rejected: ${reason}`);
+    this.name = 'UploadError';
+    this.reason = reason;
+  }
+}
+
+/** GitHub answers 422 when creating a path that already exists. */
+export function isAlreadyExists(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'status' in error && error.status === 422;
+}
+
+export interface UploadedImage {
+  src: string;
+  alt: string;
+}
+
+export interface WorkspaceActions {
+  repo: RepoRef;
+  branch: string;
+  /** Returns the new document's path. */
+  createDocument: (folder: string, name: string) => Promise<string>;
+  /** Returns the new folder's path. */
+  createFolder: (folder: string, name: string) => Promise<string>;
+  uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
+  /** Turns an image path written in a document into something an <img> can show. */
+  resolveImage: (documentPath: string, src: string) => Promise<string | null>;
+}
+
+export const WorkspaceContext = createContext<WorkspaceActions | null>(null);
+
+export function useWorkspace(): WorkspaceActions {
+  const value = useContext(WorkspaceContext);
+  if (!value) throw new Error('useWorkspace must be used inside a workspace.');
+  return value;
+}
+
+export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceActions {
+  const { github } = usePlatform();
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  // Images uploaded in this session, by path, so they show before the tree refreshes.
+  const uploaded = useRef(new Map<string, string>());
+  const { owner, repo: name } = repo;
+
+  return useMemo(() => {
+    const ref = { owner, repo: name };
+    const treeKey = queryKeys.tree(ref, branch);
+    const refreshTree = () => queryClient.invalidateQueries({ queryKey: treeKey });
+
+    return {
+      repo: ref,
+      branch,
+
+      async createDocument(folder, fileName) {
+        const file = withMarkdownExtension(fileName);
+        const path = joinPath(folder, file);
+        await apiCreateDocument(github, ref, {
+          path,
+          branch,
+          text: `# ${titleFromFileName(file)}\n`,
+          message: t('commits.createDocument', { path }),
+        });
+        await refreshTree();
+        return path;
+      },
+
+      async createFolder(folder, folderName) {
+        const path = joinPath(folder, folderName.trim());
+        await apiCreateFolder(github, ref, {
+          path,
+          branch,
+          message: t('commits.createFolder', { path }),
+        });
+        await refreshTree();
+        return path;
+      },
+
+      async uploadImage(file, documentPath) {
+        if (!IMAGE_TYPES.includes(file.type)) throw new UploadError('type');
+        if (file.size > MAX_IMAGE_BYTES) throw new UploadError('size');
+        const path = joinPath(dirname(documentPath), ASSET_FOLDER, assetFileName(file.name));
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const saved = await uploadAsset(github, ref, {
+          path,
+          branch,
+          bytes,
+          message: t('commits.uploadImage', { path }),
+        });
+        uploaded.current.set(path, saved.fileSha);
+        queryClient.setQueryData<FileContent>(queryKeys.blob(ref, saved.fileSha), {
+          kind: 'binary',
+          path,
+          sha: saved.fileSha,
+          size: bytes.length,
+          base64: bytesToBase64(bytes),
+        });
+        void refreshTree();
+        const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        return { src: relativeFromDocument(documentPath, path), alt };
+      },
+
+      async resolveImage(documentPath, src) {
+        const path = resolveFromDocument(documentPath, src);
+        const tree = queryClient.getQueryData<RepoTree>(treeKey);
+        const node = tree ? findFile(tree.root, path) : undefined;
+        const sha = uploaded.current.get(path) ?? (node?.kind === 'file' ? node.sha : undefined);
+        if (!sha) return null;
+        const content = await queryClient.query({
+          queryKey: queryKeys.blob(ref, sha),
+          queryFn: () => getFile(github, ref, path, sha),
+          staleTime: Infinity,
+        });
+        if (content.kind !== 'binary' || !content.base64) return null;
+        return `data:${mimeForImage(path)};base64,${content.base64}`;
+      },
+    };
+  }, [github, queryClient, t, owner, name, branch]);
+}

@@ -1,5 +1,6 @@
-import { base64ToBytes, decodeUtf8, encodeUtf8Base64 } from '../encoding.ts';
+import { base64ToBytes, bytesToBase64, decodeUtf8, encodeUtf8Base64 } from '../encoding.ts';
 import { fileKind } from '../files.ts';
+import { joinPath } from '../paths.ts';
 import type { GitHubClient } from './client.ts';
 import { buildTree, type FlatEntry } from './tree.ts';
 import type { FileContent, RepoRef, RepoSummary, RepoTree, SavedVersion } from './types.ts';
@@ -115,4 +116,56 @@ export async function saveVersion(
   const fileSha = data.content?.sha;
   if (!commitSha || !fileSha) throw new Error('GitHub did not return the new version.');
   return { commitSha, fileSha };
+}
+
+/** Marker file that lets Git keep an otherwise empty folder. Hidden in the file tree. */
+export const FOLDER_KEEP_FILE = '.gitkeep';
+
+/** Creates a new file. Fails with a 422 if the path already exists. */
+async function createFile(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { path: string; branch: string; base64: string; message: string },
+): Promise<SavedVersion> {
+  const { data } = await gh.request('PUT /repos/{owner}/{repo}/contents/{path}', {
+    ...ref,
+    path: params.path,
+    branch: params.branch,
+    message: params.message,
+    content: params.base64,
+  });
+  const commitSha = data.commit.sha;
+  const fileSha = data.content?.sha;
+  if (!commitSha || !fileSha) throw new Error('GitHub did not return the new file.');
+  return { commitSha, fileSha };
+}
+
+export function createDocument(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { path: string; branch: string; text: string; message: string },
+): Promise<SavedVersion> {
+  return createFile(gh, ref, { ...params, base64: encodeUtf8Base64(params.text) });
+}
+
+/** Git has no empty folders, so a folder is created with a hidden .gitkeep file inside. */
+export function createFolder(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { path: string; branch: string; message: string },
+): Promise<SavedVersion> {
+  return createFile(gh, ref, {
+    path: joinPath(params.path, FOLDER_KEEP_FILE),
+    branch: params.branch,
+    base64: '',
+    message: params.message,
+  });
+}
+
+export function uploadAsset(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { path: string; branch: string; bytes: Uint8Array; message: string },
+): Promise<SavedVersion> {
+  return createFile(gh, ref, { ...params, base64: bytesToBase64(params.bytes) });
 }

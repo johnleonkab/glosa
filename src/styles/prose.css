@@ -258,3 +258,32 @@
   padding-top: 0.75em;
   white-space: pre-wrap;
 }
+
+/* Images: repository images load through the API, so they can be pending or missing. */
+.glosa-editor .glosa-image {
+  display: block;
+}
+.glosa-editor .glosa-image[data-loading] img {
+  min-height: 6rem;
+  min-width: 12rem;
+  background: var(--paper-sunken);
+}
+.glosa-editor .glosa-image[data-missing] img {
+  display: none;
+}
+.glosa-editor .glosa-image-missing:empty {
+  display: none;
+}
+.glosa-editor .glosa-image-missing {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--ink-faint);
+  border: 1px dashed var(--rule-strong);
+  padding: 0.75em 1em;
+}
+.glosa-editor .ProseMirror-selectednode.glosa-image img,
+.glosa-editor .ProseMirror-selectednode .glosa-image-missing {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}

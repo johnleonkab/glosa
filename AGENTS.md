@@ -95,6 +95,14 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
 - Editor: a single WYSIWYG view (no source view, no split preview). Opening a file never marks
   it as changed; the first saved version may normalize style (e.g. `_x_` → `*x*`, `*` → `-`
   bullets, setext → `#` headings, reference links → inline links) without changing meaning.
+- Creating documents and folders saves a version to GitHub right away. Folders are kept with a
+  hidden `.gitkeep` file (Git has no empty folders); the file tree hides it. Only `.md` files
+  can be created.
+- Uploaded images are saved right away to an `assets/` folder next to the document, with a
+  unique name, and inserted as a relative path (`![alt](assets/x.png)`) that also works on
+  github.com. Private-repo images are shown by resolving the path through the GitHub API.
+- Open documents are tabs per repository and draft, remembered on the device. Inactive tabs stay
+  mounted so undo history and scroll survive switching. Closing a tab never loses work.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.

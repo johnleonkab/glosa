@@ -11,6 +11,7 @@ export const queryKeys = {
   repo: (r: RepoRef) => ['repo', r.owner, r.repo] as const,
   tree: (r: RepoRef, branch: string) => ['tree', r.owner, r.repo, branch] as const,
   blob: (r: RepoRef, sha: string) => ['blob', r.owner, r.repo, sha] as const,
+  drafts: (r: RepoRef, branch: string) => ['drafts', r.owner, r.repo, branch] as const,
 };
 
 export function usePublicConfig() {
@@ -50,5 +51,16 @@ export function useFileContent(ref: RepoRef, path: string, sha: string | undefin
     enabled: sha !== undefined,
     staleTime: Infinity,
     gcTime: 30 * 60 * 1000,
+  });
+}
+
+/** Paths with unsaved changes kept on this device, for the file tree and tabs. */
+export function useDraftPaths(ref: RepoRef, branch: string | undefined) {
+  const { drafts } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.drafts(ref, branch ?? ''),
+    queryFn: async () => new Set(await drafts.listForBranch(ref, branch ?? '')),
+    enabled: branch !== undefined,
+    staleTime: Infinity,
   });
 }

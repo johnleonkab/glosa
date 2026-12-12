@@ -1,10 +1,10 @@
 import type { AnyExtension } from '@tiptap/core';
-import Image from '@tiptap/extension-image';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { Markdown } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
+import { RepoImage } from './image';
 import {
   FootnoteDefinition,
   FootnoteReference,
@@ -18,7 +18,14 @@ import {
  * (underline) is disabled so every edit survives as Markdown, and anything the editor can't
  * edit (raw HTML, footnotes) is preserved verbatim by the extensions in ./preserve.
  */
-export function markdownExtensions(options: { placeholder?: string } = {}): AnyExtension[] {
+export interface EditorExtensionOptions {
+  placeholder?: string;
+  /** Resolves images stored in the repository (relative paths). */
+  resolveImage?: (src: string) => Promise<string | null>;
+  missingImageLabel?: string;
+}
+
+export function markdownExtensions(options: EditorExtensionOptions = {}): AnyExtension[] {
   return [
     StarterKit.configure({
       underline: false,
@@ -34,7 +41,11 @@ export function markdownExtensions(options: { placeholder?: string } = {}): AnyE
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),
-    Image.configure({ inline: false }),
+    RepoImage.configure({
+      inline: false,
+      resolveSrc: options.resolveImage ?? null,
+      missingLabel: options.missingImageLabel ?? '',
+    }),
     RawHtmlBlock,
     RawHtmlInline,
     FootnoteReference,

@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePlatform } from '../../app/platform-context';
+import { queryKeys } from '../../app/queries';
 import type { DraftLocation, LocalDraft } from '../../core/drafts/drafts.ts';
 
 export type DraftStatus = 'clean' | 'dirty' | 'stored';
@@ -16,6 +18,12 @@ export function useDraft(
   fileSha: string | undefined,
 ) {
   const { drafts } = usePlatform();
+  const queryClient = useQueryClient();
+  // Tells the file tree and tabs which files have unsaved changes.
+  const refreshDraftList = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(loc, loc.branch) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient, loc.owner, loc.repo, loc.branch]);
   const [loaded, setLoaded] = useState<{ key: string; draft: LocalDraft | null } | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [status, setStatus] = useState<DraftStatus>('clean');
@@ -44,7 +52,7 @@ export function useDraft(
       clearTimeout(timer.current);
       if (next === original) {
         setStatus('clean');
-        void drafts.discard(loc);
+        void drafts.discard(loc).then(refreshDraftList);
         return;
       }
       setStatus('dirty');
@@ -53,11 +61,12 @@ export function useDraft(
           .put(loc, { text: next, baseSha: fileSha ?? null, updatedAt: Date.now() })
           .then(() => {
             setStatus((s) => (s === 'dirty' ? 'stored' : s));
+            refreshDraftList();
           });
       }, STORE_DELAY_MS);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key, original, fileSha, drafts],
+    [key, original, fileSha, drafts, refreshDraftList],
   );
 
   const clear = useCallback(async () => {
@@ -65,8 +74,9 @@ export function useDraft(
     await drafts.discard(loc);
     setText(null);
     setStatus('clean');
+    refreshDraftList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, drafts]);
+  }, [key, drafts, refreshDraftList]);
 
   const ready = loaded?.key === key;
   const draft = ready ? loaded.draft : null;

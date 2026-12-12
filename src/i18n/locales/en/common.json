@@ -33,7 +33,11 @@
     "loadError": "We couldn't load the files.",
     "truncated": "This repository is very large and not every file is shown.",
     "empty": "This repository is empty.",
-    "readOnly": "Read only"
+    "readOnly": "Read only",
+    "unsaved": "Unsaved changes",
+    "containsUnsaved": "Contains unsaved changes",
+    "resize": "Resize the file list",
+    "focused": "(selected)"
   },
   "editor": {
     "pickFile": "Pick a document from the list to start.",
@@ -65,7 +69,8 @@
     "loading": "Loading…",
     "retry": "Retry",
     "back": "Back",
-    "language": "Language"
+    "language": "Language",
+    "dismiss": "Dismiss"
   },
   "workspace": {
     "published": "$t(glossary:main.One)",
@@ -109,7 +114,16 @@
     "url": "Image address (URL)",
     "alt": "Description",
     "altHint": "Describe the image for people who can't see it.",
-    "insert": "Insert"
+    "insert": "Insert",
+    "upload": "Upload from your computer",
+    "uploadHint": "PNG, JPG, GIF, WebP, AVIF or SVG, up to 10 MB. It is saved in the \"assets\" folder next to the document. You can also paste or drag images into the text.",
+    "orUrl": "Or use an image that is already online:",
+    "missing": "Image not found:",
+    "uploading_one": "Uploading image…",
+    "uploading_other": "Uploading {{count}} images…",
+    "tooBig": "The image is larger than 10 MB.",
+    "wrongType": "That file type isn't a supported image.",
+    "uploadError": "Couldn't upload the image. Please try again."
   },
   "properties": {
     "title": "Properties",
@@ -119,5 +133,43 @@
     "empty": "No properties.",
     "yes": "Yes",
     "no": "No"
+  },
+  "tabs": {
+    "label": "Open documents",
+    "close": "Close {{name}}",
+    "notFound": "\"{{path}}\" wasn't found. It may have been moved or deleted."
+  },
+  "create": {
+    "newDocument": "New document",
+    "newFolder": "New folder",
+    "documentTitle": "New document",
+    "folderTitle": "New folder",
+    "name": "Name",
+    "location": "Where",
+    "topLevel": "Top folder",
+    "documentNote": "The document is saved to GitHub when it is created, as a new $t(glossary:version.one).",
+    "folderNote": "The folder is saved to GitHub when it is created, as a new $t(glossary:version.one), even if it is empty.",
+    "exists": "Something with that name already exists in that folder.",
+    "error": "Couldn't create it. Please try again.",
+    "creating": "Creating…",
+    "confirm": "Create",
+    "problem": {
+      "empty": "Type a name.",
+      "slash": "The name can't contain slashes (/ or \\). Choose the folder under \"Where\".",
+      "reserved": "The name has characters that can't be used.",
+      "dot": "The name can't start with a dot."
+    },
+    "menu": "Create"
+  },
+  "empty": {
+    "title": "No document open",
+    "bodyWithFiles": "Pick a document in the file list, or create a new one.",
+    "bodyNoFiles": "This space is empty. Create your first document, or a folder to organize them.",
+    "gloss": "Every document keeps its history: you can go back to any earlier version whenever you like."
+  },
+  "commits": {
+    "createDocument": "Create document {{path}}",
+    "createFolder": "Create folder {{path}}",
+    "uploadImage": "Add image {{path}}"
   }
 }
