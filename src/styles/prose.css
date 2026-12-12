@@ -1,0 +1,140 @@
+/* Rendered Markdown. Reads like a printed page: serif, generous measure, quiet rules. */
+.prose-glosa {
+  font-family: var(--font-serif);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-optical-sizing: auto;
+  color: var(--ink);
+  max-width: 68ch;
+  overflow-wrap: break-word;
+}
+
+.prose-glosa > * + * {
+  margin-top: 1em;
+}
+
+.prose-glosa h1,
+.prose-glosa h2,
+.prose-glosa h3,
+.prose-glosa h4 {
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin-top: 1.8em;
+  text-wrap: balance;
+}
+.prose-glosa > :first-child {
+  margin-top: 0;
+}
+.prose-glosa h1 {
+  font-size: 2.25rem;
+  font-weight: 500;
+}
+.prose-glosa h2 {
+  font-size: 1.625rem;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--rule);
+}
+.prose-glosa h3 {
+  font-size: 1.3rem;
+}
+.prose-glosa h4 {
+  font-size: 1.0625rem;
+  font-style: italic;
+}
+
+.prose-glosa a {
+  color: var(--lapis);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.prose-glosa strong {
+  font-weight: 650;
+}
+
+.prose-glosa ul,
+.prose-glosa ol {
+  padding-left: 1.4em;
+}
+.prose-glosa ul {
+  list-style: disc;
+}
+.prose-glosa ol {
+  list-style: decimal;
+}
+.prose-glosa li + li {
+  margin-top: 0.3em;
+}
+.prose-glosa li::marker {
+  color: var(--ink-faint);
+}
+.prose-glosa input[type='checkbox'] {
+  accent-color: var(--ink);
+  margin-right: 0.4em;
+}
+
+.prose-glosa blockquote {
+  border-left: 2px solid var(--rubric);
+  padding-left: 1em;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.prose-glosa code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--paper-sunken);
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-sm);
+}
+.prose-glosa pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  background: var(--paper-sunken);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 0.9em 1em;
+  overflow-x: auto;
+}
+.prose-glosa pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.prose-glosa hr {
+  border: 0;
+  text-align: center;
+  margin: 2em 0;
+}
+.prose-glosa hr::after {
+  content: '⁂';
+  color: var(--ink-faint);
+  letter-spacing: 0.5em;
+}
+
+.prose-glosa table {
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  display: block;
+  overflow-x: auto;
+}
+.prose-glosa th,
+.prose-glosa td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.4em 0.9em 0.4em 0;
+  text-align: left;
+}
+.prose-glosa th {
+  font-weight: 600;
+  border-bottom-color: var(--rule-strong);
+}
+
+.prose-glosa img {
+  max-width: 100%;
+  height: auto;
+}

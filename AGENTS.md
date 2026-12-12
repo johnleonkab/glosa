@@ -1,0 +1,94 @@
+# AGENTS.md
+
+Instructions for AI coding agents and human contributors working on Glosa.
+Read this file, [DESIGN.md](DESIGN.md) and [docs/vocabulary.md](docs/vocabulary.md) before changing code.
+
+## What Glosa is
+
+A Markdown editor that uses GitHub repositories as its only storage. It gives people who don't
+know Git the benefits of Git (history, drafts, publish proposals) through plain language and a
+clean editor. Open source and self-hostable (laptop or VPS). Web first; an Electron app comes later.
+
+## Commands
+
+| Command             | What it does                                               |
+| ------------------- | ---------------------------------------------------------- |
+| `npm run dev`       | Web (Vite, :5173) and auth server (:8787) together         |
+| `npm run lint`      | ESLint (typescript-eslint strict, react-hooks, jsx-a11y)   |
+| `npm run format`    | Prettier write (`format:check` in CI)                      |
+| `npm run typecheck` | `tsc` for the app, the server and the tooling configs      |
+| `npm test`          | Vitest (core, i18n and server tests)                       |
+| `npm run build`     | `dist/` (web) and `dist-server/` (server)                  |
+| `npm start`         | Production server: serves `dist/` and the auth routes      |
+| `npm run check`     | Everything CI runs. **Run this before you finish a task.** |
+
+Node 24+ (see `.nvmrc`). npm is the package manager; commit `package-lock.json`.
+Setup for GitHub/Google sign-in: [docs/self-hosting.md](docs/self-hosting.md).
+
+## Architecture
+
+```
+server/            Stateless Node server (Hono). Sign-in (GitHub App, Google OIDC), encrypted
+                   session cookie, GitHub token refresh, static files. No database, ever.
+src/core/          Pure TypeScript. No React, no DOM-bound app code, no platform code.
+  github/          GitHub API (Octokit core): repos, tree, blobs, save version
+  auth/            AuthProvider interface
+  storage/         KeyValueStore interface
+  drafts/          Unsaved changes kept on the device
+src/platform/web/  Web implementations of the core interfaces (server auth, IndexedDB)
+src/app/           App shell: routes, providers, TanStack Query hooks
+src/features/      Screens and feature components (auth, repos, file-tree, editor, workspace)
+src/state/         Zustand stores for UI preferences only
+src/ui/            Small shared primitives (Button, Notice, Wordmark…)
+src/i18n/          i18next setup and locale files (es, en)
+src/styles/        tokens.css (DESIGN.md in code) and prose.css (rendered Markdown)
+```
+
+Data flow: `features → app/queries (TanStack Query) → core/github → GitHub REST API`.
+The browser calls `api.github.com` directly with a short-lived token from `POST /api/github/token`.
+The refresh token stays in the encrypted cookie on the server side.
+
+**Electron later:** add `src/platform/electron/` implementing `AuthProvider` (GitHub device flow,
+OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need changes.
+
+## Hard rules
+
+1. **No database and no stored user content on the server.** GitHub is the only storage.
+   The server may only hold what fits in the encrypted session cookie.
+2. **`src/core/` stays portable.** No imports from React, `features/`, `state/`, `ui/`, `app/`
+   or `platform/`. ESLint enforces this. Use `.ts` extensions on relative imports inside `core/`.
+3. **Only Markdown is editable.** Every other file is view-only. Use `isEditable()` from `core/files.ts`.
+4. **No hardcoded UI text.** Every string goes through i18next, in **all** locales (es, en).
+   A test fails if locales have different keys.
+5. **No Git jargon in the UI.** Use glossary terms via `$t(glossary:...)` nesting.
+   New terms are added to `docs/vocabulary.md` as 🟡 and must be validated by the product owner.
+6. **Follow DESIGN.md.** Only design tokens exist (Tailwind defaults are removed).
+   No gradients, glassmorphism, Inter, centered hero cards, emoji or icon packs.
+7. **Never render raw HTML from documents.** The preview uses react-markdown with `skipHtml`.
+   Do not add `rehype-raw` or `dangerouslySetInnerHTML`.
+8. **Known libraries and providers only.** Before adding a dependency, check it is widely used,
+   maintained and needed. Prefer the platform or a few lines of code. Pin exact versions.
+   Mention every new dependency and why in the PR description.
+9. **Strict TypeScript.** No `any`, no `@ts-ignore`, no non-null assertions to silence errors.
+   `eslint-disable` needs a reason in the same comment.
+10. **Secrets never reach the client bundle or the repo.** Only `.env.example` is committed.
+11. **Accessibility is not optional.** Keyboard reachable, visible focus, labels on every control,
+    native elements first (`<button>`, `<dialog>`, `<select>`).
+
+## Conventions
+
+- Components: function components, named exports, one main component per file, PascalCase file.
+- Server state (anything from GitHub or the server) → TanStack Query in `app/queries.ts`.
+  UI preferences → Zustand. Content never goes into Zustand or localStorage.
+- Query keys are built with `queryKeys` in `app/queries.ts`. Blobs are cached by SHA forever.
+- Tests live next to the code as `*.test.ts`. `core/` logic and server routes need tests.
+- Commit messages: imperative, short subject (`Add history view`), body explains why.
+
+## Product decisions already made
+
+- Saving: changes are kept on the device continuously (IndexedDB). "Save version" creates a commit
+  with a message the person writes (a sensible default is suggested). No automatic commits.
+- Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
+- GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
+- Multi-locale from day one: Spanish and English.
+- Private repositories are supported.

@@ -1,0 +1,64 @@
+import type { TreeDir, TreeNode } from './types.ts';
+
+export interface FlatEntry {
+  path: string;
+  type: 'blob' | 'tree' | 'commit';
+  sha: string;
+  size?: number;
+}
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+function sortNodes(nodes: TreeNode[]): void {
+  nodes.sort((a, b) =>
+    a.kind === b.kind ? collator.compare(a.name, b.name) : a.kind === 'dir' ? -1 : 1,
+  );
+  for (const node of nodes) if (node.kind === 'dir') sortNodes(node.children);
+}
+
+/** Turns GitHub's flat recursive tree into nested folders, folders first, natural sort. */
+export function buildTree(entries: readonly FlatEntry[]): TreeNode[] {
+  const root: TreeNode[] = [];
+  const dirs = new Map<string, TreeDir>();
+
+  const dirFor = (path: string): TreeNode[] => {
+    if (path === '') return root;
+    const existing = dirs.get(path);
+    if (existing) return existing.children;
+    const slash = path.lastIndexOf('/');
+    const parent = dirFor(slash === -1 ? '' : path.slice(0, slash));
+    const dir: TreeDir = { kind: 'dir', name: path.slice(slash + 1), path, children: [] };
+    dirs.set(path, dir);
+    parent.push(dir);
+    return dir.children;
+  };
+
+  for (const entry of entries) {
+    const slash = entry.path.lastIndexOf('/');
+    const parentPath = slash === -1 ? '' : entry.path.slice(0, slash);
+    if (entry.type === 'tree') {
+      dirFor(entry.path);
+    } else if (entry.type === 'blob') {
+      dirFor(parentPath).push({
+        kind: 'file',
+        name: entry.path.slice(slash + 1),
+        path: entry.path,
+        sha: entry.sha,
+        size: entry.size ?? 0,
+      });
+    }
+    // 'commit' entries are git submodules; Glosa ignores them for now.
+  }
+
+  sortNodes(root);
+  return root;
+}
+
+export function findFile(nodes: readonly TreeNode[], path: string): TreeNode | undefined {
+  for (const node of nodes) {
+    if (node.path === path) return node;
+    if (node.kind === 'dir' && path.startsWith(`${node.path}/`))
+      return findFile(node.children, path);
+  }
+  return undefined;
+}

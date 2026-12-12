@@ -1,0 +1,15 @@
+{
+  "_comment": "Vocabulario de producto. Los textos de la UI nunca escriben estos términos a mano: los anidan con $t(glossary:...). Cambiar un término aquí lo cambia en toda la app. Ver docs/vocabulary.md.",
+  "version": { "one": "versión", "other": "versiones", "One": "Versión", "Other": "Versiones" },
+  "draft": { "one": "borrador", "other": "borradores", "One": "Borrador", "Other": "Borradores" },
+  "proposal": {
+    "one": "propuesta de publicación",
+    "other": "propuestas de publicación",
+    "One": "Propuesta de publicación",
+    "Other": "Propuestas de publicación"
+  },
+  "publish": { "verb": "publicar", "Verb": "Publicar" },
+  "main": { "one": "versión publicada", "One": "Versión publicada" },
+  "repository": { "one": "espacio", "other": "espacios", "One": "Espacio", "Other": "Espacios" },
+  "unsaved": { "one": "cambios sin guardar", "One": "Cambios sin guardar" }
+}

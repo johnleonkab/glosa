@@ -1,0 +1,8 @@
+# Self-hosting example. Put a TLS-terminating reverse proxy (Caddy, nginx, Traefik) in front.
+services:
+  glosa:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - '127.0.0.1:8787:8787'

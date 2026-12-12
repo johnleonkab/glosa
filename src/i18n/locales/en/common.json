@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Glosa",
+    "tagline": "Write in Markdown. Every change is kept, with its history.",
+    "gloss": "<0>glosa</0> — Spanish for a note written in the margin of a text to explain or comment on it."
+  },
+  "auth": {
+    "title": "Sign in to start writing",
+    "withGoogle": "Sign in with Google",
+    "withGitHub": "Sign in with GitHub",
+    "or": "or",
+    "storageNote": "Your documents are stored in your GitHub account. Glosa keeps no copies.",
+    "error": "We couldn't finish signing you in. Please try again.",
+    "signOut": "Sign out",
+    "connectTitle": "Connect your GitHub account",
+    "connectBody": "Hi, {{name}}. Glosa stores your documents and their history on GitHub. Connect your account to choose where to write.",
+    "connectAction": "Connect GitHub",
+    "noAccount": "No GitHub account? <0>Create one for free</0> and come back.",
+    "reauth": "Your GitHub connection expired. Connect it again to continue."
+  },
+  "repos": {
+    "title": "Choose a $t(glossary:repository.one)",
+    "subtitle": "Each $t(glossary:repository.one) is a GitHub repository you have given Glosa access to.",
+    "empty": "You haven't given access to any repository yet.",
+    "grantAccess": "Give access to repositories",
+    "manageAccess": "Manage access",
+    "private": "Private",
+    "updated": "Updated {{date}}",
+    "loadError": "We couldn't load your repositories."
+  },
+  "tree": {
+    "label": "Files",
+    "loadError": "We couldn't load the files.",
+    "truncated": "This repository is very large and not every file is shown.",
+    "empty": "This repository is empty.",
+    "readOnly": "Read only"
+  },
+  "editor": {
+    "pickFile": "Pick a document from the list to start.",
+    "edit": "Edit",
+    "split": "Split",
+    "preview": "Preview",
+    "viewMode": "View mode",
+    "saveVersion": "Save $t(glossary:version.one)",
+    "saving": "Saving…",
+    "savedLocally": "Saved on this device",
+    "unsaved": "$t(glossary:unsaved.One)",
+    "upToDate": "Up to date",
+    "discard": "Discard changes",
+    "loadError": "We couldn't open this file.",
+    "readOnlyNotice": "Glosa only edits Markdown documents (.md). This file is shown read-only.",
+    "binary": "This file can't be displayed.",
+    "tooLarge": "This file is too large to display.",
+    "sourceLabel": "Document text",
+    "previewLabel": "Document preview"
+  },
+  "save": {
+    "title": "Save a new $t(glossary:version.one)",
+    "body": "The $t(glossary:version.one) is kept in the document's history, and you can go back to it any time.",
+    "messageLabel": "What did you change?",
+    "messageHint": "One short sentence. It helps you find this $t(glossary:version.one) later.",
+    "defaultMessage": "Update {{file}}",
+    "confirm": "Save $t(glossary:version.one)",
+    "cancel": "Cancel",
+    "error": "Couldn't save. Your changes are still on this device.",
+    "conflict": "Someone saved another $t(glossary:version.one) of this document while you were editing. Your changes are still on this device."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "back": "Back",
+    "language": "Language"
+  },
+  "workspace": {
+    "published": "$t(glossary:main.One)",
+    "draftBadge": "$t(glossary:draft.One) · {{name}}"
+  }
+}

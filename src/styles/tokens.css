@@ -1,0 +1,143 @@
+/*
+ * Design tokens. This file is the code version of DESIGN.md: change both together.
+ * Tailwind's default palette and fonts are removed on purpose, so only these tokens exist.
+ */
+
+@import 'tailwindcss';
+
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* Light theme: paper and iron-gall ink. */
+:root {
+  color-scheme: light;
+  --paper: #f5f0e6;
+  --paper-raised: #fbf8f2;
+  --paper-sunken: #ece5d7;
+  --rule: #d8cdb9;
+  --rule-strong: #b9ac94;
+  --ink: #1e1b16;
+  --ink-muted: #5c564b;
+  --ink-faint: #857d6e;
+  --rubric: #a8321c; /* vermilion: marks change */
+  --rubric-wash: #f3dcd3;
+  --verdigris: #2f6a45; /* added text in diffs */
+  --verdigris-wash: #dbe9dc;
+  --lapis: #2b4c8c; /* links and focus */
+  --on-ink: #fbf8f2;
+}
+
+/* Dark theme: ink-black page, lamp-lit text. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #18160f;
+    --paper-raised: #211e17;
+    --paper-sunken: #12100b;
+    --rule: #353026;
+    --rule-strong: #4d473a;
+    --ink: #ebe4d4;
+    --ink-muted: #a59e8e;
+    --ink-faint: #7a7364;
+    --rubric: #e06a4f;
+    --rubric-wash: #3a1f17;
+    --verdigris: #7fb68f;
+    --verdigris-wash: #1d2e22;
+    --lapis: #8eaee6;
+    --on-ink: #18160f;
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7rem;
+  --text-lede: 1.25rem;
+  --text-lede--line-height: 1.75rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --shadow-sheet: 0 1px 0 var(--rule), 0 12px 32px -12px rgb(30 27 22 / 0.28);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-rubric: var(--rubric);
+  --color-rubric-wash: var(--rubric-wash);
+  --color-verdigris: var(--verdigris);
+  --color-verdigris-wash: var(--verdigris-wash);
+  --color-lapis: var(--lapis);
+  --color-on-ink: var(--on-ink);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lapis);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--rubric-wash);
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

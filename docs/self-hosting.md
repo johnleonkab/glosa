@@ -1,0 +1,106 @@
+# Self-hosting Glosa
+
+Glosa is one small, stateless Node server. It serves the web app and handles sign-in.
+It has **no database**: documents live in GitHub, and the session lives in an encrypted cookie.
+You can run it on your laptop or on any VPS.
+
+## 1. Create a GitHub App
+
+Each Glosa instance needs its own GitHub App. On GitHub go to
+**Settings → Developer settings → GitHub Apps → New GitHub App** (or the same under an organization).
+
+| Field                                                  | Value                                                                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| GitHub App name                                        | Anything unique, e.g. `Glosa (my-company)`                                                                 |
+| Homepage URL                                           | Your `PUBLIC_URL`                                                                                          |
+| Callback URL                                           | `<PUBLIC_URL>/auth/github/callback` (add `http://localhost:5173/auth/github/callback` too for development) |
+| Expire user authorization tokens                       | ✅ on (Glosa refreshes tokens for you)                                                                     |
+| Request user authorization (OAuth) during installation | ❌ off                                                                                                     |
+| Enable Device Flow                                     | ✅ on (the future desktop app uses it)                                                                     |
+| Setup URL                                              | `<PUBLIC_URL>/`, with **Redirect on update** ✅                                                            |
+| Webhook → Active                                       | ❌ off                                                                                                     |
+
+**Repository permissions**
+
+| Permission    | Access         | Why                                      |
+| ------------- | -------------- | ---------------------------------------- |
+| Contents      | Read and write | Read files, save versions, create drafts |
+| Pull requests | Read and write | Publish proposals                        |
+| Metadata      | Read-only      | Mandatory                                |
+
+No account or organization permissions are needed.
+
+Under **Where can this GitHub App be installed?** choose _Any account_ for a public instance,
+or _Only on this account_ for a private one.
+
+After creating it:
+
+- Copy the **Client ID** → `GITHUB_APP_CLIENT_ID`
+- **Generate a new client secret** → `GITHUB_APP_CLIENT_SECRET`
+- The app's URL is `https://github.com/apps/<slug>`; copy `<slug>` → `GITHUB_APP_SLUG`
+
+You do not need the app's private key: Glosa only acts on behalf of signed-in people.
+
+## 2. (Optional) Google sign-in
+
+Google sign-in only identifies the person. They still connect GitHub before they can open documents.
+
+1. In Google Cloud Console, open **APIs & Services → OAuth consent screen** and configure it
+   with the scopes `openid`, `email` and `profile`.
+2. In **Credentials → Create credentials → OAuth client ID**, choose _Web application_.
+3. Add the authorized redirect URI `<PUBLIC_URL>/auth/google/callback`
+   (and `http://localhost:5173/auth/google/callback` for development).
+4. Copy the client ID and secret to `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+Leave both empty to hide the Google button.
+
+## 3. Configure
+
+```sh
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"  # → SESSION_SECRET
+```
+
+Fill in `.env`. In production `PUBLIC_URL` is your public `https://` address.
+Changing `SESSION_SECRET` signs everyone out.
+
+## 4. Run
+
+**Locally, for development**
+
+```sh
+npm install
+npm run dev        # web on http://localhost:5173, auth server on :8787
+```
+
+**On a VPS with Docker**
+
+```sh
+docker compose up -d --build
+```
+
+The container listens on `127.0.0.1:8787`. Put a reverse proxy with TLS in front of it.
+With [Caddy](https://caddyserver.com), the whole config is:
+
+```
+glosa.example.com {
+  reverse_proxy 127.0.0.1:8787
+}
+```
+
+**On a VPS without Docker**
+
+```sh
+npm ci && npm run build && npm prune --omit=dev
+npm start          # reads .env, serves dist/ and the auth routes
+```
+
+Run it under systemd or another process manager, behind the same reverse proxy.
+
+## Security notes
+
+- Glosa needs HTTPS in production. Cookies are marked `Secure` when `PUBLIC_URL` is `https://`.
+- The GitHub refresh token never reaches the browser. The browser only gets short-lived access
+  tokens, kept in memory.
+- A strict Content Security Policy is sent with every response. If you put a CDN or analytics in
+  front, you will have to extend it in `server/app.ts`.

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { createApp, safeReturnTo } from './app.ts';
+import type { ServerConfig } from './config.ts';
+import { createProviders } from './providers.ts';
+
+const config: ServerConfig = {
+  port: 0,
+  publicUrl: new URL('http://localhost:5173'),
+  sessionSecret: 'x'.repeat(32),
+  staticDir: 'does-not-exist',
+  github: { clientId: 'Iv1.test', clientSecret: 'secret', appSlug: 'glosa-test' },
+  google: null,
+};
+const app = createApp(config, createProviders(config));
+
+describe('safeReturnTo', () => {
+  it('keeps same-origin paths', () => {
+    expect(safeReturnTo('/octo/notes?ref=main')).toBe('/octo/notes?ref=main');
+  });
+  it('rejects open redirects', () => {
+    expect(safeReturnTo('//evil.example')).toBe('/');
+    expect(safeReturnTo('https://evil.example')).toBe('/');
+    expect(safeReturnTo('/\\evil.example')).toBe('/');
+    expect(safeReturnTo(undefined)).toBe('/');
+  });
+});
+
+describe('auth routes', () => {
+  it('reports an empty session without a cookie', async () => {
+    const res = await app.request('/api/session');
+    expect(await res.json()).toEqual({ google: null, github: null });
+  });
+
+  it('redirects to GitHub with PKCE and state', async () => {
+    const res = await app.request('/auth/github/start?returnTo=/a/b');
+    expect(res.status).toBe(302);
+    const location = new URL(res.headers.get('location') ?? '');
+    expect(location.origin + location.pathname).toBe('https://github.com/login/oauth/authorize');
+    expect(location.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(location.searchParams.get('state')).toBeTruthy();
+    expect(location.searchParams.get('redirect_uri')).toBe(
+      'http://localhost:5173/auth/github/callback',
+    );
+    expect(res.headers.get('set-cookie')).toContain('HttpOnly');
+  });
+
+  it('hides Google when it is not configured', async () => {
+    const res = await app.request('/auth/google/start');
+    expect(res.status).toBe(404);
+  });
+
+  it('rejects token requests without the CSRF header', async () => {
+    const res = await app.request('/api/github/token', { method: 'POST' });
+    expect(res.status).toBe(403);
+  });
+
+  it('rejects a callback that has no matching OAuth cookie', async () => {
+    const res = await app.request('/auth/github/callback?code=abc&state=xyz');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/?authError=github');
+  });
+});

@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Glosa",
+    "tagline": "Escribe en Markdown. Cada cambio queda guardado, con su historia.",
+    "gloss": "<0>glosa</0> — nota que se escribe al margen de un texto para explicarlo o comentarlo."
+  },
+  "auth": {
+    "title": "Entra para empezar a escribir",
+    "withGoogle": "Entrar con Google",
+    "withGitHub": "Entrar con GitHub",
+    "or": "o",
+    "storageNote": "Tus documentos se guardan en tu cuenta de GitHub. Glosa no guarda copias.",
+    "error": "No pudimos completar el acceso. Inténtalo de nuevo.",
+    "signOut": "Salir",
+    "connectTitle": "Conecta tu cuenta de GitHub",
+    "connectBody": "Hola, {{name}}. Glosa guarda tus documentos y su historia en GitHub. Conecta tu cuenta para elegir dónde escribir.",
+    "connectAction": "Conectar GitHub",
+    "noAccount": "¿No tienes cuenta de GitHub? <0>Créala gratis</0> y vuelve aquí.",
+    "reauth": "Tu conexión con GitHub ha caducado. Vuelve a conectarla para seguir."
+  },
+  "repos": {
+    "title": "Elige un $t(glossary:repository.one)",
+    "subtitle": "Cada $t(glossary:repository.one) es un repositorio de GitHub al que has dado acceso a Glosa.",
+    "empty": "Todavía no has dado acceso a ningún repositorio.",
+    "grantAccess": "Dar acceso a repositorios",
+    "manageAccess": "Gestionar acceso",
+    "private": "Privado",
+    "updated": "Actualizado {{date}}",
+    "loadError": "No pudimos cargar tus repositorios."
+  },
+  "tree": {
+    "label": "Archivos",
+    "loadError": "No pudimos cargar los archivos.",
+    "truncated": "Este repositorio es muy grande y no se muestran todos los archivos.",
+    "empty": "Este repositorio está vacío.",
+    "readOnly": "Solo lectura"
+  },
+  "editor": {
+    "pickFile": "Elige un documento de la lista para empezar.",
+    "edit": "Editar",
+    "split": "Dividido",
+    "preview": "Vista previa",
+    "viewMode": "Modo de vista",
+    "saveVersion": "Guardar $t(glossary:version.one)",
+    "saving": "Guardando…",
+    "savedLocally": "Guardado en este dispositivo",
+    "unsaved": "$t(glossary:unsaved.One)",
+    "upToDate": "Al día",
+    "discard": "Descartar cambios",
+    "loadError": "No pudimos abrir este archivo.",
+    "readOnlyNotice": "Glosa solo edita documentos Markdown (.md). Este archivo se muestra en modo lectura.",
+    "binary": "No se puede mostrar este archivo.",
+    "tooLarge": "Este archivo es demasiado grande para mostrarlo.",
+    "sourceLabel": "Texto del documento",
+    "previewLabel": "Vista previa del documento"
+  },
+  "save": {
+    "title": "Guardar una $t(glossary:version.one) nueva",
+    "body": "La $t(glossary:version.one) queda en el historial del documento y podrás volver a ella cuando quieras.",
+    "messageLabel": "¿Qué has cambiado?",
+    "messageHint": "Una frase corta. Te ayudará a encontrar esta $t(glossary:version.one) más adelante.",
+    "defaultMessage": "Actualiza {{file}}",
+    "confirm": "Guardar $t(glossary:version.one)",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar. Tus cambios siguen en este dispositivo.",
+    "conflict": "Alguien ha guardado otra $t(glossary:version.one) de este documento mientras editabas. Tus cambios siguen en este dispositivo."
+  },
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "language": "Idioma"
+  },
+  "workspace": {
+    "published": "$t(glossary:main.One)",
+    "draftBadge": "$t(glossary:draft.One) · {{name}}"
+  }
+}
