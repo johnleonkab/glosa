@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
+  getBranchHead,
   getFile,
   getRepo,
   getRepoTree,
@@ -20,6 +21,7 @@ export const queryKeys = {
   installations: ['installations'] as const,
   repo: (r: RepoRef) => ['repo', r.owner, r.repo] as const,
   readme: (r: RepoRef) => ['readme', r.owner, r.repo] as const,
+  head: (r: RepoRef, branch: string) => ['head', r.owner, r.repo, branch] as const,
   tree: (r: RepoRef, branch: string) => ['tree', r.owner, r.repo, branch] as const,
   blob: (r: RepoRef, sha: string) => ['blob', r.owner, r.repo, sha] as const,
   drafts: (r: RepoRef, branch: string) => ['drafts', r.owner, r.repo, branch] as const,
@@ -52,6 +54,25 @@ export function useRepoTree(ref: RepoRef, branch: string | undefined) {
     queryKey: queryKeys.tree(ref, branch ?? ''),
     queryFn: () => getRepoTree(github, ref, branch ?? ''),
     enabled: branch !== undefined,
+  });
+}
+
+/** How often to look for versions saved elsewhere (other people, Claude, github.com). */
+const HEAD_POLL_MS = 10_000;
+
+/**
+ * The branch's latest version, checked every few seconds while the page is visible.
+ * When it moves, the file tree and history refresh, so open documents see the new versions.
+ */
+export function useBranchHead(ref: RepoRef, branch: string | undefined) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.head(ref, branch ?? ''),
+    queryFn: () => getBranchHead(github, ref, branch ?? ''),
+    enabled: branch !== undefined,
+    staleTime: 0,
+    refetchInterval: HEAD_POLL_MS,
+    refetchOnWindowFocus: true,
   });
 }
 

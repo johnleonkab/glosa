@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { track } from '../../platform/web/analytics';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
 import { queryKeys, useFileContent } from '../../app/queries';
@@ -29,7 +29,10 @@ import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
 import { markdownToText, normalizeMarkdown } from './markdown';
+import { mergeDocument, resolveDocument } from '../../core/markdown/merge.ts';
+import { ResolveDialog } from './ResolveDialog';
 import { SaveVersionDialog } from './SaveVersionDialog';
+import { useIncomingVersions } from './useIncomingVersions';
 import { useDraft } from './useDraft';
 import { WysiwygEditor, type EditorComments } from './WysiwygEditor';
 
@@ -238,6 +241,22 @@ function MarkdownEditor({
   const [editorKey, setEditorKey] = useState(0);
   const commentActions = useCommentActions(repo, branch, file.path);
   const [unpublished, setUnpublished] = useState(0);
+  // Versions saved from this tab: when the tree catches up with them, they are not news.
+  const ownSaves = useRef(new Set<string>());
+  const { incoming, dismiss } = useIncomingVersions({
+    repo,
+    branch,
+    file,
+    baseline,
+    draft,
+    ownSaves,
+  });
+  const [resolving, setResolving] = useState(false);
+  // What needs choosing, against the unsaved text as it is now.
+  const choiceBlocks =
+    incoming.kind === 'choices' && draft.text !== undefined
+      ? mergeDocument(incoming.base, draft.text, incoming.theirs)
+      : null;
 
   const save = useMutation({
     mutationFn: (message: string) =>
@@ -248,7 +267,14 @@ function MarkdownEditor({
         baseSha: draft.baseSha,
         message,
       }),
+    onError: (error) => {
+      // Someone saved meanwhile: fetch their version so it can be combined with these changes.
+      if (isConflict(error)) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.tree(repo, branch) });
+      }
+    },
     onSuccess: async (saved) => {
+      ownSaves.current.add(saved.fileSha);
       const text = draft.text ?? '';
       // Seed the cache so the new version shows without a refetch flash.
       queryClient.setQueryData<FileContent>(queryKeys.blob(repo, saved.fileSha), {
@@ -311,7 +337,7 @@ function MarkdownEditor({
         )}
         <Button
           variant="primary"
-          disabled={!dirty}
+          disabled={!dirty || incoming.kind === 'choices'}
           onClick={() => {
             save.reset();
             setDialogOpen(true);
@@ -344,22 +370,69 @@ function MarkdownEditor({
         </div>
       )}
 
-      {draft.stale && (
+      {incoming.kind === 'choices' && (
         <div className="border-b border-rule px-4 py-2">
-          <Notice tone="change">{t('save.conflict')}</Notice>
+          <Notice
+            tone="change"
+            action={
+              <Button
+                variant="outline"
+                className="h-8 px-3"
+                onClick={() => {
+                  setResolving(true);
+                }}
+              >
+                {t('incoming.resolve')}
+              </Button>
+            }
+          >
+            {t('incoming.choices', { name: incoming.by ?? t('incoming.someone') })}
+          </Notice>
+        </div>
+      )}
+      {(incoming.kind === 'updated' || incoming.kind === 'combined') && (
+        <div className="border-b border-rule px-4 py-2">
+          <Notice
+            action={
+              <Button variant="quiet" className="h-7 px-2" onClick={dismiss}>
+                {t('incoming.dismiss')}
+              </Button>
+            }
+          >
+            {t(`incoming.${incoming.kind}`, { name: incoming.by ?? t('incoming.someone') })}
+          </Notice>
         </div>
       )}
 
       <div className="min-h-0 flex-1 bg-paper-raised">
         <WysiwygEditor
           documentPath={file.path}
-          key={`${file.path}:${file.sha}:${editorKey}`}
+          key={`${file.path}:${file.sha}:${editorKey}:${draft.generation}`}
           initialText={draft.text}
           label={t('editor.documentLabel')}
           onChange={draft.update}
           comments={comments}
         />
       </div>
+
+      {incoming.kind === 'choices' && (
+        <ResolveDialog
+          open={resolving}
+          by={incoming.by}
+          blocks={choiceBlocks?.kind === 'choices' ? choiceBlocks.blocks : []}
+          onCancel={() => {
+            setResolving(false);
+          }}
+          onApply={(choices) => {
+            const text =
+              choiceBlocks?.kind === 'choices'
+                ? resolveDocument(choiceBlocks.blocks, choices)
+                : (choiceBlocks?.text ?? draft.text ?? '');
+            setResolving(false);
+            void draft.rebase(text, incoming.sha).then(dismiss);
+          }}
+        />
+      )}
 
       <SaveVersionDialog
         open={dialogOpen}

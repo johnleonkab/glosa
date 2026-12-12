@@ -115,6 +115,12 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   with the file's versions (GitHub commits for that path), newest first, grouped by day, with
   unsaved changes on top. Whether it is open and its width belong to the tab (`state/tabs.ts`).
   It does not follow renames yet.
+- Versions saved elsewhere (other people, Claude, github.com): the branch head is polled every
+  10 s (`useWatchBranch`). An open document without unsaved changes shows the new version and
+  says who saved it. With unsaved changes, both are combined line by line (three-way,
+  `core/markdown/merge.ts`); when both changed the same lines, a banner asks the person to
+  choose what to keep, part by part (`ResolveDialog`). The draft keeps the version it started
+  from until then, so saving never silently overwrites someone else's version.
 - Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
   resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
   top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.

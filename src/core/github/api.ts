@@ -231,6 +231,29 @@ export async function commitTreeChanges(
   }
 }
 
+/**
+ * The latest version (commit SHA) of a branch, or null when the repository has none yet.
+ * Cheap to poll: unchanged answers are 304s thanks to ETag revalidation.
+ */
+export async function getBranchHead(
+  gh: GitHubClient,
+  ref: RepoRef,
+  branch: string,
+): Promise<string | null> {
+  try {
+    const { data } = await gh.request('GET /repos/{owner}/{repo}/git/ref/{ref}', {
+      ...ref,
+      ref: `heads/${branch}`,
+    });
+    return data.object.sha;
+  } catch (error) {
+    const status =
+      typeof error === 'object' && error !== null && 'status' in error ? error.status : null;
+    if (status === 404 || status === 409) return null;
+    throw error;
+  }
+}
+
 /** Versions that changed a file on a branch, newest first, one page at a time (1-based). */
 export async function listFileHistory(
   gh: GitHubClient,

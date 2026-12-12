@@ -537,5 +537,27 @@
       "body": "Glosa is licensed under AGPL-3.0. Using it as is doesn't require anything from you. If you modify it and other people use it over a network, you must offer them your version's source code: publish it and set SOURCE_URL to its address, and Glosa shows the link on the front page and in Settings.",
       "more": "Something doesn't fit? The repository's <0>technical guide</0> has every detail."
     }
+  },
+  "incoming": {
+    "someone": "Someone",
+    "updated": "{{name}} saved a new $t(glossary:version.one). You're looking at it now.",
+    "combined": "{{name}} saved a new $t(glossary:version.one) and it was combined with your unsaved changes.",
+    "choices": "{{name}} saved a new $t(glossary:version.one) while you were editing and changed the same parts as you. Choose what to keep before saving.",
+    "resolve": "Choose what to keep",
+    "dismiss": "Got it",
+    "dialog": {
+      "title": "Choose what to keep",
+      "body": "You and {{name}} both changed these parts of the document. Everything else is already combined.",
+      "allMine": "Keep all of mine",
+      "allTheirs": "Use all of {{name}}'s",
+      "part": "Part {{n}} of {{total}}",
+      "after": "After:",
+      "mine": "Your version",
+      "theirs": "{{name}}'s version",
+      "both": "Keep both, one after the other",
+      "removed": "Deleted in this version",
+      "cancel": "Not now",
+      "apply": "Apply"
+    }
   }
 }

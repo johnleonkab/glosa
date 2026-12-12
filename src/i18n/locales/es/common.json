@@ -537,5 +537,27 @@
       "body": "Glosa tiene licencia AGPL-3.0. Usarlo tal cual no te obliga a nada. Si lo modificas y otras personas lo usan a través de la red, debes ofrecerles el código de tu versión: publícalo y pon su dirección en SOURCE_URL, y Glosa mostrará el enlace en la portada y en los ajustes.",
       "more": "¿Algo no encaja? La <0>guía técnica del repositorio</0> tiene todos los detalles."
     }
+  },
+  "incoming": {
+    "someone": "Alguien",
+    "updated": "{{name}} ha guardado una $t(glossary:version.one) nueva. Ya la estás viendo.",
+    "combined": "{{name}} ha guardado una $t(glossary:version.one) nueva y la hemos combinado con tus cambios sin guardar.",
+    "choices": "{{name}} ha guardado una $t(glossary:version.one) nueva mientras editabas y ha cambiado las mismas partes que tú. Elige qué conservar antes de guardar.",
+    "resolve": "Elegir qué conservar",
+    "dismiss": "Entendido",
+    "dialog": {
+      "title": "Elige qué conservar",
+      "body": "Tú y {{name}} habéis cambiado estas partes del documento. Todo lo demás ya está combinado.",
+      "allMine": "Quedarme con todo lo mío",
+      "allTheirs": "Usar todo lo de {{name}}",
+      "part": "Parte {{n}} de {{total}}",
+      "after": "Después de:",
+      "mine": "Tu versión",
+      "theirs": "Versión de {{name}}",
+      "both": "Conservar las dos, una detrás de otra",
+      "removed": "Borrado en esta versión",
+      "cancel": "Ahora no",
+      "apply": "Aplicar"
+    }
   }
 }

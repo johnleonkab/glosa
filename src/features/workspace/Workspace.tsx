@@ -3,6 +3,7 @@ import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
+import { useWatchBranch } from './useWatchBranch';
 import { isEditable } from '../../core/files.ts';
 import { findFile } from '../../core/github/tree.ts';
 import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '../../core/paths.ts';
@@ -42,6 +43,7 @@ export function Workspace() {
   const repoInfo = useRepo(ref);
   const branch = params.get('ref') ?? repoInfo.data?.defaultBranch;
   const tree = useRepoTree(ref, branch);
+  useWatchBranch(ref, branch);
   const changed = useDraftPaths(ref, branch).data ?? NO_CHANGES;
 
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);

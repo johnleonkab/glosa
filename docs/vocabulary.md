@@ -7,25 +7,27 @@ Changing a term there changes it everywhere. A test fails if a UI string contain
 **Status:** ✅ validated by the product owner · 🟡 proposed, pending validation.
 Do not ship a 🟡 term in a user-facing release without validating it.
 
-| Git concept                      | Español                      | English                | Status                                                          |
-| -------------------------------- | ---------------------------- | ---------------------- | --------------------------------------------------------------- |
-| commit                           | versión                      | version                | ✅                                                              |
-| "Save version" (create commit)   | Guardar versión              | Save version           | ✅                                                              |
-| branch                           | borrador                     | draft                  | ✅                                                              |
-| pull request                     | propuesta de publicación     | publish proposal       | ✅                                                              |
-| merge                            | publicar                     | publish                | 🟡                                                              |
-| default branch (`main`)          | versión publicada            | published version      | 🟡                                                              |
-| repository                       | espacio                      | space                  | 🟡 (UI copy still says "repositorio" when talking about GitHub) |
-| uncommitted local changes        | cambios sin guardar          | unsaved changes        | 🟡                                                              |
-| locally stored draft (IndexedDB) | guardado en este dispositivo | saved on this device   | 🟡                                                              |
-| frontmatter (YAML at the top)    | propiedades                  | properties             | 🟡                                                              |
-| issue (comment thread)           | conversación / comentario    | conversation / comment | 🟡                                                              |
-| close issue                      | resolver                     | resolve                | 🟡                                                              |
-| reopen issue                     | reabrir                      | reopen                 | 🟡                                                              |
-| diff                             | _(to decide)_                | _(to decide)_          | —                                                               |
-| history (`git log`)              | historial                    | history                | 🟡                                                              |
-| revert                           | _(to decide)_                | _(to decide)_          | —                                                               |
-| conflict                         | _(to decide)_                | _(to decide)_          | —                                                               |
+| Git concept                      | Español                            | English                     | Status                                                          |
+| -------------------------------- | ---------------------------------- | --------------------------- | --------------------------------------------------------------- |
+| commit                           | versión                            | version                     | ✅                                                              |
+| "Save version" (create commit)   | Guardar versión                    | Save version                | ✅                                                              |
+| branch                           | borrador                           | draft                       | ✅                                                              |
+| pull request                     | propuesta de publicación           | publish proposal            | ✅                                                              |
+| merge                            | publicar                           | publish                     | 🟡                                                              |
+| default branch (`main`)          | versión publicada                  | published version           | 🟡                                                              |
+| repository                       | espacio                            | space                       | 🟡 (UI copy still says "repositorio" when talking about GitHub) |
+| uncommitted local changes        | cambios sin guardar                | unsaved changes             | 🟡                                                              |
+| locally stored draft (IndexedDB) | guardado en este dispositivo       | saved on this device        | 🟡                                                              |
+| frontmatter (YAML at the top)    | propiedades                        | properties                  | 🟡                                                              |
+| issue (comment thread)           | conversación / comentario          | conversation / comment      | 🟡                                                              |
+| close issue                      | resolver                           | resolve                     | 🟡                                                              |
+| reopen issue                     | reabrir                            | reopen                      | 🟡                                                              |
+| diff                             | _(to decide)_                      | _(to decide)_               | —                                                               |
+| history (`git log`)              | historial                          | history                     | 🟡                                                              |
+| revert                           | _(to decide)_                      | _(to decide)_               | —                                                               |
+| conflict                         | partes que habéis cambiado los dos | parts you both changed      | 🟡                                                              |
+| resolve conflict                 | elegir qué conservar               | choose what to keep         | 🟡                                                              |
+| pull / automatic merge           | combinar (con tus cambios)         | combine (with your changes) | 🟡                                                              |
 
 ## Rules
 
