@@ -1,3 +1,4 @@
+import posthog from 'posthog-js';
 import {
   GitHubAuthError,
   type AuthProvider,
@@ -51,6 +52,7 @@ export function createWebAuthProvider(): AuthProvider {
     },
 
     signIn(provider: SignInProvider, returnTo = window.location.pathname + window.location.search) {
+      if (posthog.__loaded) posthog.capture('sign_in_started', { provider });
       window.location.assign(`/auth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`);
     },
 
@@ -62,10 +64,16 @@ export function createWebAuthProvider(): AuthProvider {
         credentials: 'same-origin',
       });
       if (!res.ok) throw new Error(`Disconnect failed (${res.status})`);
+      if (posthog.__loaded) posthog.capture('account_disconnected', { provider });
     },
 
     async signOut() {
       cached = null;
+      // Start the next person on a fresh anonymous id (no-op when PostHog is not initialised).
+      if (posthog.__loaded) {
+        posthog.capture('user_signed_out');
+        posthog.reset();
+      }
       await fetch('/auth/logout', {
         method: 'POST',
         headers: CSRF_HEADER,

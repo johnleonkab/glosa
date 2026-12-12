@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const posthog = usePostHog();
   const { github } = usePlatform();
   const me = useSession().data?.github?.login;
   const installations = useInstallations(open).data ?? [];
@@ -98,6 +100,11 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
         name,
         description: description.trim(),
         private: isPrivate,
+      });
+      posthog.capture('space_created', {
+        is_private: isPrivate,
+        owner_kind: installation.kind,
+        has_description: description.trim() !== '',
       });
       if (await waitForAccess(repo)) openSpace(repo);
       else setStep({ kind: 'needsAccess', repo, installation });

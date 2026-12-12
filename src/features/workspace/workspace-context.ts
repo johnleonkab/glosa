@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,6 +93,7 @@ export function useWorkspace(): WorkspaceActions {
 export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceActions {
   const { github, drafts, pendingComments } = usePlatform();
   const queryClient = useQueryClient();
+  const posthog = usePostHog();
   const { t } = useTranslation();
   // Images uploaded in this session, by path, so they show before the tree refreshes.
   const uploaded = useRef(new Map<string, string>());
@@ -186,6 +188,7 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           base64: bytesToBase64(bytes),
         });
         void refreshTree();
+        posthog.capture('image_uploaded', { mime_type: file.type, size_bytes: file.size });
         const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         return { src: relativeFromDocument(documentPath, path), alt };
       },
@@ -205,5 +208,5 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         return `data:${mimeForImage(path)};base64,${content.base64}`;
       },
     };
-  }, [github, drafts, pendingComments, queryClient, t, owner, name, branch]);
+  }, [github, drafts, pendingComments, queryClient, posthog, t, owner, name, branch]);
 }

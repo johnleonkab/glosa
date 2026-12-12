@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -34,6 +35,7 @@ const panelId = (path: string) => `panel-${encodeURIComponent(path).replace(/%/g
 export function Workspace() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const posthog = usePostHog();
   const { owner = '', repo = '', '*': filePath = '' } = useParams();
   const [params] = useSearchParams();
   const ref = { owner, repo };
@@ -130,10 +132,12 @@ export function Workspace() {
     try {
       if (kind === 'document') {
         const path = await actions.createDocument(parent, name);
+        posthog.capture('document_created', { in_subfolder: parent !== '' });
         setPendingCreate(null);
         void navigate(hrefFor(path));
       } else {
         const path = await actions.createFolder(parent, name);
+        posthog.capture('folder_created', { in_subfolder: parent !== '' });
         setPendingCreate(null);
         // A new folder comes into focus, so the next item is created inside it.
         setFocused(path);
@@ -158,6 +162,7 @@ export function Workspace() {
     if (exists(joinPath(dirname(path), newName))) return t('create.exists');
     try {
       const target = await actions.rename(path, newName);
+      posthog.capture('item_renamed', { item_kind: node?.kind ?? 'file' });
       const moved = (p: string) =>
         p === path || p.startsWith(`${path}/`) ? target + p.slice(path.length) : p;
       renameTab(workspaceKey, path, target);

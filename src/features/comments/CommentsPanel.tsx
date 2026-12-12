@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePublicConfig } from '../../app/queries';
@@ -46,6 +47,7 @@ export function CommentsPanel(props: CommentsPanelProps) {
   const threads = useThreads(repo);
   const pending = usePendingComments(repo, branch, path).data ?? [];
   const actions = useCommentActions(repo, branch, path);
+  const posthog = usePostHog();
   const config = usePublicConfig().data;
   const [showResolved, setShowResolved] = useState(false);
 
@@ -168,9 +170,17 @@ export function CommentsPanel(props: CommentsPanelProps) {
                     onSubmit={async (text) => {
                       if (composingQuote && willWait) {
                         const created = await actions.addPending(text, composingQuote);
+                        posthog.capture('comment_created', {
+                          scope: 'selection',
+                          is_pending: true,
+                        });
                         ui.setActive(pendingId(created));
                       } else {
                         const number = await actions.create(text, composingQuote);
+                        posthog.capture('comment_created', {
+                          scope: composingQuote ? 'selection' : 'document',
+                          is_pending: false,
+                        });
                         ui.setActive(threadId(number));
                       }
                       ui.setComposing(null);
@@ -294,6 +304,7 @@ function ThreadCard(props: {
   const active = ui.active === threadId(thread.number);
   const replies = useReplies(repo, active ? thread.number : null);
   const actions = useCommentActions(repo, branch, path);
+  const posthog = usePostHog();
   const [busy, setBusy] = useState(false);
 
   const header = (
@@ -381,7 +392,10 @@ function ThreadCard(props: {
               label={t('comments.replyLabel')}
               placeholder={t('comments.replyPlaceholder')}
               submitLabel={t('comments.reply')}
-              onSubmit={(text) => actions.reply(thread.number, text)}
+              onSubmit={async (text) => {
+                await actions.reply(thread.number, text);
+                posthog.capture('comment_replied', { reply_count_before: thread.replyCount });
+              }}
             />
           )}
 
@@ -410,9 +424,15 @@ function ThreadCard(props: {
               disabled={busy}
               onClick={() => {
                 setBusy(true);
-                void actions.setResolved(thread.number, !thread.resolved).finally(() => {
-                  setBusy(false);
-                });
+                const resolving = !thread.resolved;
+                void actions
+                  .setResolved(thread.number, resolving)
+                  .then(() => {
+                    posthog.capture('comment_thread_resolved', { resolved: resolving });
+                  })
+                  .finally(() => {
+                    setBusy(false);
+                  });
               }}
             >
               {thread.resolved ? t('comments.reopen') : t('comments.resolve')}
