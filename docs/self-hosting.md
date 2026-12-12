@@ -132,6 +132,23 @@ npm start          # reads .env, serves dist/ and the auth routes
 
 Run it under systemd or another process manager, behind the same reverse proxy.
 
+## Analytics (optional)
+
+Glosa can send product events to [PostHog](https://posthog.com). It is off unless you set a token.
+
+- `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` and `VITE_PUBLIC_POSTHOG_HOST` (e.g. `https://eu.i.posthog.com`)
+  turn on events from the browser. They are read **at build time**: set them before
+  `npm run build` (on Cloudflare Workers Builds, add them as _build_ variables, not secrets).
+  Without a token, PostHog is not even included in the build.
+- `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` export a few server logs (server started, sign-in
+  completed or failed). Only the Node server does this; on Cloudflare Workers use its own logs.
+
+What is sent: named events such as "document created" or "version saved", the GitHub account id
+and login, and uncaught errors. What is never sent: document text, names of spaces or files
+(addresses are reduced to `/[space]/[document]`), emails, clicks or screen recordings. Nothing is
+stored on the person's device, and Do Not Track is respected. If your PostHog host is not on
+`*.posthog.com`, add it to `connect-src` and `script-src` in `server/security-headers.ts`.
+
 ## License obligations
 
 Glosa is AGPL-3.0. Running it unmodified needs nothing from you. If you **modify** it and let

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { track } from '../../platform/web/analytics';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -98,6 +99,11 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
         name,
         description: description.trim(),
         private: isPrivate,
+      });
+      track('space_created', {
+        is_private: isPrivate,
+        owner_kind: installation.kind,
+        has_description: description.trim() !== '',
       });
       if (await waitForAccess(repo)) openSpace(repo);
       else setStep({ kind: 'needsAccess', repo, installation });

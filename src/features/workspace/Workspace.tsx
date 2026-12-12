@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
@@ -130,10 +131,12 @@ export function Workspace() {
     try {
       if (kind === 'document') {
         const path = await actions.createDocument(parent, name);
+        track('document_created', { in_subfolder: parent !== '' });
         setPendingCreate(null);
         void navigate(hrefFor(path));
       } else {
         const path = await actions.createFolder(parent, name);
+        track('folder_created', { in_subfolder: parent !== '' });
         setPendingCreate(null);
         // A new folder comes into focus, so the next item is created inside it.
         setFocused(path);
@@ -158,6 +161,7 @@ export function Workspace() {
     if (exists(joinPath(dirname(path), newName))) return t('create.exists');
     try {
       const target = await actions.rename(path, newName);
+      track('item_renamed', { item_kind: node?.kind ?? 'file' });
       const moved = (p: string) =>
         p === path || p.startsWith(`${path}/`) ? target + p.slice(path.length) : p;
       renameTab(workspaceKey, path, target);

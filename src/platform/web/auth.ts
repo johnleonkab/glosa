@@ -4,6 +4,7 @@ import {
   type SessionInfo,
   type SignInProvider,
 } from '../../core/auth/types.ts';
+import { resetIdentity, track } from './analytics.ts';
 
 const CSRF_HEADER = { 'X-Glosa-Request': '1' };
 
@@ -51,6 +52,7 @@ export function createWebAuthProvider(): AuthProvider {
     },
 
     signIn(provider: SignInProvider, returnTo = window.location.pathname + window.location.search) {
+      track('sign_in_started', { provider });
       window.location.assign(`/auth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`);
     },
 
@@ -62,10 +64,13 @@ export function createWebAuthProvider(): AuthProvider {
         credentials: 'same-origin',
       });
       if (!res.ok) throw new Error(`Disconnect failed (${res.status})`);
+      track('account_disconnected', { provider });
     },
 
     async signOut() {
       cached = null;
+      track('user_signed_out');
+      resetIdentity();
       await fetch('/auth/logout', {
         method: 'POST',
         headers: CSRF_HEADER,

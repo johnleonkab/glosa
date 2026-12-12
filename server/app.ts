@@ -49,6 +49,13 @@ export function describeAuthError(error: unknown): string {
   return messages.join(' <- ') || String(error);
 }
 
+/** Optional structured log sink (Node entry only). Attributes must never carry secrets or user data. */
+export type AppLog = (
+  level: 'info' | 'warn' | 'error',
+  message: string,
+  attributes?: Record<string, string | number | boolean>,
+) => void;
+
 /** Revokes a GitHub App user token. Failures are logged, never shown: the session is cleared anyway. */
 async function revokeGitHubToken(config: ServerConfig, accessToken: string): Promise<void> {
   const { clientId, clientSecret } = config.github;
@@ -95,7 +102,7 @@ async function fetchGitHubUser(accessToken: string) {
  * The Glosa server: sign-in and session endpoints. Runtime-neutral (web standards only), so the
  * same app runs on Node (server/index.ts) and on Cloudflare Workers (server/worker.ts).
  */
-export function createApp(config: ServerConfig, providers: Providers) {
+export function createApp(config: ServerConfig, providers: Providers, log?: AppLog) {
   const app = new Hono();
   const sealer = createSealer(config.sessionSecret);
   const secure = config.publicUrl.protocol === 'https:';
@@ -242,6 +249,7 @@ export function createApp(config: ServerConfig, providers: Providers) {
     deleteCookie(c, OAUTH_COOKIE, { path: '/' });
     const fail = (reason: string) => {
       console.error(`[auth] ${provider} callback failed: ${reason}`);
+      log?.('warn', 'auth_sign_in_failed', { provider });
       return c.redirect(`/?authError=${provider}`);
     };
 
@@ -304,6 +312,7 @@ export function createApp(config: ServerConfig, providers: Providers) {
       }
 
       await writeSession(c, session);
+      log?.('info', 'auth_sign_in_completed', { provider });
       return c.redirect(pending.returnTo);
     } catch (error) {
       return fail(describeAuthError(error));

@@ -134,3 +134,7 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.
 - Private repositories are supported.
+- Analytics (PostHog) is optional and off without a token. It sends only named events, never
+  document text, names of spaces or files (addresses are redacted in
+  `platform/web/analytics-privacy.ts`), emails, clicks or recordings. Nothing is stored on the device.
+  Use `track()` from `platform/web/analytics.ts`; posthog-js is loaded on demand.

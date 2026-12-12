@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { track } from '../../platform/web/analytics';
 import { createContext, useContext, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
@@ -186,6 +187,7 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           base64: bytesToBase64(bytes),
         });
         void refreshTree();
+        track('image_uploaded', { mime_type: file.type, size_bytes: file.size });
         const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         return { src: relativeFromDocument(documentPath, path), alt };
       },

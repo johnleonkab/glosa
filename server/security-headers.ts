@@ -5,13 +5,14 @@
  */
 export const CSP_DIRECTIVES: Record<string, string[]> = {
   'default-src': ["'self'"],
-  'script-src': ["'self'"],
+  // Optional analytics: PostHog loads its error-capture bundle from its assets CDN.
+  'script-src': ["'self'", 'https://*.posthog.com'],
   // TipTap injects small <style> elements at runtime.
   'style-src': ["'self'", "'unsafe-inline'"],
   // Documents may embed images from any https host, as Markdown on GitHub does.
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
   'font-src': ["'self'"],
-  'connect-src': ["'self'", 'https://api.github.com'],
+  'connect-src': ["'self'", 'https://api.github.com', 'https://*.posthog.com'],
   'frame-ancestors': ["'none'"],
   'form-action': ["'self'"],
   'base-uri': ["'self'"],

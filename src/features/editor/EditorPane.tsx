@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { track } from '../../platform/web/analytics';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
@@ -260,6 +261,7 @@ function MarkdownEditor({
       setDialogOpen(false);
       // Comments made on the unsaved text can now point at a saved version.
       const { failed } = await commentActions.publishPending(saved.commitSha);
+      track('version_saved', { publish_failed_comments: failed });
       setUnpublished(failed);
       void queryClient.invalidateQueries({ queryKey: queryKeys.history(repo, branch, file.path) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tree(repo, branch) });
@@ -296,6 +298,7 @@ function MarkdownEditor({
           <Button
             variant="quiet"
             onClick={() => {
+              track('draft_discarded');
               // Comments on the discarded text go with it.
               void Promise.all([draft.clear(), commentActions.discardPending()]).then(() => {
                 // Reload the editor with the saved text.

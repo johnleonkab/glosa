@@ -37,6 +37,10 @@ const VARIABLES = [
   { name: 'SOURCE_URL', required: false },
   { name: 'GLOSA_DOMAIN', required: false },
   { name: 'PORT', required: false },
+  { name: 'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN', required: false },
+  { name: 'VITE_PUBLIC_POSTHOG_HOST', required: false },
+  { name: 'POSTHOG_PROJECT_TOKEN', required: false },
+  { name: 'POSTHOG_HOST', required: false },
 ] as const;
 
 function Step({

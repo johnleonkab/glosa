@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
 import { usePublicConfig } from '../../app/queries';
 import type { TextAnchor } from '../../core/comments/anchor.ts';
@@ -168,9 +169,17 @@ export function CommentsPanel(props: CommentsPanelProps) {
                     onSubmit={async (text) => {
                       if (composingQuote && willWait) {
                         const created = await actions.addPending(text, composingQuote);
+                        track('comment_created', {
+                          scope: 'selection',
+                          is_pending: true,
+                        });
                         ui.setActive(pendingId(created));
                       } else {
                         const number = await actions.create(text, composingQuote);
+                        track('comment_created', {
+                          scope: composingQuote ? 'selection' : 'document',
+                          is_pending: false,
+                        });
                         ui.setActive(threadId(number));
                       }
                       ui.setComposing(null);
@@ -381,7 +390,10 @@ function ThreadCard(props: {
               label={t('comments.replyLabel')}
               placeholder={t('comments.replyPlaceholder')}
               submitLabel={t('comments.reply')}
-              onSubmit={(text) => actions.reply(thread.number, text)}
+              onSubmit={async (text) => {
+                await actions.reply(thread.number, text);
+                track('comment_replied', { reply_count_before: thread.replyCount });
+              }}
             />
           )}
 
@@ -410,9 +422,15 @@ function ThreadCard(props: {
               disabled={busy}
               onClick={() => {
                 setBusy(true);
-                void actions.setResolved(thread.number, !thread.resolved).finally(() => {
-                  setBusy(false);
-                });
+                const resolving = !thread.resolved;
+                void actions
+                  .setResolved(thread.number, resolving)
+                  .then(() => {
+                    track('comment_thread_resolved', { resolved: resolving });
+                  })
+                  .finally(() => {
+                    setBusy(false);
+                  });
               }}
             >
               {thread.resolved ? t('comments.reopen') : t('comments.resolve')}
