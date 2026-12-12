@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePublicConfig, useRepos } from '../../app/queries';
 import { Button } from '../../ui/Button';
@@ -5,6 +6,8 @@ import { buttonClass } from '../../ui/button-class';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { AppHeader } from '../workspace/AppHeader';
+import { CreateSpaceDialog } from './CreateSpaceDialog';
+import { NewSpaceTile } from './NewSpaceTile';
 import { SpaceFolder } from './SpaceFolder';
 
 export function RepoPicker() {
@@ -12,6 +15,7 @@ export function RepoPicker() {
   const repos = useRepos();
   const config = usePublicConfig();
   const installUrl = config.data?.githubAppInstallUrl;
+  const [creating, setCreating] = useState(false);
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
@@ -44,17 +48,24 @@ export function RepoPicker() {
             </Notice>
           )}
           {repos.data?.length === 0 && (
-            <div className="max-w-md">
+            <div className="mb-8 max-w-md">
               <p className="font-serif text-lede text-ink-muted">{t('repos.empty')}</p>
               {installUrl && (
-                <a href={installUrl} className={`${buttonClass('primary')} mt-6`}>
+                <a href={installUrl} className={`${buttonClass('quiet')} mt-3 -ml-2`}>
                   {t('repos.grantAccess')}
                 </a>
               )}
             </div>
           )}
-          {repos.data && repos.data.length > 0 && (
+          {repos.data && (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-6 gap-y-8">
+              <li>
+                <NewSpaceTile
+                  onClick={() => {
+                    setCreating(true);
+                  }}
+                />
+              </li>
               {repos.data.map((r) => (
                 <li key={r.id}>
                   <SpaceFolder repo={r} />
@@ -64,6 +75,12 @@ export function RepoPicker() {
           )}
         </div>
       </main>
+      <CreateSpaceDialog
+        open={creating}
+        onClose={() => {
+          setCreating(false);
+        }}
+      />
     </div>
   );
 }

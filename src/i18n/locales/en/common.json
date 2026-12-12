@@ -269,5 +269,33 @@
     "issueTitle": "Comment on",
     "publishFailed_one": "{{count}} comment couldn't be published. It is still kept on this device.",
     "publishFailed_other": "{{count}} comments couldn't be published. They are still kept on this device."
+  },
+  "spaces": {
+    "new": "New space",
+    "newHint": "Creates a new repository on GitHub",
+    "newTitle": "New $t(glossary:repository.one)",
+    "newBody": "A repository is created on GitHub with a first document (README.md), ready to write in.",
+    "name": "Name",
+    "nameHint": "For example: Product plan",
+    "description": "Description",
+    "optional": "(optional)",
+    "owner": "Where to create it",
+    "personal": "your account",
+    "visibility": "Who can see it",
+    "private": "Private",
+    "privateHint": "Only you and the people you invite.",
+    "public": "Public",
+    "publicHint": "Anyone on the internet can read it.",
+    "create": "Create $t(glossary:repository.one)",
+    "creating": "Creating…",
+    "exists": "A repository called {{name}} already exists. Choose another name.",
+    "failed": "Couldn't create it. Please try again.",
+    "forbidden": "Glosa isn't allowed to create repositories in this account. You can create it on GitHub directly and give Glosa access afterwards.",
+    "createOnGitHub": "Create on GitHub",
+    "noInstallation": "Glosa isn't installed on any account to create the repository in. Install the GitHub app first.",
+    "needsAccessTitle": "One more step",
+    "needsAccessBody": "{{name}} now exists on GitHub, but Glosa doesn't have access to it yet. Give it access in the app installation and come back here.",
+    "giveAccess": "Give access on GitHub",
+    "checkAgain": "I've given access"
   }
 }

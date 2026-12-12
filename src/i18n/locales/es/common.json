@@ -269,5 +269,33 @@
     "issueTitle": "Comentario en",
     "publishFailed_one": "{{count}} comentario no se pudo publicar. Sigue guardado en este dispositivo.",
     "publishFailed_other": "{{count}} comentarios no se pudieron publicar. Siguen guardados en este dispositivo."
+  },
+  "spaces": {
+    "new": "Nuevo espacio",
+    "newHint": "Crea un repositorio nuevo en GitHub",
+    "newTitle": "Nuevo $t(glossary:repository.one)",
+    "newBody": "Se crea un repositorio en GitHub con un primer documento (README.md), listo para escribir.",
+    "name": "Nombre",
+    "nameHint": "Por ejemplo: Plan de producto",
+    "description": "Descripción",
+    "optional": "(opcional)",
+    "owner": "Dónde se crea",
+    "personal": "tu cuenta",
+    "visibility": "Quién puede verlo",
+    "private": "Privado",
+    "privateHint": "Solo tú y quien invites.",
+    "public": "Público",
+    "publicHint": "Cualquiera en internet puede leerlo.",
+    "create": "Crear $t(glossary:repository.one)",
+    "creating": "Creando…",
+    "exists": "Ya existe un repositorio llamado {{name}}. Elige otro nombre.",
+    "failed": "No se pudo crear. Inténtalo de nuevo.",
+    "forbidden": "Glosa no tiene permiso para crear repositorios en esta cuenta. Puedes crearlo directamente en GitHub y dar acceso a Glosa después.",
+    "createOnGitHub": "Crear en GitHub",
+    "noInstallation": "Glosa no está instalada en ninguna cuenta donde crear el repositorio. Instala la app de GitHub primero.",
+    "needsAccessTitle": "Falta un paso",
+    "needsAccessBody": "{{name}} ya existe en GitHub, pero Glosa todavía no tiene acceso a él. Dale acceso en la instalación de la app y vuelve aquí.",
+    "giveAccess": "Dar acceso en GitHub",
+    "checkAgain": "Ya le he dado acceso"
   }
 }

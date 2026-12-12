@@ -117,6 +117,10 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
   painted as decorations, so comments never change the Markdown. Comments on text that isn't
   saved yet stay on the device and are published when the version is saved; discarding the
   changes discards them. Everyone needs a GitHub account to comment.
+- New spaces: created from the spaces page with the "Repository creation" permission (never
+  "Administration", which could delete repositories). Repos start with `auto_init` (a README),
+  so they have a default branch. If the installation only covers selected repositories, Glosa
+  explains how to give it access; without the permission it offers GitHub's own form.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.

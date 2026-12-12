@@ -5,6 +5,7 @@ import {
   getRepoTree,
   listAccessibleRepos,
   getReadme,
+  listInstallations,
   listFileHistory,
 } from '../core/github/api.ts';
 import type { RepoRef } from '../core/github/types.ts';
@@ -16,6 +17,7 @@ export const queryKeys = {
   config: ['config'] as const,
   session: ['session'] as const,
   repos: ['repos'] as const,
+  installations: ['installations'] as const,
   repo: (r: RepoRef) => ['repo', r.owner, r.repo] as const,
   readme: (r: RepoRef) => ['readme', r.owner, r.repo] as const,
   tree: (r: RepoRef, branch: string) => ['tree', r.owner, r.repo, branch] as const,
@@ -100,5 +102,16 @@ export function useReadmePreview(ref: RepoRef, enabled: boolean) {
     enabled,
     staleTime: 10 * 60 * 1000,
     retry: false,
+  });
+}
+
+/** Accounts where the Glosa app is installed (where new spaces can be created). */
+export function useInstallations(enabled: boolean) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.installations,
+    queryFn: () => listInstallations(github),
+    enabled,
+    staleTime: 5 * 60_000,
   });
 }

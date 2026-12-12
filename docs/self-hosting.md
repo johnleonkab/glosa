@@ -22,12 +22,13 @@ Each Glosa instance needs its own GitHub App. On GitHub go to
 
 **Repository permissions**
 
-| Permission    | Access         | Why                                      |
-| ------------- | -------------- | ---------------------------------------- |
-| Contents      | Read and write | Read files, save versions, create drafts |
-| Pull requests | Read and write | Publish proposals                        |
-| Issues        | Read and write | Comments: each conversation is an issue  |
-| Metadata      | Read-only      | Mandatory                                |
+| Permission          | Access         | Why                                         |
+| ------------------- | -------------- | ------------------------------------------- |
+| Contents            | Read and write | Read files, save versions, create drafts    |
+| Pull requests       | Read and write | Publish proposals                           |
+| Issues              | Read and write | Comments: each conversation is an issue     |
+| Repository creation | Read and write | Create new spaces (repositories) from Glosa |
+| Metadata            | Read-only      | Mandatory                                   |
 
 No account or organization permissions are needed.
 

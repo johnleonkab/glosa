@@ -58,11 +58,20 @@ export async function getRepoTree(
   ref: RepoRef,
   branch: string,
 ): Promise<RepoTree> {
-  const { data } = await gh.request('GET /repos/{owner}/{repo}/git/trees/{tree_sha}', {
-    ...ref,
-    tree_sha: branch,
-    recursive: 'true',
-  });
+  let data;
+  try {
+    ({ data } = await gh.request('GET /repos/{owner}/{repo}/git/trees/{tree_sha}', {
+      ...ref,
+      tree_sha: branch,
+      recursive: 'true',
+    }));
+  } catch (error) {
+    // A repository with no versions yet has no tree: GitHub answers 409 ("empty") or 404.
+    const status =
+      typeof error === 'object' && error !== null && 'status' in error ? error.status : null;
+    if (status === 409 || status === 404) return { root: [], truncated: false };
+    throw error;
+  }
   const entries = data.tree.flatMap((e): FlatEntry[] =>
     e.type === 'blob' || e.type === 'tree' || e.type === 'commit'
       ? [
@@ -265,4 +274,68 @@ export async function getReadme(gh: GitHubClient, ref: RepoRef): Promise<string 
     }
     throw error;
   }
+}
+
+/** An account (personal or organization) where the Glosa GitHub App is installed. */
+export interface AppInstallation {
+  id: number;
+  account: string;
+  kind: 'user' | 'organization';
+  avatarUrl: string | null;
+  /** True when the app can see every repository of the account, including new ones. */
+  allRepositories: boolean;
+}
+
+export async function listInstallations(gh: GitHubClient): Promise<AppInstallation[]> {
+  const installations = await gh.paginate('GET /user/installations', { per_page: 100 });
+  return installations.flatMap((inst): AppInstallation[] => {
+    const account = inst.account;
+    if (!account) return [];
+    const login = 'login' in account ? account.login : account.slug;
+    return [
+      {
+        id: inst.id,
+        account: login,
+        kind: 'login' in account && account.type === 'Organization' ? 'organization' : 'user',
+        avatarUrl: account.avatar_url,
+        allRepositories: inst.repository_selection === 'all',
+      },
+    ];
+  });
+}
+
+/**
+ * Creates a repository with a README, so it has a first version (and a default branch) from the
+ * start. In the person's own account, or in an organization they belong to.
+ */
+export async function createRepository(
+  gh: GitHubClient,
+  params: {
+    owner: string;
+    ownerKind: 'user' | 'organization';
+    name: string;
+    description: string;
+    private: boolean;
+  },
+): Promise<RepoSummary> {
+  const body = {
+    name: params.name,
+    ...(params.description ? { description: params.description } : {}),
+    private: params.private,
+    auto_init: true,
+  };
+  const { data: r } =
+    params.ownerKind === 'organization'
+      ? await gh.request('POST /orgs/{org}/repos', { org: params.owner, ...body })
+      : await gh.request('POST /user/repos', body);
+  return {
+    id: Number(r.id),
+    owner: r.owner.login,
+    repo: r.name,
+    fullName: r.full_name,
+    description: r.description,
+    private: r.private,
+    defaultBranch: r.default_branch,
+    updatedAt: r.updated_at,
+  };
 }
