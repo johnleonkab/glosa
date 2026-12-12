@@ -146,7 +146,7 @@ Glosa can send product events to [PostHog](https://posthog.com). It is off unles
 What is sent: named events such as "document created" or "version saved", the GitHub account id
 and login, and uncaught errors. What is never sent: document text, names of spaces or files
 (addresses are reduced to `/[space]/[document]`), emails, clicks or screen recordings. Nothing is
-stored on the person's device, and Do Not Track is respected. If your PostHog host is not on
+stored on the person's device, and browsers that send Global Privacy Control send nothing at all. If your PostHog host is not on
 `*.posthog.com`, add it to `connect-src` and `script-src` in `server/security-headers.ts`.
 
 ## License obligations
