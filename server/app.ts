@@ -32,6 +32,26 @@ export function safeReturnTo(value: string | undefined): string {
   return value;
 }
 
+/**
+ * GitHub answers token errors with HTTP 200 and an `error` field, which openid-client reports
+ * only as "invalid response". Dig out GitHub's own error so the log says what went wrong.
+ */
+export function describeAuthError(error: unknown): string {
+  let current: unknown = error;
+  const messages: string[] = [];
+  for (let depth = 0; depth < 4 && current; depth++) {
+    if (typeof current !== 'object') break;
+    const body = 'body' in current ? current.body : undefined;
+    if (body && typeof body === 'object' && 'error' in body) {
+      const desc = 'error_description' in body ? String(body.error_description) : '';
+      return `${String(body.error)}${desc ? `: ${desc}` : ''}`;
+    }
+    if (current instanceof Error) messages.push(current.message);
+    current = 'cause' in current ? current.cause : undefined;
+  }
+  return messages.join(' <- ') || String(error);
+}
+
 function expiresAt(seconds: unknown): number | null {
   return typeof seconds === 'number' ? Date.now() + seconds * 1000 : null;
 }
@@ -91,13 +111,8 @@ export function createApp(config: ServerConfig, providers: Providers) {
         scriptSrc: ["'self'"],
         // CodeMirror injects its own <style> elements at runtime.
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: [
-          "'self'",
-          'data:',
-          'blob:',
-          'https://avatars.githubusercontent.com',
-          'https://*.googleusercontent.com',
-        ],
+        // Documents may embed images from any https host, as Markdown on GitHub does.
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
         fontSrc: ["'self'"],
         connectSrc: ["'self'", 'https://api.github.com'],
         frameAncestors: ["'none'"],
@@ -217,10 +232,29 @@ export function createApp(config: ServerConfig, providers: Providers) {
 
     const pending = await sealer.unseal(getCookie(c, OAUTH_COOKIE));
     deleteCookie(c, OAUTH_COOKIE, { path: '/' });
-    const fail = () => c.redirect(`/?authError=${provider}`);
+    const fail = (reason: string) => {
+      console.error(`[auth] ${provider} callback failed: ${reason}`);
+      return c.redirect(`/?authError=${provider}`);
+    };
 
-    const oauth = await providerConfig(provider).catch(() => null);
-    if (!oauth || !isOAuthState(pending) || pending.provider !== provider) return fail();
+    const providerError = c.req.query('error');
+    if (providerError) {
+      return fail(
+        `provider returned "${providerError}": ${c.req.query('error_description') ?? ''}`,
+      );
+    }
+
+    const oauth = await providerConfig(provider).catch((error: unknown) => {
+      console.error(`[auth] ${provider} configuration failed:`, error);
+      return null;
+    });
+    if (!oauth) return fail('provider configuration unavailable');
+    if (!isOAuthState(pending) || pending.provider !== provider) {
+      return fail(
+        'missing or expired login cookie. Start the sign-in from the same address as PUBLIC_URL ' +
+          `(${config.publicUrl.origin}) and finish it within ${OAUTH_MAX_AGE_S / 60} minutes.`,
+      );
+    }
 
     // Behind a proxy (or Vite in development) the request URL is internal;
     // the grant must be checked against the public callback URL.
@@ -238,7 +272,7 @@ export function createApp(config: ServerConfig, providers: Providers) {
 
       if (provider === 'google') {
         const claims = tokens.claims();
-        if (!claims) return fail();
+        if (!claims) return fail('Google returned no ID token claims');
         const str = (v: unknown) => (typeof v === 'string' ? v : null);
         session.google = {
           sub: claims.sub,
@@ -264,8 +298,7 @@ export function createApp(config: ServerConfig, providers: Providers) {
       await writeSession(c, session);
       return c.redirect(pending.returnTo);
     } catch (error) {
-      console.error(`[auth] ${provider} callback failed:`, error);
-      return fail();
+      return fail(describeAuthError(error));
     }
   });
 

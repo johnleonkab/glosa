@@ -37,10 +37,6 @@
   },
   "editor": {
     "pickFile": "Pick a document from the list to start.",
-    "edit": "Edit",
-    "split": "Split",
-    "preview": "Preview",
-    "viewMode": "View mode",
     "saveVersion": "Save $t(glossary:version.one)",
     "saving": "Saving…",
     "savedLocally": "Saved on this device",
@@ -51,8 +47,9 @@
     "readOnlyNotice": "Glosa only edits Markdown documents (.md). This file is shown read-only.",
     "binary": "This file can't be displayed.",
     "tooLarge": "This file is too large to display.",
-    "sourceLabel": "Document text",
-    "previewLabel": "Document preview"
+    "placeholder": "Start writing…",
+    "documentLabel": "Document",
+    "frontmatter": "Document metadata"
   },
   "save": {
     "title": "Save a new $t(glossary:version.one)",
@@ -74,5 +71,45 @@
   "workspace": {
     "published": "$t(glossary:main.One)",
     "draftBadge": "$t(glossary:draft.One) · {{name}}"
+  },
+  "toolbar": {
+    "label": "Formatting",
+    "blockType": "Block type",
+    "paragraph": "Text",
+    "heading": "Heading {{level}}",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "code": "Inline code",
+    "link": "Link",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "taskList": "Task list",
+    "quote": "Quote",
+    "codeBlock": "Code block",
+    "table": "Insert table",
+    "image": "Insert image",
+    "divider": "Divider",
+    "addRow": "+ Row",
+    "addColumn": "+ Column",
+    "deleteRow": "− Row",
+    "deleteColumn": "− Column",
+    "deleteTable": "Remove table",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "link": {
+    "title": "Link",
+    "url": "Address (URL)",
+    "urlHint": "For example, https://example.com",
+    "apply": "Apply",
+    "remove": "Remove link"
+  },
+  "image": {
+    "title": "Insert image",
+    "url": "Image address (URL)",
+    "alt": "Description",
+    "altHint": "Describe the image for people who can't see it.",
+    "insert": "Insert"
   }
 }

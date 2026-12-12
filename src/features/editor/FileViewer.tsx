@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { fileKind, mimeForImage } from '../../core/files.ts';
 import type { FileContent } from '../../core/github/types.ts';
 import { Notice } from '../../ui/Notice';
-import { MarkdownPreview } from './MarkdownPreview';
 
 /** Read-only view for anything Glosa can't edit. */
 export function FileViewer({ content, editable }: { content: FileContent; editable: boolean }) {
@@ -16,8 +15,7 @@ export function FileViewer({ content, editable }: { content: FileContent; editab
           <Notice>{t('editor.readOnlyNotice')}</Notice>
         </div>
       )}
-      {content.kind === 'text' && kind === 'markdown' && <MarkdownPreview text={content.text} />}
-      {content.kind === 'text' && kind !== 'markdown' && (
+      {content.kind === 'text' && (
         <pre className="overflow-x-auto px-6 py-6 font-mono text-meta leading-relaxed text-ink">
           {content.text}
         </pre>

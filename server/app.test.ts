@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createApp, safeReturnTo } from './app.ts';
+import { createApp, describeAuthError, safeReturnTo } from './app.ts';
 import type { ServerConfig } from './config.ts';
 import { createProviders } from './providers.ts';
 
@@ -58,5 +58,25 @@ describe('auth routes', () => {
     const res = await app.request('/auth/github/callback?code=abc&state=xyz');
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe('/?authError=github');
+  });
+});
+
+describe('describeAuthError', () => {
+  it("surfaces GitHub's error hidden inside openid-client's generic error", () => {
+    const inner = Object.assign(
+      new Error('"response" body "access_token" property must be a string'),
+      {
+        cause: {
+          body: { error: 'bad_verification_code', error_description: 'The code is expired.' },
+        },
+      },
+    );
+    const outer = Object.assign(new Error('invalid response encountered'), { cause: inner });
+    expect(describeAuthError(outer)).toBe('bad_verification_code: The code is expired.');
+  });
+
+  it('falls back to the chain of messages', () => {
+    const err = new Error('outer', { cause: new Error('GitHub /user failed with 401') });
+    expect(describeAuthError(err)).toBe('outer <- GitHub /user failed with 401');
   });
 });

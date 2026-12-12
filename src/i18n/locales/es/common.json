@@ -37,10 +37,6 @@
   },
   "editor": {
     "pickFile": "Elige un documento de la lista para empezar.",
-    "edit": "Editar",
-    "split": "Dividido",
-    "preview": "Vista previa",
-    "viewMode": "Modo de vista",
     "saveVersion": "Guardar $t(glossary:version.one)",
     "saving": "Guardando…",
     "savedLocally": "Guardado en este dispositivo",
@@ -51,8 +47,9 @@
     "readOnlyNotice": "Glosa solo edita documentos Markdown (.md). Este archivo se muestra en modo lectura.",
     "binary": "No se puede mostrar este archivo.",
     "tooLarge": "Este archivo es demasiado grande para mostrarlo.",
-    "sourceLabel": "Texto del documento",
-    "previewLabel": "Vista previa del documento"
+    "placeholder": "Empieza a escribir…",
+    "documentLabel": "Documento",
+    "frontmatter": "Metadatos del documento"
   },
   "save": {
     "title": "Guardar una $t(glossary:version.one) nueva",
@@ -74,5 +71,45 @@
   "workspace": {
     "published": "$t(glossary:main.One)",
     "draftBadge": "$t(glossary:draft.One) · {{name}}"
+  },
+  "toolbar": {
+    "label": "Formato",
+    "blockType": "Tipo de bloque",
+    "paragraph": "Texto",
+    "heading": "Título {{level}}",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "strike": "Tachado",
+    "code": "Código en línea",
+    "link": "Enlace",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "taskList": "Lista de tareas",
+    "quote": "Cita",
+    "codeBlock": "Bloque de código",
+    "table": "Insertar tabla",
+    "image": "Insertar imagen",
+    "divider": "Separador",
+    "addRow": "+ Fila",
+    "addColumn": "+ Columna",
+    "deleteRow": "− Fila",
+    "deleteColumn": "− Columna",
+    "deleteTable": "Quitar tabla",
+    "undo": "Deshacer",
+    "redo": "Rehacer"
+  },
+  "link": {
+    "title": "Enlace",
+    "url": "Dirección (URL)",
+    "urlHint": "Por ejemplo, https://ejemplo.com",
+    "apply": "Aplicar",
+    "remove": "Quitar enlace"
+  },
+  "image": {
+    "title": "Insertar imagen",
+    "url": "Dirección de la imagen (URL)",
+    "alt": "Descripción",
+    "altHint": "Describe la imagen para quien no pueda verla.",
+    "insert": "Insertar"
   }
 }

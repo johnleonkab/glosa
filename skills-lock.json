@@ -1,0 +1,440 @@
+{
+  "skills": {
+    "access-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "3d29dcf547c2bc24f3b5e0f98df4b88c845be27b229fe2059ca75baab48f8441",
+      "skillPath": "skills/identity/access-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "agent-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "21f16e32c58e993d68f47c93ddff7805c88a7e3fbd11856c1a61a202b82a5b3f",
+      "skillPath": "skills/ai-security/agent-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "agent-security-skill": {
+      "commit": "4efa6224a8af3669b7cebf24261353c57a0fd7a0",
+      "computedHash": "3c664ec344c0f90fd2d62306262d22beae87ecc57321c8f9a1da4122855ee545",
+      "skillName": "agent-security",
+      "skillPath": "skills/agent-security/SKILL.md",
+      "source": "olanokhin/agent-security-skill",
+      "sourceType": "github"
+    },
+    "agentic-actions-auditor": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "cc7b3d1a75443e02b5fbd5955adf64da393b4ed202ef7be152ac14a506b6ec95",
+      "skillPath": "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "agentic-top-10": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "a6288ff0cb2ec947437822a2bc7ddbbfe75fe2e96cf1423f7f43dfb4a7eaa5fb",
+      "skillPath": "skills/ai-security/agentic-top-10/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "ai-data-privacy": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "c022623b25fcdc890ba505b275ee58eff6365279136cb4e1a3da55c93672ae15",
+      "skillPath": "skills/ai-security/ai-data-privacy/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "alert-triage": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "ce87207cd9e5b020b1d5d56fb9bc9da2749442f677b65a8ab180afcca9945659",
+      "skillPath": "skills/secops/alert-triage/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "api-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "106f5d7d289e07f18618c612457228e12c878dc0d4412d952e46480788bdb072",
+      "skillPath": "skills/appsec/api-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "architecture-designer": {
+      "commit": "918edbf2caba4d61884cbe6d4225919bf6dd3334",
+      "computedHash": "b0da3d8fc9f8f6970665f8adf663f37356a936d47dbafe45c87c37ef075d6aef",
+      "skillPath": "architecture-designer/SKILL.md",
+      "source": "dotuan9x/agent-skills",
+      "sourceType": "github"
+    },
+    "audit-context-building": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "69aff40ecdbfcd0f03f231f9c68c9657512aa911752e68a83d2d912815cf47b6",
+      "skillPath": "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "avoid-ai-design": {
+      "commit": "2cac8120da96b10101b38b4a3941ae3d781e6326",
+      "computedHash": "491e2fafdf80b0e3843eae040bdaa4ae562cfd8291f3f3c1bb6a0a7fd659e805",
+      "skillPath": "SKILL.md",
+      "source": "funboy322/avoid-ai-design",
+      "sourceType": "github"
+    },
+    "aws-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "81ae7613742c270abb7ae2f2c85d7daf5d84993e6d66d716e16cd01aeecd8347",
+      "skillPath": "skills/cloud/aws-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "azure-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "6ddf0d99a17a52430822e66b980934d1f19ec79e1ccfa1a8678d8813eb6bf367",
+      "skillPath": "skills/cloud/azure-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "clean-architecture": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "16c740b7d76c50c96cd007c76109c9a43ab22af7132bd434b8931c3235e45a97",
+      "skillPath": "clean-architecture/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "codeql": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "3aa08ccca1566c1bfe34bf6b2259098ae40fa5d64dce7bb4f7267828ed080a36",
+      "skillPath": "plugins/static-analysis/skills/codeql/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "container-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "e3b480066056d593d1ed62a3c361cb439e86b02e9b56aaf5729a6f638e4ddfdc",
+      "skillPath": "skills/cloud/container-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "containment": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "b8d25434c5d8b06779c80d712d0b1a9d494f25899c1b81a65604756a8c150f4e",
+      "skillPath": "skills/incident-response/containment/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "cve-triage": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "451fcde94faeb851ffc214d03e903207e7b96d3f18892b18b99b04d77a406dda",
+      "skillPath": "skills/vuln-management/cve-triage/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "dast-config": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "d7dba9422c325cd976f5dd49cb8ef7f34991d0ee19b3c48d7be98a05e00b0242",
+      "skillPath": "skills/devsecops/dast-config/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "dependency-scanning": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "5dbe3049630c77a53caaf2788cc0400919609b5b4cd77a824b913c99afaeee62",
+      "skillPath": "skills/appsec/dependency-scanning/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "design-code-architecture": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "98bde8fd5d54ee227b2344797a7ec59368fde2bc65b13fa6362e2be7bc7b1f98",
+      "skillPath": "design-code-architecture/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "detection-engineering": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "6e1965867d4816a43106b3cf3780b2a88f2513b262ebab1878e86cadd9cb34a1",
+      "skillPath": "skills/secops/detection-engineering/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "differential-review": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "41b93cf300a463adf697abb9467fc281fd0b6cdadee1092db8f11619e9be4362",
+      "skillPath": "plugins/differential-review/skills/differential-review/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "dns-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "5aaac42dc9b2bc537a06746072f68bf4b3de8a1662e90362ebfee7ecf1835f21",
+      "skillPath": "skills/network/dns-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "domain-driven-design": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "0f25f965b072a450ea1a0f408e0b50da4bb09256e4f37420fdde23284e7dbd55",
+      "skillPath": "domain-driven-design/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "firewall-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "b8c23f8a65870f22283a7d27569b2469e803836fd14b9a0d7fc9c68e33159cc6",
+      "skillPath": "skills/network/firewall-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "forensics-checklist": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "99990cf82e88c0a61d4b6b5ecde3496497a5b8852654d12299c3ba280ec4f8d0",
+      "skillPath": "skills/incident-response/forensics-checklist/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "gcp-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "1e60f839f26721c5b33077e1d0914340015c20664e31e2c03c6a45c3bb7461f5",
+      "skillPath": "skills/cloud/gcp-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "Nutlope/hallmark",
+      "sourceType": "github"
+    },
+    "hipaa-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "5c7d512625c47851151a5af04f17eec53c86bcd9079baabb8572d6cb5c16b644",
+      "skillPath": "skills/compliance/hipaa-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "iac-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "3fc7a8f72cd6dc0006505a7152f0fbbf000eec44d80b660a25ef9cea6c5bcb39",
+      "skillPath": "skills/cloud/iac-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "iam-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "2a1828c0903493d21af7254fd360cff4d39f041c3262aead75d884a2730c5d4e",
+      "skillPath": "skills/identity/iam-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "d5d8b7526ed8818e8715ae446ed60dc3d949c900",
+      "computedHash": "0634d05b0db7b63057386f22005717c2a4757426b2e719817d6092c738cb6cd2",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "ir-playbook": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "7a11f8802ad1af1f20d68330cebb42d389612035249bab95dfd5ad3883b2bf16",
+      "skillPath": "skills/incident-response/ir-playbook/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "iso27001-gap": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "03eac996b41b627ee3b98c98cbf1012e0590adba08201cd936f84d61e1a4222a",
+      "skillPath": "skills/compliance/iso27001-gap/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "llm-top-10": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "94cc2238012cf57db543d65a3557d8ce509ed6754d213fbf0d7d10dd0b01e393",
+      "skillPath": "skills/ai-security/llm-top-10/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "log-analysis": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "66dde7310a6ae84d1f84e8884e18b74fc0ff5e3d367d1c6f18860013ad918957",
+      "skillPath": "skills/secops/log-analysis/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "model-supply-chain": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "90ddcb69bba651f93856423107a3870aa64fdaaa798cefb08dbd7179b0089cdb",
+      "skillPath": "skills/ai-security/model-supply-chain/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "nist-csf-assessment": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "23d2b887fac3a209ae70ee3f2a83a6938531b087d1f3d9669a269bc8ca47de5a",
+      "skillPath": "skills/compliance/nist-csf-assessment/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "owasp-top-10-web": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "400e98097b780ea16368b74a852e08fe96560c45b644ab413559e0ffd829f31b",
+      "skillPath": "skills/appsec/owasp-top-10-web/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "patch-prioritization": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "88cae06dbcd45a41b63965c91ae557b8b0a45c989322abc6fbf214f4e0006c95",
+      "skillPath": "skills/vuln-management/patch-prioritization/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "pci-dss-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "e130f1c918bafcfa3e932e8fdbf7a6d85dc9a4fe4feda4dd5d6d36b4c6b749e1",
+      "skillPath": "skills/compliance/pci-dss-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "pipeline-security": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "77aa9c714a83de9b37c53d99c80b574be964e56521ebdcd3b5cae1b1d6ec3803",
+      "skillPath": "skills/devsecops/pipeline-security/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "post-incident-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "844634963aedacb7e5c172905e87da5ca9d9d251f69fd1b11e6d000fb204178c",
+      "skillPath": "skills/incident-response/post-incident-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "privileged-access": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "1b984ab97a89b512525f6ebe4bfd737a434ab4530133bbbd73c4ba66381cb9e3",
+      "skillPath": "skills/identity/privileged-access/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "prompt-injection": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "c585304664cc2bbbeb4cc95d7f6580eda9277654087cd250a2caec3788549975",
+      "skillPath": "skills/ai-security/prompt-injection/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "rbac-design": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "76cbf7d78dcd2b924c8416a204c12ffdf33d0ba58f7eb4c69fe729fcea31810e",
+      "skillPath": "skills/identity/rbac-design/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "sast-config": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "bf76d17a1d8e92aada2682aa93daa417aadd1a214ae19e965459669997e6b37e",
+      "skillPath": "skills/devsecops/sast-config/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "sbom-analysis": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "419699e02c041d341bc2900958e5e918ed3df10af0de0fcc6708f1e2de02d0fb",
+      "skillPath": "skills/vuln-management/sbom-analysis/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "scanner-tuning": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "bcad6df467273e92620b343f1e0f25d17108612d62b12cc9935552555206a1d9",
+      "skillPath": "skills/vuln-management/scanner-tuning/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "secrets-management": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "b45a43056f4a59b8aab0fdc788880620c4fc80f78813e200d31d5f08611d6675",
+      "skillPath": "skills/devsecops/secrets-management/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "secure-code-review": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "77072847014da52d4ee7c58739cb344bd81ee3bfc70f66122622424f299fd5cb",
+      "skillPath": "skills/appsec/secure-code-review/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "segmentation": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "eec707e6815b596ef9850d640712839f5511fdf854239a7519d556c60c995d0b",
+      "skillPath": "skills/network/segmentation/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "semgrep": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "6ce4dd995d671502bec8f33fa13d66ddf3d0e23e2d91a7d9c0531ae9ac547985",
+      "skillPath": "plugins/static-analysis/skills/semgrep/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "sharp-edges": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "fa36c2d4f9fa315eebcf03b4687dc760ff6b5805de69a3d2614a6b0fce695c6d",
+      "skillPath": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "siem-rules": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "c626fe2cc16e97a06cb9a684caa0e1ed4b5405d2add9494464455e484f6002de",
+      "skillPath": "skills/secops/siem-rules/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "soc2-gap": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "19dfef6c186016c6e069fb8e166018a734fe695a0788a572ae03ef44f828d44a",
+      "skillPath": "skills/compliance/soc2-gap/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "supply-chain-risk-auditor": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "8a15fe1e5cb75e02781bcf4d823a3ea32095c2e16c964c49182312f666aff866",
+      "skillPath": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "threat-modeling": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "db2bdf69e668da0ad2ac27584dc86612003b2924230977b5681e725633035e6c",
+      "skillPath": "skills/appsec/threat-modeling/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    },
+    "zero-trust-assessment": {
+      "commit": "70bc259bb01abb3015ad2ad859ad5253cbf0bcab",
+      "computedHash": "856e616721fa5edb214ef5bcb6c01cbf2da568d6216b64a0767842cebb27a495",
+      "skillPath": "skills/identity/zero-trust-assessment/SKILL.md",
+      "source": "UnitOneAI/SecuritySkills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

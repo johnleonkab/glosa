@@ -12,7 +12,8 @@ Glosa has no database. Your documents live in your own GitHub repositories.
 - Sign in with GitHub, or with Google and then connect GitHub
 - Choose which repositories Glosa can access (GitHub App, private repos included)
 - Browse every file in a repository; edit Markdown, view everything else
-- Markdown editor with live preview
+- Visual (WYSIWYG) Markdown editor: headings, lists, task lists, tables, code, links, images
+- Files keep their exact Markdown: raw HTML, footnotes and frontmatter are preserved
 - Unsaved changes are kept on your device; "Save version" stores them on GitHub
 - Spanish and English
 

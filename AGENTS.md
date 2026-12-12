@@ -35,6 +35,7 @@ src/core/          Pure TypeScript. No React, no DOM-bound app code, no platform
   auth/            AuthProvider interface
   storage/         KeyValueStore interface
   drafts/          Unsaved changes kept on the device
+  markdown/        Frontmatter, line endings and blank-line tidying around the editor
 src/platform/web/  Web implementations of the core interfaces (server auth, IndexedDB)
 src/app/           App shell: routes, providers, TanStack Query hooks
 src/features/      Screens and feature components (auth, repos, file-tree, editor, workspace)
@@ -64,15 +65,18 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
    New terms are added to `docs/vocabulary.md` as 🟡 and must be validated by the product owner.
 6. **Follow DESIGN.md.** Only design tokens exist (Tailwind defaults are removed).
    No gradients, glassmorphism, Inter, centered hero cards, emoji or icon packs.
-7. **Never render raw HTML from documents.** The preview uses react-markdown with `skipHtml`.
-   Do not add `rehype-raw` or `dangerouslySetInnerHTML`.
-8. **Known libraries and providers only.** Before adding a dependency, check it is widely used,
+7. **Never render raw HTML from documents.** Raw HTML in Markdown is kept verbatim but shown
+   as text (`features/editor/preserve.ts`). Never use `dangerouslySetInnerHTML` or `innerHTML`.
+8. **Never lose Markdown.** The editor is WYSIWYG (TipTap + `@tiptap/markdown`). Anything it
+   can't edit must be preserved byte for byte, and `features/editor/markdown.test.ts` must cover
+   it. A new editor feature needs a round-trip test before it ships.
+9. **Known libraries and providers only.** Before adding a dependency, check it is widely used,
    maintained and needed. Prefer the platform or a few lines of code. Pin exact versions.
    Mention every new dependency and why in the PR description.
-9. **Strict TypeScript.** No `any`, no `@ts-ignore`, no non-null assertions to silence errors.
-   `eslint-disable` needs a reason in the same comment.
-10. **Secrets never reach the client bundle or the repo.** Only `.env.example` is committed.
-11. **Accessibility is not optional.** Keyboard reachable, visible focus, labels on every control,
+10. **Strict TypeScript.** No `any`, no `@ts-ignore`, no non-null assertions to silence errors.
+    `eslint-disable` needs a reason in the same comment.
+11. **Secrets never reach the client bundle or the repo.** Only `.env.example` is committed.
+12. **Accessibility is not optional.** Keyboard reachable, visible focus, labels on every control,
     native elements first (`<button>`, `<dialog>`, `<select>`).
 
 ## Conventions
@@ -88,6 +92,9 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
 
 - Saving: changes are kept on the device continuously (IndexedDB). "Save version" creates a commit
   with a message the person writes (a sensible default is suggested). No automatic commits.
+- Editor: a single WYSIWYG view (no source view, no split preview). Opening a file never marks
+  it as changed; the first saved version may normalize style (e.g. `_x_` → `*x*`, `*` → `-`
+  bullets, setext → `#` headings, reference links → inline links) without changing meaning.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.

@@ -138,3 +138,123 @@
   max-width: 100%;
   height: auto;
 }
+
+/* ---- Visual editor (TipTap / ProseMirror) ------------------------------------------- */
+
+.glosa-editor {
+  caret-color: var(--rubric);
+  min-height: 100%;
+}
+
+.glosa-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-faint);
+  font-style: italic;
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Selected atoms (images, preserved blocks, dividers). */
+.glosa-editor .ProseMirror-selectednode {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.glosa-editor hr {
+  cursor: pointer;
+}
+
+/* Task lists: checkbox in the margin, text aligned with other list items. */
+.prose-glosa ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.prose-glosa ul[data-type='taskList'] li {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+.prose-glosa ul[data-type='taskList'] li > label {
+  flex: none;
+  user-select: none;
+  padding-top: 0.1em;
+}
+.prose-glosa ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.prose-glosa ul[data-type='taskList'] li[data-checked='true'] > div {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--rule-strong);
+}
+
+/* Tables are editable cell by cell. */
+.glosa-editor .tableWrapper {
+  overflow-x: auto;
+}
+.glosa-editor table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.glosa-editor th,
+.glosa-editor td {
+  position: relative;
+  vertical-align: top;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--rule);
+}
+.glosa-editor th {
+  background: var(--paper-sunken);
+}
+.glosa-editor .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rubric-wash);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.glosa-editor img {
+  border: 1px solid var(--rule);
+}
+
+/* Preserved Markdown the editor can't edit: shown as quiet, read-only notes. */
+.prose-glosa .glosa-raw-block {
+  font-size: var(--text-meta);
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px dashed var(--rule-strong);
+  white-space: pre-wrap;
+  cursor: default;
+}
+.prose-glosa .glosa-raw-inline {
+  font-size: 0.75em;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px dashed var(--rule-strong);
+  cursor: default;
+}
+.prose-glosa .glosa-footnote-ref {
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  color: var(--lapis);
+  padding: 0 0.15em;
+}
+.prose-glosa .glosa-footnote-ref::before {
+  content: '[';
+}
+.prose-glosa .glosa-footnote-ref::after {
+  content: ']';
+}
+.prose-glosa .glosa-footnote-def {
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--ink-muted);
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75em;
+  white-space: pre-wrap;
+}

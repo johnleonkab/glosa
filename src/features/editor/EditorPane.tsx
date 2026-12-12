@@ -1,19 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
 import { queryKeys, useFileContent } from '../../app/queries';
 import { saveVersion } from '../../core/github/api.ts';
 import type { FileContent, RepoRef, TreeFile } from '../../core/github/types.ts';
-import { useUiStore, type ViewMode } from '../../state/ui';
 import { Button } from '../../ui/Button';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
-import { MarkdownPreview } from './MarkdownPreview';
-import { MarkdownSource } from './MarkdownSource';
+import { normalizeMarkdown } from './markdown';
 import { SaveVersionDialog } from './SaveVersionDialog';
 import { useDraft } from './useDraft';
+import { WysiwygEditor } from './WysiwygEditor';
 
 interface EditorPaneProps {
   repo: RepoRef;
@@ -64,9 +63,11 @@ function MarkdownEditor({
   const { t } = useTranslation();
   const { github } = usePlatform();
   const queryClient = useQueryClient();
-  const viewMode = useUiStore((s) => s.viewMode);
-  const draft = useDraft({ ...repo, branch, path: file.path }, original, file.sha);
+  // The file as the editor would write it back untouched; opening a file never counts as a change.
+  const baseline = useMemo(() => normalizeMarkdown(original), [original]);
+  const draft = useDraft({ ...repo, branch, path: file.path }, baseline, file.sha);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
 
   const save = useMutation({
     mutationFn: (message: string) =>
@@ -118,9 +119,16 @@ function MarkdownEditor({
           />
           <span className={dirty ? 'text-ink' : 'text-ink-faint'}>{statusLabel}</span>
         </p>
-        <ViewModeToggle />
         {dirty && (
-          <Button variant="quiet" onClick={() => void draft.clear()}>
+          <Button
+            variant="quiet"
+            onClick={() => {
+              void draft.clear().then(() => {
+                // Reload the editor with the saved text.
+                setEditorKey((k) => k + 1);
+              });
+            }}
+          >
             {t('editor.discard')}
           </Button>
         )}
@@ -142,27 +150,13 @@ function MarkdownEditor({
         </div>
       )}
 
-      <div
-        className={`grid min-h-0 flex-1 ${viewMode === 'split' ? 'md:grid-cols-2 md:divide-x md:divide-rule' : ''}`}
-      >
-        {viewMode !== 'preview' && (
-          <section aria-label={t('editor.sourceLabel')} className="min-h-0 overflow-hidden">
-            <MarkdownSource
-              key={`${file.path}:${file.sha}`}
-              initialText={draft.text}
-              label={t('editor.sourceLabel')}
-              onChange={draft.update}
-            />
-          </section>
-        )}
-        {viewMode !== 'edit' && (
-          <section
-            aria-label={t('editor.previewLabel')}
-            className={`min-h-0 overflow-y-auto bg-paper-raised ${viewMode === 'split' ? 'hidden md:block' : ''}`}
-          >
-            <MarkdownPreview text={draft.text} />
-          </section>
-        )}
+      <div className="min-h-0 flex-1 bg-paper-raised">
+        <WysiwygEditor
+          key={`${file.path}:${file.sha}:${editorKey}`}
+          initialText={draft.text}
+          label={t('editor.documentLabel')}
+          onChange={draft.update}
+        />
       </div>
 
       <SaveVersionDialog
@@ -179,42 +173,6 @@ function MarkdownEditor({
           save.mutate(message);
         }}
       />
-    </div>
-  );
-}
-
-function ViewModeToggle() {
-  const { t } = useTranslation();
-  const viewMode = useUiStore((s) => s.viewMode);
-  const setViewMode = useUiStore((s) => s.setViewMode);
-  const modes: { id: ViewMode; label: string }[] = [
-    { id: 'edit', label: t('editor.edit') },
-    { id: 'split', label: t('editor.split') },
-    { id: 'preview', label: t('editor.preview') },
-  ];
-  return (
-    <div
-      role="group"
-      aria-label={t('editor.viewMode')}
-      className="flex rounded-sm border border-rule"
-    >
-      {modes.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          aria-pressed={viewMode === m.id}
-          onClick={() => {
-            setViewMode(m.id);
-          }}
-          className={[
-            'h-7 px-2.5 text-meta',
-            m.id === 'split' ? 'hidden md:block' : '',
-            viewMode === m.id ? 'bg-ink text-on-ink' : 'text-ink-muted hover:text-ink',
-          ].join(' ')}
-        >
-          {m.label}
-        </button>
-      ))}
     </div>
   );
 }

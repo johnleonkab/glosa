@@ -25,7 +25,7 @@ If you need a new token, add it to both files in the same change.
 | Token            | Light     | Dark      | Use                                                 |
 | ---------------- | --------- | --------- | --------------------------------------------------- |
 | `paper`          | `#f5f0e6` | `#18160f` | Page background                                     |
-| `paper-raised`   | `#fbf8f2` | `#211e17` | Preview pane, dialogs                               |
+| `paper-raised`   | `#fbf8f2` | `#211e17` | Document page, dialogs                              |
 | `paper-sunken`   | `#ece5d7` | `#12100b` | Sidebar, code blocks, hover                         |
 | `rule`           | `#d8cdb9` | `#353026` | Hairlines, dividers                                 |
 | `rule-strong`    | `#b9ac94` | `#4d473a` | Input borders, outline buttons                      |
@@ -47,7 +47,7 @@ contrast or better; `ink-faint` is for non-essential text only.
 
 | Role    | Family                      | Where                                        |
 | ------- | --------------------------- | -------------------------------------------- |
-| `serif` | Newsreader (variable, opsz) | Documents (editor and preview), page titles  |
+| `serif` | Newsreader (variable, opsz) | Documents (the editor), page titles          |
 | `sans`  | IBM Plex Sans 400/500/600   | Interface: buttons, labels, menus            |
 | `mono`  | IBM Plex Mono 400/500       | Metadata: paths, dates, branch names, status |
 
@@ -74,7 +74,8 @@ Document text is set at a 68ch measure. Headings in documents use weight 500–6
 ## Layout
 
 - **Workspace:** 48px header · 288px sunken sidebar (file tree) · document area.
-  The document area is split (source | preview) on wide screens and single-pane on phones.
+  The document area is one visual editor: a thin formatting toolbar above a page set at 68ch.
+  There is no source view and no split preview: what you see is the document.
 - **Screens without a workspace** (sign-in, repo picker) are left-aligned on an editorial grid
   with a wide left offset (`lg:pl-[12vw]`) and an optional margin note. Never a centered card.
 - Works from 360px wide. The sidebar becomes a toggled panel below `md`.
