@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { usePlatform } from '../../app/platform-context';
 import { useSession } from '../../app/queries';
-import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { MenuButton } from '../../ui/MenuButton';
 import { shortcut } from '../../ui/shortcuts';
 import { Wordmark } from '../../ui/Wordmark';
@@ -24,7 +23,6 @@ export function AppHeader({ children }: { children?: ReactNode }) {
         <Wordmark />
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>
-      <LanguageSwitcher />
       {(github ?? google) && (
         <MenuButton
           label={t('settings.menu', { name })}

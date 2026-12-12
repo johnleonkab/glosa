@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { localeNames, locales, type Locale } from '../../i18n';
 import { useUiStore, type ThemePreference } from '../../state/ui';
 import { SettingGroup, SettingRow } from './SettingRow';
 
@@ -43,7 +44,8 @@ function Preview({ theme }: { theme: ThemePreference }) {
 }
 
 export function PreferencesSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = (i18n.resolvedLanguage ?? 'en') as Locale;
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
   const options: { id: ThemePreference; label: string }[] = [
@@ -84,6 +86,35 @@ export function PreferencesSection() {
             </label>
           ))}
         </div>
+      </SettingGroup>
+
+      <SettingGroup title={t('settings.preferences.languageGroup')}>
+        <SettingRow
+          id="language-label"
+          title={t('settings.preferences.language')}
+          description={t('settings.preferences.languageHint')}
+        >
+          {/* Each language is written in its own language, so anyone can find theirs. */}
+          <div role="radiogroup" aria-labelledby="language-label" className="flex flex-wrap gap-2">
+            {locales.map((locale) => (
+              <label
+                key={locale}
+                lang={locale}
+                className="cursor-pointer rounded-sm border border-rule-strong px-3 py-1.5 text-ui text-ink-muted hover:bg-paper-sunken hover:text-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lapis"
+              >
+                <input
+                  type="radio"
+                  name="language"
+                  value={locale}
+                  checked={language === locale}
+                  onChange={() => void i18n.changeLanguage(locale)}
+                  className="sr-only"
+                />
+                {localeNames[locale]}
+              </label>
+            ))}
+          </div>
+        </SettingRow>
       </SettingGroup>
     </div>
   );

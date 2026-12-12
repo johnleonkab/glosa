@@ -4,6 +4,7 @@ import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { Markdown } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
+import { CommentHighlights } from './comment-highlights';
 import { RepoImage } from './image';
 import {
   FootnoteDefinition,
@@ -50,6 +51,7 @@ export function markdownExtensions(options: EditorExtensionOptions = {}): AnyExt
     RawHtmlInline,
     FootnoteReference,
     FootnoteDefinition,
+    CommentHighlights,
     Placeholder.configure({ placeholder: options.placeholder ?? '' }),
     Markdown.configure({ markedOptions: { gfm: true } }),
   ];

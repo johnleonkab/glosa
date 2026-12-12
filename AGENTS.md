@@ -110,6 +110,13 @@ OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need
   with the file's versions (GitHub commits for that path), newest first, grouped by day, with
   unsaved changes on top. Whether it is open and its width belong to the tab (`state/tabs.ts`).
   It does not follow renames yet.
+- Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
+  resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
+  top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.
+  Quotes are anchored W3C-style (exact text + prefix/suffix) against the editor's plain text and
+  painted as decorations, so comments never change the Markdown. Comments on text that isn't
+  saved yet stay on the device and are published when the version is saved; discarding the
+  changes discards them. Everyone needs a GitHub account to comment.
 - Sign-in: GitHub, or Google plus a mandatory GitHub connection. Google never grants repo access.
 - GitHub App (not an OAuth App): per-repository access chosen by the person at install time.
 - Multi-locale from day one: Spanish and English.

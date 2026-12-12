@@ -54,7 +54,8 @@
     "binary": "No se puede mostrar este archivo.",
     "tooLarge": "Este archivo es demasiado grande para mostrarlo.",
     "placeholder": "Empieza a escribir…",
-    "documentLabel": "Documento"
+    "documentLabel": "Documento",
+    "resizeSide": "Cambiar el ancho de la columna lateral"
   },
   "save": {
     "title": "Guardar una $t(glossary:version.one) nueva",
@@ -206,13 +207,15 @@
       "themeHint": "«Sistema» sigue el modo claro u oscuro de tu equipo.",
       "system": "Sistema",
       "light": "Claro",
-      "dark": "Oscuro"
+      "dark": "Oscuro",
+      "languageGroup": "Idioma",
+      "language": "Idioma de la interfaz",
+      "languageHint": "También se usa en los mensajes de las $t(glossary:version.other) que crea Glosa, como «Crea el documento…»."
     }
   },
   "history": {
     "title": "Historial",
     "close": "Cerrar historial",
-    "resize": "Cambiar el ancho del historial",
     "today": "Hoy",
     "yesterday": "Ayer",
     "current": "Actual",
@@ -224,5 +227,47 @@
     "error": "No se pudo cargar el historial.",
     "openOnGitHub": "Ver esta $t(glossary:version.one) en GitHub",
     "renameNote": "Si el archivo cambió de nombre, sus $t(glossary:version.other) anteriores al cambio no aparecen aquí."
+  },
+  "comments": {
+    "title": "Comentarios",
+    "close": "Cerrar comentarios",
+    "toggleCount_one": "Comentarios: {{count}} conversación abierta",
+    "toggleCount_other": "Comentarios: {{count}} conversaciones abiertas",
+    "comment": "Comentar",
+    "commentDocument": "Comentar el documento",
+    "aboutDocument": "Sobre todo el documento",
+    "waitsForSave": "Este texto aún no está guardado: el comentario se quedará en este dispositivo y se publicará al guardar la $t(glossary:version.one).",
+    "newLabel": "Nuevo comentario",
+    "placeholder": "Escribe un comentario. Usa @ para mencionar a alguien.",
+    "send": "Comentar",
+    "sending": "Enviando…",
+    "sendError": "No se pudo enviar. Inténtalo de nuevo.",
+    "pending": "Pendiente",
+    "pendingNote": "Solo en este dispositivo. Se publicará al guardar la $t(glossary:version.one); si descartas los cambios, se descarta también.",
+    "delete": "Borrar",
+    "loadError": "No se pudieron cargar los comentarios.",
+    "empty": "Todavía no hay comentarios. Selecciona texto y pulsa «Comentar», o comenta el documento entero.",
+    "detached": "Sobre texto que ya no existe",
+    "resolved": "Resuelta",
+    "replies_one": "{{count}} respuesta",
+    "replies_other": "{{count}} respuestas",
+    "replyLabel": "Responder",
+    "replyPlaceholder": "Responde…",
+    "reply": "Responder",
+    "viewOnGitHub": "Ver en GitHub",
+    "collapse": "Cerrar",
+    "resolve": "Resolver",
+    "reopen": "Reabrir",
+    "showResolved_one": "Mostrar {{count}} resuelta",
+    "showResolved_other": "Mostrar {{count}} resueltas",
+    "people": "Personas",
+    "disabled": "Este repositorio tiene desactivadas las Issues de GitHub, que es donde Glosa guarda los comentarios. Quien administre el repositorio puede activarlas.",
+    "openRepoSettings": "Abrir la configuración del repositorio",
+    "forbidden": "Glosa no tiene permiso para guardar comentarios en este repositorio. Acepta el permiso de Issues en la instalación de la app de GitHub.",
+    "reviewPermissions": "Revisar permisos",
+    "openInGlosa": "Abrir en Glosa",
+    "issueTitle": "Comentario en",
+    "publishFailed_one": "{{count}} comentario no se pudo publicar. Sigue guardado en este dispositivo.",
+    "publishFailed_other": "{{count}} comentarios no se pudieron publicar. Siguen guardados en este dispositivo."
   }
 }

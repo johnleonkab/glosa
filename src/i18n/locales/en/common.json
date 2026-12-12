@@ -54,7 +54,8 @@
     "binary": "This file can't be displayed.",
     "tooLarge": "This file is too large to display.",
     "placeholder": "Start writing…",
-    "documentLabel": "Document"
+    "documentLabel": "Document",
+    "resizeSide": "Resize the side column"
   },
   "save": {
     "title": "Save a new $t(glossary:version.one)",
@@ -206,13 +207,15 @@
       "themeHint": "\"System\" follows your computer's light or dark mode.",
       "system": "System",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "languageGroup": "Language",
+      "language": "Interface language",
+      "languageHint": "Also used in the messages of $t(glossary:version.other) Glosa creates, such as \"Create document…\"."
     }
   },
   "history": {
     "title": "History",
     "close": "Close history",
-    "resize": "Resize the history",
     "today": "Today",
     "yesterday": "Yesterday",
     "current": "Current",
@@ -224,5 +227,47 @@
     "error": "Couldn't load the history.",
     "openOnGitHub": "View this $t(glossary:version.one) on GitHub",
     "renameNote": "If the file was renamed, its $t(glossary:version.other) from before the rename are not shown here."
+  },
+  "comments": {
+    "title": "Comments",
+    "close": "Close comments",
+    "toggleCount_one": "Comments: {{count}} open conversation",
+    "toggleCount_other": "Comments: {{count}} open conversations",
+    "comment": "Comment",
+    "commentDocument": "Comment on the document",
+    "aboutDocument": "About the whole document",
+    "waitsForSave": "This text isn't saved yet: the comment stays on this device and is published when you save the $t(glossary:version.one).",
+    "newLabel": "New comment",
+    "placeholder": "Write a comment. Use @ to mention someone.",
+    "send": "Comment",
+    "sending": "Sending…",
+    "sendError": "Couldn't send. Please try again.",
+    "pending": "Pending",
+    "pendingNote": "Only on this device. It is published when you save the $t(glossary:version.one); if you discard the changes, it is discarded too.",
+    "delete": "Delete",
+    "loadError": "Couldn't load the comments.",
+    "empty": "No comments yet. Select text and press \"Comment\", or comment on the whole document.",
+    "detached": "About text that no longer exists",
+    "resolved": "Resolved",
+    "replies_one": "{{count}} reply",
+    "replies_other": "{{count}} replies",
+    "replyLabel": "Reply",
+    "replyPlaceholder": "Reply…",
+    "reply": "Reply",
+    "viewOnGitHub": "View on GitHub",
+    "collapse": "Close",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "showResolved_one": "Show {{count}} resolved",
+    "showResolved_other": "Show {{count}} resolved",
+    "people": "People",
+    "disabled": "This repository has GitHub Issues turned off, which is where Glosa stores comments. A repository admin can turn them on.",
+    "openRepoSettings": "Open repository settings",
+    "forbidden": "Glosa doesn't have permission to store comments in this repository. Accept the Issues permission in the GitHub app installation.",
+    "reviewPermissions": "Review permissions",
+    "openInGlosa": "Open in Glosa",
+    "issueTitle": "Comment on",
+    "publishFailed_one": "{{count}} comment couldn't be published. It is still kept on this device.",
+    "publishFailed_other": "{{count}} comments couldn't be published. They are still kept on this device."
   }
 }

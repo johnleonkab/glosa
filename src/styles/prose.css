@@ -305,3 +305,23 @@
   outline: 2px solid var(--lapis);
   outline-offset: 2px;
 }
+
+/* Commented text: ochre, the color of glosses. A view-only layer; the file never changes. */
+.glosa-editor .glosa-comment {
+  background: var(--note-wash);
+  border-bottom: 1px solid color-mix(in oklab, var(--note) 45%, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.glosa-editor .glosa-comment-active {
+  background: color-mix(in oklab, var(--note) 26%, transparent);
+  border-bottom-color: var(--note);
+}
+/* Comments waiting for a save: only an underline, like a pencil note. */
+.glosa-editor .glosa-comment-pending {
+  background: transparent;
+  border-bottom: 1.5px dashed var(--note);
+}
+.glosa-editor .glosa-comment-pending.glosa-comment-active {
+  background: var(--note-wash);
+}

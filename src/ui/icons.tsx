@@ -102,3 +102,12 @@ export function ExternalIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A speech bubble: comments. */
+export function CommentIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.75 3.25a1 1 0 0 1 1-1h8.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.75v-2.75h-.25a1 1 0 0 1-1-1v-6.5Z" />
+    </Icon>
+  );
+}

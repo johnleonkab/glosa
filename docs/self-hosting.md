@@ -26,9 +26,14 @@ Each Glosa instance needs its own GitHub App. On GitHub go to
 | ------------- | -------------- | ---------------------------------------- |
 | Contents      | Read and write | Read files, save versions, create drafts |
 | Pull requests | Read and write | Publish proposals                        |
+| Issues        | Read and write | Comments: each conversation is an issue  |
 | Metadata      | Read-only      | Mandatory                                |
 
 No account or organization permissions are needed.
+
+If you add a permission to an existing app (for example Issues, for comments), every account
+that installed it has to accept the new permission on GitHub. Until then, comments show a
+notice with a link to review the permissions.
 
 Under **Where can this GitHub App be installed?** choose _Any account_ for a public instance,
 or _Only on this account_ for a private one.

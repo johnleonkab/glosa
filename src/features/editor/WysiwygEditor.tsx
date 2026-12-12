@@ -1,17 +1,35 @@
 import { EditorContent, useEditor } from '@tiptap/react';
+import { BubbleMenu } from '@tiptap/react/menus';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { createAnchor, locateAnchor, type TextAnchor } from '../../core/comments/anchor.ts';
 import { joinMarkdown, splitMarkdown } from '../../core/markdown/document.ts';
 import { Button } from '../../ui/Button';
 import { FormDialog } from '../../ui/FormDialog';
+import { CommentIcon } from '../../ui/icons';
+import { shortcut } from '../../ui/shortcuts';
 import { Notice } from '../../ui/Notice';
 import { UploadError, useWorkspace } from '../workspace/workspace-context';
+import { commentHighlightsKey, type HighlightRange } from './comment-highlights';
+import { docText } from './doc-text';
 import { DocumentProperties } from './DocumentProperties';
 import { markdownExtensions } from './extensions';
 import { ImageDialog } from './ImageDialog';
 import { Toolbar } from './Toolbar';
 
+/** Comments shown on the text, and how the editor reports back to the comments column. */
+export interface EditorComments {
+  items: { id: string; quote: TextAnchor; pending: boolean }[];
+  active: string | null;
+  onActivate: (id: string) => void;
+  /** The person asked to comment on the selected text. */
+  onComment: (quote: TextAnchor) => void;
+  /** Where each quote is in the current text; null when it no longer exists. */
+  onPositions: (positions: Record<string, number | null>) => void;
+}
+
 interface WysiwygEditorProps {
+  comments?: EditorComments;
   /** Repository path of the document; images are stored and resolved relative to it. */
   documentPath: string;
   /** Full file text (frontmatter included). Read once; remount with a key to load another file. */
@@ -27,7 +45,13 @@ function imageFiles(list: FileList | null | undefined): File[] {
   return Array.from(list ?? []).filter((f) => f.type.startsWith('image/'));
 }
 
-export function WysiwygEditor({ documentPath, initialText, label, onChange }: WysiwygEditorProps) {
+export function WysiwygEditor({
+  documentPath,
+  initialText,
+  label,
+  onChange,
+  comments,
+}: WysiwygEditorProps) {
   const { t } = useTranslation();
   const workspace = useWorkspace();
   const [doc] = useState(() => splitMarkdown(initialText));
@@ -39,9 +63,14 @@ export function WysiwygEditor({ documentPath, initialText, label, onChange }: Wy
   // Paste and drop handlers are created once with the editor; they call the latest upload.
   const uploadRef = useRef<(files: File[], pos?: number) => void>(() => undefined);
 
+  const commentsRef = useRef(comments);
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastPositions = useRef('');
+
   useEffect(() => {
     onChangeRef.current = onChange;
-  }, [onChange]);
+    commentsRef.current = comments;
+  });
 
   const editor = useEditor({
     extensions: markdownExtensions({
@@ -61,7 +90,19 @@ export function WysiwygEditor({ documentPath, initialText, label, onChange }: Wy
         role: 'textbox',
         spellcheck: 'true',
       },
+      handleClick: (_view, _pos, event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const id = target?.closest<HTMLElement>('[data-comment]')?.dataset.comment;
+        if (id) commentsRef.current?.onActivate(id);
+        return false;
+      },
       handleKeyDown: (_view, event) => {
+        // ⌘⌥M / Ctrl+Alt+M: comment on the selection, as in most document editors.
+        if ((event.metaKey || event.ctrlKey) && event.altKey && event.code === 'KeyM') {
+          event.preventDefault();
+          startCommentRef.current();
+          return true;
+        }
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
           setDialog('link');
@@ -87,6 +128,10 @@ export function WysiwygEditor({ documentPath, initialText, label, onChange }: Wy
       },
     },
     onUpdate: ({ editor: e }) => {
+      clearTimeout(highlightTimer.current);
+      highlightTimer.current = setTimeout(() => {
+        syncHighlightsRef.current();
+      }, 250);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         onChangeRef.current(joinMarkdown(doc, e.getMarkdown()));
@@ -104,6 +149,71 @@ export function WysiwygEditor({ documentPath, initialText, label, onChange }: Wy
     },
     [editor, doc],
   );
+
+  /** Finds every comment's quote in the current text and paints it. */
+  const syncHighlights = () => {
+    const current = commentsRef.current;
+    if (editor.isDestroyed) return;
+    const dt = docText(editor.state.doc);
+    const ranges: HighlightRange[] = [];
+    const positions: Record<string, number | null> = {};
+    for (const item of current?.items ?? []) {
+      const range = locateAnchor(dt.text, item.quote);
+      positions[item.id] = range ? range.start : null;
+      if (range) {
+        ranges.push({
+          id: item.id,
+          from: dt.posAt(range.start),
+          to: dt.posAt(range.end),
+          pending: item.pending,
+          active: item.id === current?.active,
+        });
+      }
+    }
+    editor.view.dispatch(
+      editor.state.tr.setMeta(commentHighlightsKey, ranges).setMeta('addToHistory', false),
+    );
+    const key = JSON.stringify(positions);
+    if (key !== lastPositions.current) {
+      lastPositions.current = key;
+      current?.onPositions(positions);
+    }
+  };
+  const syncHighlightsRef = useRef(syncHighlights);
+
+  /** Turns the selection into a comment anchor and hands it to the comments column. */
+  const startComment = () => {
+    const { from, to, empty } = editor.state.selection;
+    if (empty || !commentsRef.current) return;
+    const dt = docText(editor.state.doc);
+    const start = dt.offsetAt(from);
+    const end = dt.offsetAt(to);
+    if (end <= start || dt.text.slice(start, end).trim() === '') return;
+    commentsRef.current.onComment(createAnchor(dt.text, start, end));
+  };
+  const startCommentRef = useRef(startComment);
+
+  useEffect(() => {
+    syncHighlightsRef.current = syncHighlights;
+    startCommentRef.current = startComment;
+  });
+
+  // Repaint when comments change or another conversation becomes active.
+  const itemsKey = JSON.stringify(comments?.items.map((i) => [i.id, i.quote.exact, i.pending]));
+  const active = comments?.active ?? null;
+  useEffect(() => {
+    syncHighlights();
+    // syncHighlights reads the latest props through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsKey, active, editor]);
+
+  // Bring the active conversation's text into view.
+  useEffect(() => {
+    if (!active) return;
+    editor.view.dom
+      .querySelector(`[data-comment="${CSS.escape(active)}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [active, editor]);
 
   /** Uploads images to the repository, then inserts them where the person put them. */
   const upload = (files: File[], pos?: number) => {
@@ -178,6 +288,28 @@ export function WysiwygEditor({ documentPath, initialText, label, onChange }: Wy
       <div className="min-h-0 flex-1 overflow-y-auto">
         {doc.frontmatter && <DocumentProperties frontmatter={doc.frontmatter} />}
         <EditorContent editor={editor} />
+        {comments && (
+          <BubbleMenu
+            editor={editor}
+            shouldShow={({ state }) =>
+              !state.selection.empty && state.selection.from !== state.selection.to
+            }
+            options={{ placement: 'top' }}
+          >
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+              }}
+              onClick={startComment}
+              title={`${t('comments.comment')} (${shortcut('M').replace(/(⌘|Ctrl\+)/, '$1⌥')})`}
+              className="flex items-center gap-1.5 rounded-sm border border-rule-strong bg-paper-raised px-2.5 py-1 text-meta text-ink shadow-sheet hover:bg-paper-sunken"
+            >
+              <CommentIcon width={14} height={14} />
+              {t('comments.comment')}
+            </button>
+          </BubbleMenu>
+        )}
       </div>
 
       <FormDialog

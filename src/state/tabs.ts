@@ -2,17 +2,19 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { RepoRef } from '../core/github/types.ts';
 
-export const HISTORY_MIN = 240;
-export const HISTORY_MAX = 560;
-export const HISTORY_DEFAULT = 320;
+export const SIDE_MIN = 240;
+export const SIDE_MAX = 560;
+export const SIDE_DEFAULT = 340;
 
-/** Side panel state that belongs to one open tab. */
+export type SidePanel = 'history' | 'comments';
+
+/** The side column of one open tab: which panel shows (if any) and how wide it is. */
 export interface TabPanel {
-  historyOpen: boolean;
-  historyWidth: number;
+  side: SidePanel | null;
+  sideWidth: number;
 }
 
-const DEFAULT_PANEL: TabPanel = { historyOpen: false, historyWidth: HISTORY_DEFAULT };
+const DEFAULT_PANEL: TabPanel = { side: null, sideWidth: SIDE_DEFAULT };
 
 /** Key for one repository and draft: "owner/repo@branch". */
 export function workspaceKeyOf(repo: RepoRef, branch: string): string {
@@ -37,7 +39,7 @@ interface TabsState {
 
 const MAX_TABS = 12;
 
-const clampHistory = (w: number) => Math.min(HISTORY_MAX, Math.max(HISTORY_MIN, Math.round(w)));
+const clampSide = (w: number) => Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(w)));
 
 function keepPanels(
   panels: Record<string, TabPanel> | undefined,
@@ -108,15 +110,35 @@ export const useTabsStore = create<TabsState>()(
         set((s) => {
           const current = s.panels[workspace]?.[path] ?? DEFAULT_PANEL;
           const next = { ...current, ...change };
-          if (change.historyWidth !== undefined)
-            next.historyWidth = clampHistory(next.historyWidth);
+          if (change.sideWidth !== undefined) next.sideWidth = clampSide(next.sideWidth);
           return {
             panels: { ...s.panels, [workspace]: { ...s.panels[workspace], [path]: next } },
           };
         });
       },
     }),
-    { name: 'glosa.tabs', storage: createJSONStorage(() => localStorage) },
+    {
+      name: 'glosa.tabs',
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      // v0 stored { historyOpen, historyWidth } per tab.
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<TabsState> & {
+          panels?: Record<string, Record<string, { historyOpen?: boolean; historyWidth?: number }>>;
+        };
+        if (version === 0 && state.panels) {
+          for (const tabs of Object.values(state.panels)) {
+            for (const [path, old] of Object.entries(tabs)) {
+              (tabs as Record<string, TabPanel>)[path] = {
+                side: old.historyOpen ? 'history' : null,
+                sideWidth: old.historyWidth ?? SIDE_DEFAULT,
+              };
+            }
+          }
+        }
+        return state;
+      },
+    },
   ),
 );
 

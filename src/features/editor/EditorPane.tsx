@@ -5,25 +5,32 @@ import { usePlatform } from '../../app/platform-context';
 import { queryKeys, useFileContent } from '../../app/queries';
 import { saveVersion } from '../../core/github/api.ts';
 import type { FileContent, RepoRef, TreeFile } from '../../core/github/types.ts';
+import { locateAnchor, type TextAnchor } from '../../core/comments/anchor.ts';
+import { fileKind } from '../../core/files.ts';
 import {
-  HISTORY_DEFAULT,
-  HISTORY_MAX,
-  HISTORY_MIN,
+  SIDE_DEFAULT,
+  SIDE_MAX,
+  SIDE_MIN,
   useTabPanel,
   useTabsStore,
   workspaceKeyOf,
+  type SidePanel,
 } from '../../state/tabs';
 import { Button } from '../../ui/Button';
 import { ColumnResizer } from '../../ui/ColumnResizer';
 import { HistoryPanel } from '../history/HistoryPanel';
 import { HistoryToggle } from '../history/HistoryToggle';
+import { CommentsPanel } from '../comments/CommentsPanel';
+import { CommentsToggle } from '../comments/CommentsToggle';
+import { pendingId, threadId, useCommentsUi } from '../comments/comments-ui';
+import { useCommentActions, usePendingComments, useThreads } from '../comments/useComments';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
-import { normalizeMarkdown } from './markdown';
+import { markdownToText, normalizeMarkdown } from './markdown';
 import { SaveVersionDialog } from './SaveVersionDialog';
 import { useDraft } from './useDraft';
-import { WysiwygEditor } from './WysiwygEditor';
+import { WysiwygEditor, type EditorComments } from './WysiwygEditor';
 
 interface EditorPaneProps {
   repo: RepoRef;
@@ -32,53 +39,129 @@ interface EditorPaneProps {
   editable: boolean;
 }
 
-/** A document with its toolbar, plus its history column when open (remembered per tab). */
+/**
+ * A document with its toolbar, plus one side column (history or comments) when open.
+ * Which column is open, and how wide, is remembered per tab.
+ */
 export function EditorPane({ repo, branch, file, editable }: EditorPaneProps) {
   const { t } = useTranslation();
   const workspace = workspaceKeyOf(repo, branch);
   const panel = useTabPanel(workspace, file.path);
   const setPanel = useTabsStore((s) => s.setPanel);
-  const historyId = `history-${encodeURIComponent(file.path).replace(/%/g, '_')}`;
+  const sideId = `side-${encodeURIComponent(file.path).replace(/%/g, '_')}`;
+  const ui = useCommentsUi();
 
-  const toggle = (
-    <HistoryToggle
-      open={panel.historyOpen}
-      controls={historyId}
-      onToggle={() => {
-        setPanel(workspace, file.path, { historyOpen: !panel.historyOpen });
-      }}
-    />
+  const threads = useThreads(repo).data ?? [];
+  const pending = usePendingComments(repo, branch, file.path).data ?? [];
+  const open = threads.filter((th) => th.meta.path === file.path && !th.resolved);
+
+  // Saved text, to tell comments on saved text (published now) from unsaved (kept until saved).
+  const content = useFileContent(repo, file.path, file.sha).data;
+  const savedText = useMemo(
+    () =>
+      content?.kind === 'text' && fileKind(file.path) === 'markdown'
+        ? markdownToText(content.text)
+        : '',
+    [content, file.path],
+  );
+  const isSaved = (quote: TextAnchor) => locateAnchor(savedText, quote) !== null;
+
+  const show = (side: SidePanel | null) => {
+    setPanel(workspace, file.path, { side });
+  };
+
+  const editorComments: EditorComments = {
+    items: [
+      ...open.flatMap((th) =>
+        th.meta.quote ? [{ id: threadId(th.number), quote: th.meta.quote, pending: false }] : [],
+      ),
+      ...pending.flatMap((c) =>
+        c.quote ? [{ id: pendingId(c.id), quote: c.quote, pending: true }] : [],
+      ),
+    ],
+    active: ui.active,
+    onActivate: (id) => {
+      ui.setActive(id);
+      show('comments');
+    },
+    onComment: (quote) => {
+      ui.setComposing({ quote });
+      show('comments');
+    },
+    onPositions: ui.setPositions,
+  };
+
+  const toggles = (
+    <>
+      <CommentsToggle
+        open={panel.side === 'comments'}
+        count={open.length + pending.length}
+        controls={sideId}
+        onToggle={() => {
+          show(panel.side === 'comments' ? null : 'comments');
+        }}
+      />
+      <HistoryToggle
+        open={panel.side === 'history'}
+        controls={sideId}
+        onToggle={() => {
+          show(panel.side === 'history' ? null : 'history');
+        }}
+      />
+    </>
   );
 
   return (
     <div className="relative flex h-full min-h-0">
       <div className="min-w-0 flex-1">
-        <FileBody repo={repo} branch={branch} file={file} editable={editable} toggle={toggle} />
+        <FileBody
+          repo={repo}
+          branch={branch}
+          file={file}
+          editable={editable}
+          toggle={toggles}
+          comments={editorComments}
+        />
       </div>
-      {panel.historyOpen && (
+      {panel.side && (
         <>
           <ColumnResizer
-            label={t('history.resize')}
-            controls={historyId}
-            value={panel.historyWidth}
-            min={HISTORY_MIN}
-            max={HISTORY_MAX}
-            defaultValue={HISTORY_DEFAULT}
+            label={t('editor.resizeSide')}
+            controls={sideId}
+            value={panel.sideWidth}
+            min={SIDE_MIN}
+            max={SIDE_MAX}
+            defaultValue={SIDE_DEFAULT}
             side="right"
-            onChange={(historyWidth) => {
-              setPanel(workspace, file.path, { historyWidth });
+            onChange={(sideWidth) => {
+              setPanel(workspace, file.path, { sideWidth });
             }}
           />
-          <HistoryPanel
-            id={historyId}
-            repo={repo}
-            branch={branch}
-            path={file.path}
-            width={panel.historyWidth}
-            onClose={() => {
-              setPanel(workspace, file.path, { historyOpen: false });
-            }}
-          />
+          {panel.side === 'history' ? (
+            <HistoryPanel
+              id={sideId}
+              repo={repo}
+              branch={branch}
+              path={file.path}
+              width={panel.sideWidth}
+              onClose={() => {
+                show(null);
+              }}
+            />
+          ) : (
+            <CommentsPanel
+              id={sideId}
+              repo={repo}
+              branch={branch}
+              path={file.path}
+              width={panel.sideWidth}
+              ui={ui}
+              isSaved={isSaved}
+              onClose={() => {
+                show(null);
+              }}
+            />
+          )}
         </>
       )}
     </div>
@@ -91,7 +174,8 @@ function FileBody({
   file,
   editable,
   toggle,
-}: EditorPaneProps & { toggle: ReactNode }) {
+  comments,
+}: EditorPaneProps & { toggle: ReactNode; comments: EditorComments }) {
   const { t } = useTranslation();
   const content = useFileContent(repo, file.path, file.sha);
 
@@ -119,6 +203,7 @@ function FileBody({
       file={file}
       original={content.data.text}
       toggle={toggle}
+      comments={comments}
     />
   );
 }
@@ -133,12 +218,14 @@ function MarkdownEditor({
   file,
   original,
   toggle,
+  comments,
 }: {
   repo: RepoRef;
   branch: string;
   file: TreeFile;
   original: string;
   toggle: ReactNode;
+  comments: EditorComments;
 }) {
   const { t } = useTranslation();
   const { github } = usePlatform();
@@ -148,6 +235,8 @@ function MarkdownEditor({
   const draft = useDraft({ ...repo, branch, path: file.path }, baseline, file.sha);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
+  const commentActions = useCommentActions(repo, branch, file.path);
+  const [unpublished, setUnpublished] = useState(0);
 
   const save = useMutation({
     mutationFn: (message: string) =>
@@ -169,6 +258,9 @@ function MarkdownEditor({
       });
       await draft.clear();
       setDialogOpen(false);
+      // Comments made on the unsaved text can now point at a saved version.
+      const { failed } = await commentActions.publishPending(saved.commitSha);
+      setUnpublished(failed);
       void queryClient.invalidateQueries({ queryKey: queryKeys.history(repo, branch, file.path) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tree(repo, branch) });
     },
@@ -204,7 +296,8 @@ function MarkdownEditor({
           <Button
             variant="quiet"
             onClick={() => {
-              void draft.clear().then(() => {
+              // Comments on the discarded text go with it.
+              void Promise.all([draft.clear(), commentActions.discardPending()]).then(() => {
                 // Reload the editor with the saved text.
                 setEditorKey((k) => k + 1);
               });
@@ -226,6 +319,28 @@ function MarkdownEditor({
         {toggle}
       </div>
 
+      {unpublished > 0 && (
+        <div className="border-b border-rule px-4 py-2">
+          <Notice
+            tone="change"
+            action={
+              <Button
+                variant="quiet"
+                onClick={() => {
+                  void commentActions.publishPending(file.sha).then(({ failed }) => {
+                    setUnpublished(failed);
+                  });
+                }}
+              >
+                {t('common.retry')}
+              </Button>
+            }
+          >
+            {t('comments.publishFailed', { count: unpublished })}
+          </Notice>
+        </div>
+      )}
+
       {draft.stale && (
         <div className="border-b border-rule px-4 py-2">
           <Notice tone="change">{t('save.conflict')}</Notice>
@@ -239,6 +354,7 @@ function MarkdownEditor({
           initialText={draft.text}
           label={t('editor.documentLabel')}
           onChange={draft.update}
+          comments={comments}
         />
       </div>
 

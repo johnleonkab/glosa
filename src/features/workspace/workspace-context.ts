@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
+import { moveThreads, type CommentThread } from '../../core/comments/github.ts';
+import { commentKeys } from '../comments/useComments';
 import { queryKeys } from '../../app/queries';
 import { bytesToBase64 } from '../../core/encoding.ts';
 import { mimeForImage } from '../../core/files.ts';
@@ -88,7 +90,7 @@ export function useWorkspace(): WorkspaceActions {
 }
 
 export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceActions {
-  const { github, drafts } = usePlatform();
+  const { github, drafts, pendingComments } = usePlatform();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   // Images uploaded in this session, by path, so they show before the tree refreshes.
@@ -153,6 +155,12 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           message: t('commits.rename', { from: path, to: target }),
         });
         await drafts.move(ref, branch, path, target);
+        await pendingComments.move(ref, branch, path, target);
+        // Open conversations follow the document (best effort: a failure only detaches them).
+        const threads = queryClient.getQueryData<CommentThread[]>(commentKeys.threads(ref)) ?? [];
+        await moveThreads(github, ref, threads, path, target).catch(() => undefined);
+        void queryClient.invalidateQueries({ queryKey: commentKeys.threads(ref) });
+        void queryClient.invalidateQueries({ queryKey: ['pending-comments', owner, name] });
         void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(ref, branch) });
         await waitForPath(target);
         return target;
@@ -197,5 +205,5 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         return `data:${mimeForImage(path)};base64,${content.base64}`;
       },
     };
-  }, [github, drafts, queryClient, t, owner, name, branch]);
+  }, [github, drafts, pendingComments, queryClient, t, owner, name, branch]);
 }
