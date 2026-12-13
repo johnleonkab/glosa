@@ -10,6 +10,7 @@ import { Button } from '../../ui/Button';
 import { CloseIcon, ExternalIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
+import { DraftLinkCard } from '../drafts/DraftLinkCard';
 import { CommentText } from './CommentText';
 import { Composer } from './Composer';
 import { displayLogin } from './people';
@@ -493,6 +494,7 @@ function ThreadCard(props: {
                 <span className="text-ink-faint">{relativeTime(reply.createdAt, lang)}</span>
               </p>
               <CommentText text={reply.text} className="mt-1 text-ui text-ink" />
+              <DraftLinkCard repo={repo} text={reply.text} />
             </div>
           ))}
           {outgoing.items.map((item) => (

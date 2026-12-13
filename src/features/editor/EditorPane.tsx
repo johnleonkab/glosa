@@ -418,12 +418,20 @@ function MarkdownEditor({
       {incoming.kind === 'choices' && (
         <ResolveDialog
           open={resolving}
-          by={incoming.by}
-          blocks={choiceBlocks?.kind === 'choices' ? choiceBlocks.blocks : []}
+          mineLabel={t('incoming.dialog.mine')}
+          theirsLabel={t('incoming.dialog.theirs', { name: incoming.by ?? t('incoming.someone') })}
+          body={t('incoming.dialog.body', { name: incoming.by ?? t('incoming.someone') })}
+          items={[
+            {
+              kind: 'text',
+              path: file.path,
+              blocks: choiceBlocks?.kind === 'choices' ? choiceBlocks.blocks : [],
+            },
+          ]}
           onCancel={() => {
             setResolving(false);
           }}
-          onApply={(choices) => {
+          onApply={([choices = []]) => {
             const text =
               choiceBlocks?.kind === 'choices'
                 ? resolveDocument(choiceBlocks.blocks, choices)

@@ -53,6 +53,7 @@
     "@tiptap/pm": "3.35.2",
     "@tiptap/react": "3.35.2",
     "@tiptap/starter-kit": "3.35.2",
+    "diff": "9.0.0",
     "hono": "5.0.2",
     "i18next": "27.2.12",
     "i18next-browser-languagedetector": "8.3.1",

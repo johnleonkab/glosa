@@ -163,7 +163,8 @@
     "createDocument": "Crea el documento {{path}}",
     "createFolder": "Crea la carpeta {{path}}",
     "uploadImage": "Añade la imagen {{path}}",
-    "rename": "Cambia el nombre de {{from}} a {{to}}"
+    "rename": "Cambia el nombre de {{from}} a {{to}}",
+    "bring": "Trae los cambios de «{{from}}» a «{{to}}»"
   },
   "rename": {
     "error": "No se pudo cambiar el nombre. Inténtalo de nuevo.",
@@ -558,8 +559,6 @@
     "dialog": {
       "title": "Elige qué conservar",
       "body": "Tú y {{name}} habéis cambiado estas partes del documento. Todo lo demás ya está combinado.",
-      "allMine": "Quedarme con todo lo mío",
-      "allTheirs": "Usar todo lo de {{name}}",
       "part": "Parte {{n}} de {{total}}",
       "after": "Después de:",
       "mine": "Tu versión",
@@ -567,7 +566,102 @@
       "both": "Conservar las dos, una detrás de otra",
       "removed": "Borrado en esta versión",
       "cancel": "Ahora no",
-      "apply": "Aplicar"
+      "apply": "Aplicar",
+      "allOf": "Todo de «{{name}}»",
+      "write": "Escribirla de nuevo",
+      "writeLabel": "Texto para esta parte",
+      "removedFile": "Archivo borrado",
+      "changedFile": "Archivo cambiado",
+      "applying": "Aplicando…"
     }
+  },
+  "drafts": {
+    "switch": "Estás en {{name}}. Ver los $t(glossary:draft.other)",
+    "title": "$t(glossary:draft.Other)",
+    "intro": "Cada $t(glossary:draft.one) es una copia del espacio donde trabajar sin tocar la $t(glossary:main.one). Aquí puedes abrirlos, revisar sus cambios y traerlos a donde estás.",
+    "yours": "Tus $t(glossary:draft.other)",
+    "claude": "De Claude",
+    "others": "De otras personas",
+    "claudeIssue": "Claude · conversación #{{n}}",
+    "claudeOther": "Claude · {{name}}",
+    "here": "Estás aquí",
+    "open": "Abrir",
+    "update": "Actualizar con la $t(glossary:main.one)",
+    "review": "Revisar cambios",
+    "reviewPublish": "Revisar y $t(glossary:publish.verb)",
+    "remove": "Borrar",
+    "close": "Cerrar",
+    "loadError": "No se han podido cargar los $t(glossary:draft.other).",
+    "by": "{{name}}, {{when}}",
+    "status": {
+      "allPublished": "Todo está en la $t(glossary:main.one)",
+      "ahead_one": "{{count}} $t(glossary:version.one) sin $t(glossary:publish.verb)",
+      "ahead_other": "{{count}} $t(glossary:version.other) sin $t(glossary:publish.verb)",
+      "behind_one": "le falta {{count}} $t(glossary:version.one) publicada",
+      "behind_other": "le faltan {{count}} $t(glossary:version.other) publicadas"
+    },
+    "new": {
+      "label": "Nuevo $t(glossary:draft.one)",
+      "hint": "Empieza con lo que estás viendo ahora. Nadie más verá los cambios en la $t(glossary:main.one) hasta que los publiques.",
+      "create": "Crear",
+      "creating": "Creando…",
+      "error": "No se ha podido crear el $t(glossary:draft.one)."
+    },
+    "card": {
+      "claude": "Claude ha preparado cambios en un $t(glossary:draft.one).",
+      "someone": "Este comentario enlaza a un $t(glossary:draft.one).",
+      "published": "Estos cambios ya están en la $t(glossary:main.one).",
+      "claudeFiles_one": "Claude ha cambiado {{count}} archivo en un $t(glossary:draft.one).",
+      "claudeFiles_other": "Claude ha cambiado {{count}} archivos en un $t(glossary:draft.one).",
+      "someoneFiles_one": "Este $t(glossary:draft.one) cambia {{count}} archivo.",
+      "someoneFiles_other": "Este $t(glossary:draft.one) cambia {{count}} archivos."
+    }
+  },
+  "review": {
+    "title": "Cambios de «{{name}}»",
+    "against": "Lo que tiene y no está en «{{target}}»",
+    "lastBy": "último cambio de {{name}}, {{when}}",
+    "filesLabel": "Archivos cambiados",
+    "loadError": "No se han podido cargar los cambios.",
+    "nothingToBring": "«{{target}}» ya tiene todo lo de este $t(glossary:draft.one).",
+    "change": {
+      "added": "Nuevo",
+      "removed": "Borrado",
+      "modified": "Cambiado",
+      "renamed": "Movido desde {{from}}"
+    },
+    "whole": {
+      "added": "Archivo nuevo. Se traerá tal cual.",
+      "removed": "Este archivo se borra.",
+      "modified": "Este archivo ha cambiado. No es un documento de texto, así que se traerá tal cual.",
+      "renamed": "Este archivo se ha movido."
+    },
+    "fileError": "No se ha podido leer este archivo.",
+    "noTextChanges": "Solo cambian espacios o saltos de línea.",
+    "unchanged_one": "{{count}} parte sin cambios",
+    "unchanged_other": "{{count}} partes sin cambios",
+    "bring": "Traer a «{{target}}»",
+    "publish": "$t(glossary:publish.Verb)",
+    "propose": "Crear $t(glossary:proposal.one)",
+    "working": "Trayendo cambios…",
+    "done": "Hecho: «{{target}}» ya tiene los cambios de «{{name}}».",
+    "nothing": "«{{target}}» ya tenía todos estos cambios.",
+    "proposal": "La $t(glossary:main.one) está protegida: hemos abierto una $t(glossary:proposal.one) para que alguien la apruebe en GitHub.",
+    "viewProposal": "Ver en GitHub",
+    "proposalTitle": "$t(glossary:publish.Verb) «{{name}}»",
+    "proposalBody": "Creada desde Glosa.",
+    "error": {
+      "moved": "Alguien ha guardado en «{{target}}» mientras tanto. Vuelve a intentarlo.",
+      "truncated": "Este espacio tiene demasiados archivos para combinarlo desde Glosa.",
+      "failed": "No se han podido traer los cambios. Vuelve a intentarlo."
+    },
+    "choicesBody": "«{{name}}» y «{{target}}» han cambiado las mismas partes. Todo lo demás ya está combinado.",
+    "openDraft": "Abrir este $t(glossary:draft.one)",
+    "goTo": "Ir a «{{target}}»",
+    "close": "Cerrar"
+  },
+  "changes": {
+    "added": "Añadido",
+    "removed": "Quitado"
   }
 }

@@ -10,10 +10,13 @@ import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '.
 import { useOpenTabs, useTabsStore, workspaceKeyOf } from '../../state/tabs';
 import { useUiStore } from '../../state/ui';
 import { Button } from '../../ui/Button';
-import { DocumentIcon, FolderIcon, PlusIcon } from '../../ui/icons';
+import { ChevronIcon, DocumentIcon, FolderIcon, PlusIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
+import { DraftsDialog } from '../drafts/DraftsDialog';
+import { useDraftName } from '../drafts/labels';
+import { ReviewDialog } from '../drafts/ReviewDialog';
 import { EditorPane } from '../editor/EditorPane';
 import { FileTree, type PendingCreate } from '../file-tree/FileTree';
 import { AppHeader } from './AppHeader';
@@ -37,7 +40,7 @@ export function Workspace() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { owner = '', repo = '', '*': filePath = '' } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const ref = { owner, repo };
 
   const repoInfo = useRepo(ref);
@@ -90,6 +93,29 @@ export function Workspace() {
   }, [root, pruneTabs, workspaceKey]);
 
   const actions = useWorkspaceActions(ref, branch ?? '');
+
+  const defaultBranch = repoInfo.data?.defaultBranch;
+  const draftName = useDraftName(defaultBranch);
+  const [draftsOpen, setDraftsOpen] = useState(false);
+  const reviewSource = params.get('review');
+  const reviewTarget = params.get('into') ?? branch;
+
+  /** Opens a draft, keeping the open document when that draft has it too. */
+  const openDraft = (name: string) => {
+    setDraftsOpen(false);
+    const suffix = name === defaultBranch ? '' : `?ref=${encodeURIComponent(name)}`;
+    const path = filePath ? `/${filePath.split('/').map(encodeURIComponent).join('/')}` : '';
+    void navigate(`/${owner}/${repo}${path}${suffix}`);
+  };
+
+  const review = (source: string | null, target?: string) => {
+    const next = new URLSearchParams(params);
+    if (source) next.set('review', source);
+    else next.delete('review');
+    if (source && target && target !== branch) next.set('into', target);
+    else next.delete('into');
+    setParams(next);
+  };
 
   const close = (path: string) => {
     if (path === filePath) {
@@ -199,9 +225,24 @@ export function Workspace() {
             {filePath && <span className="hidden text-ink-faint sm:inline"> / {filePath}</span>}
           </nav>
           {branch && (
-            <span className="hidden shrink-0 rounded-sm border border-rule px-1.5 py-0.5 text-meta text-ink-muted lg:inline">
-              {isDefault ? t('workspace.published') : t('workspace.draftBadge', { name: branch })}
-            </span>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={t('drafts.switch', { name: draftName(branch) })}
+              onClick={() => {
+                setDraftsOpen(true);
+              }}
+              className={`flex max-w-56 shrink-0 items-center gap-1 rounded-sm border px-1.5 py-0.5 text-meta hover:bg-paper-sunken ${
+                isDefault ? 'border-rule text-ink-muted' : 'border-note text-ink'
+              }`}
+            >
+              <span className="truncate">
+                {isDefault
+                  ? t('workspace.published')
+                  : t('workspace.draftBadge', { name: draftName(branch) })}
+              </span>
+              <ChevronIcon className="size-3 shrink-0 rotate-90" />
+            </button>
           )}
         </AppHeader>
 
@@ -363,6 +404,37 @@ export function Workspace() {
           </main>
         </div>
       </div>
+
+      {branch && defaultBranch && (
+        <DraftsDialog
+          open={draftsOpen}
+          repo={ref}
+          currentBranch={branch}
+          defaultBranch={defaultBranch}
+          onClose={() => {
+            setDraftsOpen(false);
+          }}
+          onOpen={openDraft}
+          onReview={(source, target) => {
+            setDraftsOpen(false);
+            review(source, target);
+          }}
+        />
+      )}
+      {branch && defaultBranch && reviewSource && reviewTarget && reviewSource !== reviewTarget && (
+        <ReviewDialog
+          key={`${reviewSource}>${reviewTarget}`}
+          repo={ref}
+          source={reviewSource}
+          target={reviewTarget}
+          defaultBranch={defaultBranch}
+          currentBranch={branch}
+          onClose={() => {
+            review(null);
+          }}
+          onOpenDraft={openDraft}
+        />
+      )}
     </WorkspaceContext>
   );
 }

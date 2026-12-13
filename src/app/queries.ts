@@ -9,6 +9,7 @@ import {
   listInstallations,
   listFileHistory,
 } from '../core/github/api.ts';
+import { compareDrafts, getFiles, listDrafts } from '../core/github/drafts.ts';
 import type { RepoRef } from '../core/github/types.ts';
 import { documentPreview } from '../core/markdown/preview.ts';
 import { fetchPublicConfig } from '../platform/web/auth';
@@ -27,6 +28,11 @@ export const queryKeys = {
   drafts: (r: RepoRef, branch: string) => ['drafts', r.owner, r.repo, branch] as const,
   history: (r: RepoRef, branch: string, path: string) =>
     ['history', r.owner, r.repo, branch, path] as const,
+  /** Drafts on GitHub (branches). Not `drafts`, which are unsaved changes on this device. */
+  branches: (r: RepoRef) => ['branches', r.owner, r.repo] as const,
+  compare: (r: RepoRef, base: string, head: string) =>
+    ['compare', r.owner, r.repo, base, head] as const,
+  files: (r: RepoRef, commitSha: string) => ['files', r.owner, r.repo, commitSha] as const,
 };
 
 export function usePublicConfig() {
@@ -134,5 +140,45 @@ export function useInstallations(enabled: boolean) {
     queryFn: () => listInstallations(github),
     enabled,
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Every draft of a space (GitHub branches), refreshed every minute while shown. */
+export function useDraftList(ref: RepoRef, enabled = true) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.branches(ref),
+    queryFn: () => listDrafts(github, ref),
+    enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+const isVersion = (name: string | undefined) => name !== undefined && /^[0-9a-f]{40}$/.test(name);
+
+/**
+ * What `head` has that `base` lacks. Pass versions (commit SHAs) to cache the answer for good,
+ * or draft names for an answer that refreshes.
+ */
+export function useComparison(ref: RepoRef, base: string | undefined, head: string | undefined) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.compare(ref, base ?? '', head ?? ''),
+    queryFn: () => compareDrafts(github, ref, base ?? '', head ?? ''),
+    enabled: base !== undefined && head !== undefined && base !== head,
+    staleTime: isVersion(base) && isVersion(head) ? Infinity : 30_000,
+  });
+}
+
+/** Every file of one version, by path. Versions never change. */
+export function useVersionFiles(ref: RepoRef, commitSha: string | undefined) {
+  const { github } = usePlatform();
+  return useQuery({
+    queryKey: queryKeys.files(ref, commitSha ?? ''),
+    queryFn: () => getFiles(github, ref, commitSha ?? ''),
+    enabled: commitSha !== undefined,
+    staleTime: Infinity,
+    gcTime: 10 * 60 * 1000,
   });
 }

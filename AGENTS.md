@@ -121,6 +121,17 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   `core/markdown/merge.ts`); when both changed the same lines, a banner asks the person to
   choose what to keep, part by part (`ResolveDialog`). The draft keeps the version it started
   from until then, so saving never silently overwrites someone else's version.
+- Drafts (branches): the header shows where the person is (published version or a draft) and
+  opens the drafts list (`features/drafts`): the published version, your drafts
+  (`glosa/<login>/<name>`), Claude's (`claude/…`) and other people's, with what each has that the
+  published version lacks. A draft's changes are reviewed file by file and paragraph by paragraph
+  (`core/markdown/changes.ts`), then brought over: "Bring to X" into the current draft, "Publish"
+  into the published version (a publish proposal when that branch is protected), "Update" from
+  the published version. GitHub combines when it can (`POST /merges`); otherwise Glosa merges each
+  document by paragraphs (`core/markdown/merge.ts`, units in `units.ts`) and asks only about parts
+  both changed: keep one side, both, or write it again. The result is one version with both drafts
+  as parents. Drafts are never deleted automatically; one with nothing left to publish can be.
+  Comments that link to a draft (Claude's replies) show a card to review it.
 - Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
   resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
   top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.

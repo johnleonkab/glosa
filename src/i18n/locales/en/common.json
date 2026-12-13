@@ -163,7 +163,8 @@
     "createDocument": "Create document {{path}}",
     "createFolder": "Create folder {{path}}",
     "uploadImage": "Add image {{path}}",
-    "rename": "Rename {{from}} to {{to}}"
+    "rename": "Rename {{from}} to {{to}}",
+    "bring": "Bring changes from \"{{from}}\" into \"{{to}}\""
   },
   "rename": {
     "error": "Couldn't rename. Please try again.",
@@ -558,8 +559,6 @@
     "dialog": {
       "title": "Choose what to keep",
       "body": "You and {{name}} both changed these parts of the document. Everything else is already combined.",
-      "allMine": "Keep all of mine",
-      "allTheirs": "Use all of {{name}}'s",
       "part": "Part {{n}} of {{total}}",
       "after": "After:",
       "mine": "Your version",
@@ -567,7 +566,102 @@
       "both": "Keep both, one after the other",
       "removed": "Deleted in this version",
       "cancel": "Not now",
-      "apply": "Apply"
+      "apply": "Apply",
+      "allOf": "All from \"{{name}}\"",
+      "write": "Write it again",
+      "writeLabel": "Text for this part",
+      "removedFile": "File deleted",
+      "changedFile": "File changed",
+      "applying": "Applying…"
     }
+  },
+  "drafts": {
+    "switch": "You're in {{name}}. See $t(glossary:draft.other)",
+    "title": "$t(glossary:draft.Other)",
+    "intro": "Each $t(glossary:draft.one) is a copy of the space to work in without touching the $t(glossary:main.one). Open them here, review their changes and bring them to where you are.",
+    "yours": "Your $t(glossary:draft.other)",
+    "claude": "From Claude",
+    "others": "From other people",
+    "claudeIssue": "Claude · conversation #{{n}}",
+    "claudeOther": "Claude · {{name}}",
+    "here": "You're here",
+    "open": "Open",
+    "update": "Update with the $t(glossary:main.one)",
+    "review": "Review changes",
+    "reviewPublish": "Review and $t(glossary:publish.verb)",
+    "remove": "Delete",
+    "close": "Close",
+    "loadError": "Couldn't load the $t(glossary:draft.other).",
+    "by": "{{name}}, {{when}}",
+    "status": {
+      "allPublished": "Everything is in the $t(glossary:main.one)",
+      "ahead_one": "{{count}} un-published $t(glossary:version.one)",
+      "ahead_other": "{{count}} un-published $t(glossary:version.other)",
+      "behind_one": "missing {{count}} published $t(glossary:version.one)",
+      "behind_other": "missing {{count}} published $t(glossary:version.other)"
+    },
+    "new": {
+      "label": "New $t(glossary:draft.one)",
+      "hint": "Starts from what you're looking at now. Nobody sees its changes in the $t(glossary:main.one) until you publish them.",
+      "create": "Create",
+      "creating": "Creating…",
+      "error": "Couldn't create the $t(glossary:draft.one)."
+    },
+    "card": {
+      "claude": "Claude prepared changes in a $t(glossary:draft.one).",
+      "someone": "This comment links to a $t(glossary:draft.one).",
+      "published": "These changes are already in the $t(glossary:main.one).",
+      "claudeFiles_one": "Claude changed {{count}} file in a $t(glossary:draft.one).",
+      "claudeFiles_other": "Claude changed {{count}} files in a $t(glossary:draft.one).",
+      "someoneFiles_one": "This $t(glossary:draft.one) changes {{count}} file.",
+      "someoneFiles_other": "This $t(glossary:draft.one) changes {{count}} files."
+    }
+  },
+  "review": {
+    "title": "Changes in \"{{name}}\"",
+    "against": "What it has that \"{{target}}\" doesn't",
+    "lastBy": "last changed by {{name}}, {{when}}",
+    "filesLabel": "Changed files",
+    "loadError": "Couldn't load the changes.",
+    "nothingToBring": "\"{{target}}\" already has everything in this $t(glossary:draft.one).",
+    "change": {
+      "added": "New",
+      "removed": "Deleted",
+      "modified": "Changed",
+      "renamed": "Moved from {{from}}"
+    },
+    "whole": {
+      "added": "New file. It will be brought over as is.",
+      "removed": "This file is deleted.",
+      "modified": "This file changed. It isn't a text document, so it will be brought over as is.",
+      "renamed": "This file was moved."
+    },
+    "fileError": "Couldn't read this file.",
+    "noTextChanges": "Only spaces or line breaks change.",
+    "unchanged_one": "{{count}} unchanged part",
+    "unchanged_other": "{{count}} unchanged parts",
+    "bring": "Bring to \"{{target}}\"",
+    "publish": "$t(glossary:publish.Verb)",
+    "propose": "Create $t(glossary:proposal.one)",
+    "working": "Bringing changes…",
+    "done": "Done: \"{{target}}\" now has the changes from \"{{name}}\".",
+    "nothing": "\"{{target}}\" already had all these changes.",
+    "proposal": "The $t(glossary:main.one) is protected: we opened a $t(glossary:proposal.one) for someone to approve on GitHub.",
+    "viewProposal": "View on GitHub",
+    "proposalTitle": "$t(glossary:publish.Verb) \"{{name}}\"",
+    "proposalBody": "Created from Glosa.",
+    "error": {
+      "moved": "Someone saved to \"{{target}}\" in the meantime. Try again.",
+      "truncated": "This space has too many files to combine from Glosa.",
+      "failed": "Couldn't bring the changes. Try again."
+    },
+    "choicesBody": "\"{{name}}\" and \"{{target}}\" changed the same parts. Everything else is already combined.",
+    "openDraft": "Open this $t(glossary:draft.one)",
+    "goTo": "Go to \"{{target}}\"",
+    "close": "Close"
+  },
+  "changes": {
+    "added": "Added",
+    "removed": "Removed"
   }
 }
