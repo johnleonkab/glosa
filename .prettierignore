@@ -4,3 +4,7 @@ node_modules
 package-lock.json
 .agents
 skills-lock.json
+desktop/dist
+desktop/web
+desktop/release
+desktop/package-lock.json

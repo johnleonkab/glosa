@@ -6,7 +6,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-server', 'node_modules', '.agents', 'public'] },
+  // desktop/ has its own dependencies (Electron) and typecheck: npm --prefix desktop run typecheck.
+  { ignores: ['dist', 'dist-server', 'node_modules', '.agents', 'public', 'desktop'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

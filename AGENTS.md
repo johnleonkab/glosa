@@ -21,6 +21,7 @@ clean editor. Open source and self-hostable (laptop or VPS). Web first; an Elect
 | `npm run build`     | `dist/` (web) and `dist-server/` (server)                  |
 | `npm start`         | Production server: serves `dist/` and the auth routes      |
 | `npm run check`     | Everything CI runs. **Run this before you finish a task.** |
+| `npm run desktop`   | Build and open the macOS app (see docs/desktop.md)         |
 
 Node 24+ (see `.nvmrc`). npm is the package manager; commit `package-lock.json`.
 Setup for GitHub/Google sign-in: [docs/self-hosting.md](docs/self-hosting.md).
@@ -49,8 +50,14 @@ Data flow: `features → app/queries (TanStack Query) → core/github → GitHub
 The browser calls `api.github.com` directly with a short-lived token from `POST /api/github/token`.
 The refresh token stays in the encrypted cookie on the server side.
 
-**Electron later:** add `src/platform/electron/` implementing `AuthProvider` (GitHub device flow,
-OS keychain) and `KeyValueStore` (file system). `core/` and the UI must not need changes.
+**Desktop (macOS preview):** `desktop/` is an Electron app with its own `package.json`
+(Electron never enters the web build or its CI). It serves the web build from `app://glosa/`;
+`desktop/main.ts` signs in through the Glosa website (`/auth/desktop/*`: a sealed, PKCE-bound
+code sent back to 127.0.0.1; refreshes go through the website) or with GitHub's device flow,
+and keeps tokens in `safeStorage`, and
+`desktop/preload.ts` exposes a small bridge that `src/platform/electron/` turns into a
+`Platform` (`src/platform/types.ts`). `main.tsx` picks the platform. `core/` and the UI don't
+know which one runs. See docs/desktop.md.
 
 **Runtimes:** `server/app.ts` is runtime-neutral (web standards only: Web Crypto, fetch,
 `btoa`). `server/index.ts` runs it on Node (dev, Docker, VPS) and adds static files;

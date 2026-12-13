@@ -12,7 +12,6 @@ import {
 import { compareDrafts, getFiles, listDrafts } from '../core/github/drafts.ts';
 import type { RepoRef } from '../core/github/types.ts';
 import { documentPreview } from '../core/markdown/preview.ts';
-import { fetchPublicConfig } from '../platform/web/auth';
 import { usePlatform } from './platform-context';
 
 export const queryKeys = {
@@ -36,7 +35,8 @@ export const queryKeys = {
 };
 
 export function usePublicConfig() {
-  return useQuery({ queryKey: queryKeys.config, queryFn: fetchPublicConfig, staleTime: Infinity });
+  const { config } = usePlatform();
+  return useQuery({ queryKey: queryKeys.config, queryFn: config, staleTime: Infinity });
 }
 
 export function useSession() {

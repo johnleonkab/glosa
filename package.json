@@ -22,6 +22,8 @@
     "start": "node --env-file-if-exists=.env dist-server/index.js",
     "preview": "npm run build && npm start",
     "deploy:cloudflare": "npm run build:web && wrangler deploy",
+    "desktop": "npm run build:web && npm --prefix desktop start",
+    "desktop:package": "npm run build:web && npm --prefix desktop run package",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

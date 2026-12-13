@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createApp, describeAuthError, safeReturnTo } from './app.ts';
 import type { ServerConfig } from './config.ts';
 import { createProviders } from './providers.ts';
+import { createSealer, type DesktopHandoff } from './session.ts';
+import * as oidc from 'openid-client';
 
 const config: ServerConfig = {
   port: 0,
@@ -77,6 +79,63 @@ describe('auth routes', () => {
     const res = await app.request('/auth/github/callback?code=abc&state=xyz');
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe('/?authError=github');
+  });
+});
+
+describe('desktop sign-in', () => {
+  const verifier = 'v'.repeat(43);
+
+  it('rejects a start without a valid port or challenge', async () => {
+    expect((await app.request('/auth/desktop/start?port=80&challenge=x')).status).toBe(400);
+    expect((await app.request('/auth/desktop/start?port=50000&challenge=short')).status).toBe(400);
+  });
+
+  it('starts the GitHub sign-in with the usual callback', async () => {
+    const challenge = await oidc.calculatePKCECodeChallenge(verifier);
+    const res = await app.request(`/auth/desktop/start?port=50000&challenge=${challenge}`);
+    expect(res.status).toBe(302);
+    const location = new URL(res.headers.get('location') ?? '');
+    expect(location.searchParams.get('redirect_uri')).toBe(
+      'http://localhost:5173/auth/github/callback',
+    );
+    expect(res.headers.get('set-cookie')).toContain('glosa_oauth');
+  });
+
+  it('hands tokens only to the app that holds the verifier', async () => {
+    const handoff: DesktopHandoff = {
+      kind: 'desktop-handoff',
+      challenge: await oidc.calculatePKCECodeChallenge(verifier),
+      account: {
+        id: 1,
+        login: 'ana',
+        name: null,
+        avatarUrl: '',
+        accessToken: 'ghu_x',
+        accessTokenExpiresAt: null,
+        refreshToken: null,
+        refreshTokenExpiresAt: null,
+      },
+    };
+    const code = await createSealer(config.sessionSecret).seal(handoff, 60);
+    const exchange = (v: string) =>
+      app.request('/auth/desktop/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, verifier: v }),
+      });
+    expect((await exchange('w'.repeat(43))).status).toBe(401);
+    const ok = await exchange(verifier);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ login: 'ana', accessToken: 'ghu_x' });
+  });
+
+  it('refuses a code that is not a sealed handoff', async () => {
+    const res = await app.request('/auth/desktop/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: 'nope', verifier }),
+    });
+    expect(res.status).toBe(401);
   });
 });
 

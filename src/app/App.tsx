@@ -4,7 +4,7 @@ import { BrowserRouter, Route, Routes, useNavigate } from 'react-router';
 import { GitHubAuthError } from '../core/auth/types.ts';
 import { AuthGate } from '../features/auth/AuthGate';
 import { RepoPicker } from '../features/repos/RepoPicker';
-import type { Platform } from '../platform/web';
+import type { Platform } from '../platform/types.ts';
 import { Loading } from '../ui/Loading';
 import { PlatformProvider } from './platform';
 import { useApplyTheme } from './useApplyTheme';
@@ -12,6 +12,9 @@ import { useApplyTheme } from './useApplyTheme';
 // The editor (CodeMirror, Markdown rendering) loads only when a repository is opened.
 const SelfHostingGuide = lazy(() =>
   import('../features/guide/SelfHostingGuide').then((m) => ({ default: m.SelfHostingGuide })),
+);
+const DesktopSignedIn = lazy(() =>
+  import('../features/auth/DesktopSignedIn').then((m) => ({ default: m.DesktopSignedIn })),
 );
 const SettingsPage = lazy(() =>
   import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
@@ -64,6 +67,8 @@ export function App({ platform }: { platform: Platform }) {
             <Routes>
               {/* Public pages, readable without signing in. */}
               <Route path="/self-hosting" element={<SelfHostingGuide />} />
+              {/* The browser's last stop when signing in for the desktop app. */}
+              <Route path="/desktop/signed-in" element={<DesktopSignedIn />} />
               {/* Everything else needs a session (signed out, "/" shows the landing). */}
               <Route
                 path="*"

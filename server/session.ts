@@ -35,6 +35,31 @@ export interface OAuthState {
   state: string;
   codeVerifier: string;
   returnTo: string;
+  /** Sign-in for the desktop app: where it waits (127.0.0.1) and its PKCE challenge. */
+  desktop?: { port: number; challenge: string };
+}
+
+/**
+ * GitHub tokens on their way to the desktop app: sealed, short-lived, and bound to the app's
+ * PKCE challenge, so only the app that started the sign-in can exchange them.
+ */
+export interface DesktopHandoff {
+  kind: 'desktop-handoff';
+  challenge: string;
+  account: GitHubAccount;
+}
+
+export const DESKTOP_HANDOFF_MAX_AGE_S = 120;
+
+export function isDesktopHandoff(value: unknown): value is DesktopHandoff {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'kind' in value &&
+    value.kind === 'desktop-handoff' &&
+    'challenge' in value &&
+    'account' in value
+  );
 }
 
 export const SESSION_COOKIE = 'glosa_session';

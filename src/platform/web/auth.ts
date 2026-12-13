@@ -4,6 +4,7 @@ import {
   type SessionInfo,
   type SignInProvider,
 } from '../../core/auth/types.ts';
+import type { PublicConfig } from '../types.ts';
 import { resetIdentity, track } from './analytics.ts';
 
 const CSRF_HEADER = { 'X-Glosa-Request': '1' };
@@ -78,13 +79,6 @@ export function createWebAuthProvider(): AuthProvider {
       });
     },
   };
-}
-
-export interface PublicConfig {
-  googleEnabled: boolean;
-  /** This instance's source code (AGPL-3.0 requires offering it to its users). */
-  sourceUrl: string;
-  githubAppInstallUrl: string;
 }
 
 export async function fetchPublicConfig(): Promise<PublicConfig> {

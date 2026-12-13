@@ -1,0 +1,49 @@
+{
+  "name": "glosa-desktop",
+  "productName": "Glosa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Glosa for macOS: the web app with GitHub sign-in through the device flow.",
+  "license": "AGPL-3.0-only",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-builder --mac --arm64",
+    "typecheck": "tsc --noEmit",
+    "icon": "electron build/render-icon.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  },
+  "build": {
+    "appId": "dev.glosa.desktop",
+    "productName": "Glosa",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "web/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "identity": null,
+      "icon": "build/icon.png"
+    },
+    "dmg": {
+      "icon": "build/icon.png",
+      "title": "Glosa"
+    }
+  }
+}

@@ -811,5 +811,21 @@
     "history": "Se guardará como una versión: lo eliminado seguirá en el historial del espacio en GitHub.",
     "error": "No se ha podido eliminar. Vuelve a intentarlo.",
     "truncated": "Este espacio es demasiado grande para eliminar carpetas desde Glosa."
+  },
+  "desktop": {
+    "signIn": {
+      "title": "Autoriza Glosa en GitHub",
+      "detail": "Se ha abierto GitHub en tu navegador. Si te pide un código, pega este: {{code}} (ya está copiado). Glosa seguirá sola en cuanto lo autorices.",
+      "cancel": "Cancelar",
+      "webTitle": "Inicia sesión en el navegador",
+      "webDetail": "Se ha abierto la web de Glosa. Completa allí el inicio de sesión con GitHub y vuelve: Glosa seguirá sola. Si la web no carga, usa un código de GitHub.",
+      "useCode": "Usar un código"
+    },
+    "done": {
+      "title": "Listo. Ya puedes volver a Glosa",
+      "body": "La app de Glosa ya tiene tu sesión. Puedes cerrar esta pestaña.",
+      "failedTitle": "No se ha completado el inicio de sesión",
+      "failedBody": "Vuelve a la app de Glosa e inténtalo de nuevo. Si sigue sin funcionar, elige «Usar un código»."
+    }
   }
 }

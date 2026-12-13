@@ -811,5 +811,21 @@
     "history": "It's saved as a version: what you delete stays in the space's history on GitHub.",
     "error": "Couldn't delete. Try again.",
     "truncated": "This space is too big to delete folders from Glosa."
+  },
+  "desktop": {
+    "signIn": {
+      "title": "Authorize Glosa on GitHub",
+      "detail": "GitHub opened in your browser. If it asks for a code, paste this one: {{code}} (already copied). Glosa carries on by itself as soon as you authorize it.",
+      "cancel": "Cancel",
+      "webTitle": "Sign in in your browser",
+      "webDetail": "The Glosa website opened. Finish signing in with GitHub there and come back: Glosa carries on by itself. If the website doesn't load, use a GitHub code.",
+      "useCode": "Use a code"
+    },
+    "done": {
+      "title": "Done. You can go back to Glosa",
+      "body": "The Glosa app has your session now. You can close this tab.",
+      "failedTitle": "Signing in didn't finish",
+      "failedBody": "Go back to the Glosa app and try again. If it still fails, choose \"Use a code\"."
+    }
   }
 }

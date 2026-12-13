@@ -5,6 +5,8 @@ import type { ServerConfig } from './config.ts';
 import type { Providers } from './providers.ts';
 import { STATIC_HEADERS } from './security-headers.ts';
 import {
+  DESKTOP_HANDOFF_MAX_AGE_S,
+  isDesktopHandoff,
   OAUTH_COOKIE,
   OAUTH_MAX_AGE_S,
   SESSION_COOKIE,
@@ -13,6 +15,7 @@ import {
   emptySession,
   isOAuthState,
   isSession,
+  type DesktopHandoff,
   type GitHubAccount,
   type OAuthState,
   type Session,
@@ -208,21 +211,18 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
 
   // ---- OAuth round trips -----------------------------------------------------------------
 
-  app.get('/auth/:provider/start', async (c) => {
-    const provider = c.req.param('provider');
-    if (provider !== 'github' && provider !== 'google') return c.notFound();
-
+  /** Starts an OAuth round trip: a sealed cookie with the state and PKCE verifier, then away. */
+  async function beginSignIn(
+    c: Context,
+    provider: Provider,
+    extra: Pick<OAuthState, 'returnTo'> & Partial<Pick<OAuthState, 'desktop'>>,
+  ) {
     const oauth = await providerConfig(provider);
     if (!oauth) return c.notFound();
 
     const codeVerifier = oidc.randomPKCECodeVerifier();
     const state = oidc.randomState();
-    const pending: OAuthState = {
-      provider,
-      state,
-      codeVerifier,
-      returnTo: safeReturnTo(c.req.query('returnTo')),
-    };
+    const pending: OAuthState = { provider, state, codeVerifier, ...extra };
     setCookie(
       c,
       OAUTH_COOKIE,
@@ -239,6 +239,63 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
     if (provider === 'google') params.scope = 'openid email profile';
 
     return c.redirect(oidc.buildAuthorizationUrl(oauth, params).href);
+  }
+
+  // ---- Desktop app sign-in through the web -----------------------------------------------
+  // The app waits on 127.0.0.1:<port>. GitHub's tokens reach it sealed and bound to the app's
+  // PKCE challenge; the app exchanges them with its verifier. The app's tokens are its own: the
+  // browser's session is not touched (GitHub rotates refresh tokens, so they can't be shared).
+
+  app.get('/auth/desktop/start', (c) => {
+    const port = Number(c.req.query('port'));
+    const challenge = c.req.query('challenge') ?? '';
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+      return c.json({ error: 'bad_port' }, 400);
+    }
+    if (!/^[A-Za-z0-9_-]{43}$/.test(challenge)) return c.json({ error: 'bad_challenge' }, 400);
+    return beginSignIn(c, 'github', { returnTo: '/', desktop: { port, challenge } });
+  });
+
+  app.post('/auth/desktop/token', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const body = (await c.req.json().catch(() => null)) as {
+      code?: unknown;
+      verifier?: unknown;
+    } | null;
+    if (typeof body?.code !== 'string' || typeof body.verifier !== 'string') {
+      return c.json({ error: 'bad_request' }, 400);
+    }
+    const handoff = await sealer.unseal(body.code);
+    if (!isDesktopHandoff(handoff)) return c.json({ error: 'expired' }, 401);
+    if ((await oidc.calculatePKCECodeChallenge(body.verifier)) !== handoff.challenge) {
+      return c.json({ error: 'mismatch' }, 401);
+    }
+    log?.('info', 'auth_desktop_sign_in_completed');
+    return c.json(handoff.account);
+  });
+
+  /** The desktop app can't refresh web-flow tokens itself: that needs the client secret. */
+  app.post('/auth/desktop/refresh', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const body = (await c.req.json().catch(() => null)) as { refreshToken?: unknown } | null;
+    if (typeof body?.refreshToken !== 'string') return c.json({ error: 'bad_request' }, 400);
+    try {
+      const tokens = await oidc.refreshTokenGrant(providers.github, body.refreshToken);
+      return c.json({
+        accessToken: tokens.access_token,
+        accessTokenExpiresAt: expiresAt(tokens.expires_in),
+        refreshToken: tokens.refresh_token ?? null,
+        refreshTokenExpiresAt: expiresAt(tokens.refresh_token_expires_in),
+      });
+    } catch {
+      return c.json({ error: 'reauth_required' }, 401);
+    }
+  });
+
+  app.get('/auth/:provider/start', async (c) => {
+    const provider = c.req.param('provider');
+    if (provider !== 'github' && provider !== 'google') return c.notFound();
+    return beginSignIn(c, provider, { returnTo: safeReturnTo(c.req.query('returnTo')) });
   });
 
   app.get('/auth/:provider/callback', async (c) => {
@@ -247,9 +304,12 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
 
     const pending = await sealer.unseal(getCookie(c, OAUTH_COOKIE));
     deleteCookie(c, OAUTH_COOKIE, { path: '/' });
+    const desktop = isOAuthState(pending) ? pending.desktop : undefined;
     const fail = (reason: string) => {
       console.error(`[auth] ${provider} callback failed: ${reason}`);
       log?.('warn', 'auth_sign_in_failed', { provider });
+      // The desktop app is waiting: tell it, so it stops.
+      if (desktop) return c.redirect(`http://127.0.0.1:${desktop.port}/callback?error=1`);
       return c.redirect(`/?authError=${provider}`);
     };
 
@@ -308,6 +368,18 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
           refreshToken: tokens.refresh_token ?? null,
           refreshTokenExpiresAt: expiresAt(tokens.refresh_token_expires_in),
         };
+        if (desktop) {
+          const handoff: DesktopHandoff = {
+            kind: 'desktop-handoff',
+            challenge: desktop.challenge,
+            account,
+          };
+          const code = await sealer.seal(handoff, DESKTOP_HANDOFF_MAX_AGE_S);
+          log?.('info', 'auth_desktop_handoff', { provider });
+          return c.redirect(
+            `http://127.0.0.1:${desktop.port}/callback?code=${encodeURIComponent(code)}`,
+          );
+        }
         session.github = account;
       }
 

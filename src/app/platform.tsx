@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Platform } from '../platform/web';
+import type { Platform } from '../platform/types.ts';
 import { PlatformContext } from './platform-context';
 
 export function PlatformProvider({
