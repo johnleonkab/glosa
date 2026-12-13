@@ -1,5 +1,5 @@
 /**
- * "Glosa" set in Literata, followed by a proofreader's caret (‸) in blue pencil: the mark a
+ * "Glosa" set in IBM Plex Serif, followed by a proofreader's caret (‸) in blue pencil: the mark a
  * copy editor draws to say "insert here". It is Glosa's signature detail.
  */
 export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {

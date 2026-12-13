@@ -58,14 +58,17 @@ surface, in both themes. Folders use the folder icon; files without an extension
 
 ## Typography
 
-| Role    | Family                     | Where                                        |
-| ------- | -------------------------- | -------------------------------------------- |
-| `serif` | Literata (variable, opsz)  | Documents, headings, the landing's headlines |
-| `sans`  | Atkinson Hyperlegible Next | The interface: buttons, labels, menus, notes |
-| `mono`  | IBM Plex Mono 400          | Code only: code blocks, YAML, version ids    |
+| Role    | Family                   | Where                                        |
+| ------- | ------------------------ | -------------------------------------------- |
+| `serif` | IBM Plex Serif 400–700   | Documents, headings, the landing's headlines |
+| `sans`  | IBM Plex Sans (variable) | The interface: buttons, labels, menus, notes |
+| `mono`  | IBM Plex Mono 400        | Code only: code blocks, YAML, version ids    |
 
-Literata was designed for reading books on screens; Atkinson Hyperlegible was designed for the
-Braille Institute to be legible for everyone, which fits a product for people who don't know Git.
+One superfamily, IBM Plex, drawn to carry an engineering company's documents and its code in
+one voice: exactly Glosa's job, Markdown documents that live in Git. The serif reads well at
+length on screen, the sans stays clear at small UI sizes, and the three share proportions, so
+documents, interface and code feel like one hand. Plex Serif is static: weights between steps
+(the document's 560 and 650) resolve to the next weight up.
 Fonts are self-hosted through Fontsource. **Never load fonts from a CDN** (privacy, self-hosting).
 
 | Token     | Size / line height | Use                          |
@@ -86,7 +89,7 @@ Document text is set at a 68ch measure. Headings in documents use weight 500–6
 
 ## The signature: the proofreader's caret
 
-The wordmark is "Glosa" in Literata followed by a caret (‸) in blue pencil: the mark a copy
+The wordmark is "Glosa" in IBM Plex Serif followed by a caret (‸) in blue pencil: the mark a copy
 editor draws to say "insert here". It's Glosa's one decorative gesture; don't add others.
 
 ## Space, shape, depth
