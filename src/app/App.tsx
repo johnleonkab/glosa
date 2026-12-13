@@ -5,7 +5,13 @@ import { GitHubAuthError } from '../core/auth/types.ts';
 import { AuthGate } from '../features/auth/AuthGate';
 import { RepoPicker } from '../features/repos/RepoPicker';
 import type { Platform } from '../platform/types.ts';
+import { ShortcutsDialog } from '../features/help/ShortcutsDialog';
+import { CommandPalette } from '../features/palette/CommandPalette';
+import { useAppPaletteItems } from '../features/palette/useAppPaletteItems';
+import { useHelpStore } from '../state/help';
+import { usePaletteStore } from '../state/palette';
 import { Loading } from '../ui/Loading';
+import { matchesShortcut, SHORTCUTS } from '../ui/shortcuts';
 import { PlatformProvider } from './platform';
 import { useApplyTheme } from './useApplyTheme';
 
@@ -33,22 +39,42 @@ const queryClient = new QueryClient({
   },
 });
 
-/** ⌘, (Ctrl+, on Windows and Linux) opens settings, as in most desktop editors. */
+/**
+ * Shortcuts that work on every signed-in screen: ⌘, (Ctrl+,) opens settings, as in most desktop
+ * editors, and ⌘/ lists every shortcut.
+ */
 function GlobalShortcuts() {
   const navigate = useNavigate();
+  const setShortcutsOpen = useHelpStore((s) => s.setShortcutsOpen);
+  const showPalette = usePaletteStore((s) => s.show);
+  useAppPaletteItems();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+      if (matchesShortcut(e, SHORTCUTS.quickOpen)) {
+        e.preventDefault();
+        showPalette();
+      } else if (matchesShortcut(e, SHORTCUTS.commands)) {
+        e.preventDefault();
+        showPalette('>');
+      } else if (matchesShortcut(e, SHORTCUTS.settings)) {
         e.preventDefault();
         void navigate('/settings');
+      } else if (matchesShortcut(e, SHORTCUTS.shortcuts)) {
+        e.preventDefault();
+        setShortcutsOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [navigate]);
-  return null;
+  }, [navigate, setShortcutsOpen, showPalette]);
+  return (
+    <>
+      <ShortcutsDialog />
+      <CommandPalette />
+    </>
+  );
 }
 
 export function App({ platform }: { platform: Platform }) {

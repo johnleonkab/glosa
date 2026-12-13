@@ -58,7 +58,7 @@ export function FormDialog(props: FormDialogProps) {
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
       <form
         className="p-6"

@@ -5,7 +5,7 @@ import type { RepoRef } from '../../core/github/types.ts';
 import type { Resolution } from '../../core/markdown/merge.ts';
 import { Button } from '../../ui/Button';
 import { buttonClass } from '../../ui/button-class';
-import { ExternalIcon } from '../../ui/icons';
+import { BringIcon, ExternalIcon, PublishIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { relativeTime } from '../comments/time';
@@ -109,9 +109,9 @@ export function ReviewDialog(props: ReviewDialogProps) {
         e.preventDefault();
         if (!working) onClose();
       }}
-      className="m-auto flex h-[calc(100vh-2rem)] w-[min(72rem,calc(100vw-2rem))] flex-col rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto flex h-[calc(100vh-2rem)] w-[min(72rem,calc(100vw-2rem))] flex-col rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
-      <div className="border-b border-rule px-6 py-4">
+      <div className="border-b border-rule px-6 pb-4 pt-6">
         <h2 id={titleId} className="font-serif text-lede font-medium">
           {t('review.title', { name: sourceName })}
         </h2>
@@ -202,7 +202,7 @@ export function ReviewDialog(props: ReviewDialogProps) {
                 href={finished.url}
                 target="_blank"
                 rel="noreferrer"
-                className={buttonClass('outline', 'h-8 px-3')}
+                className={buttonClass('outline', '', 'sm')}
               >
                 {t('review.viewProposal')}
                 <ExternalIcon />
@@ -248,6 +248,7 @@ export function ReviewDialog(props: ReviewDialogProps) {
               disabled={working || !comparison.data || files.length === 0}
               onClick={start}
             >
+              {!working && (publishing ? <PublishIcon /> : <BringIcon />)}
               {working ? t('review.working') : actionLabel}
             </Button>
           )}

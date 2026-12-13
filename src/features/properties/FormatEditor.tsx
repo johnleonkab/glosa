@@ -249,7 +249,8 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
           />
           <Button
             variant="quiet"
-            className="mt-2 h-7 px-2 text-meta"
+            size="xs"
+            className="mt-2"
             onClick={() => {
               setFields((all) => [...all, { ...newField(''), origin: null, fields: [] }]);
             }}
@@ -327,7 +328,7 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
                 action={
                   <Button
                     variant="outline"
-                    className="h-8 px-3"
+                    size="sm"
                     disabled={dirty}
                     title={dirty ? t('format.saveFirst') : undefined}
                     onClick={() => {
@@ -552,7 +553,8 @@ function FieldEditor(props: {
           <FieldList fields={field.fields} at={at} onChange={onChange} />
           <Button
             variant="quiet"
-            className="ml-4 mt-1 h-7 px-2 text-meta"
+            size="xs"
+            className="ml-4 mt-1"
             onClick={() => {
               set({ fields: [...field.fields, { ...newField(''), origin: null, fields: [] }] });
             }}

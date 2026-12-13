@@ -4,6 +4,7 @@ import { useComparison, useDraftList, useRepo } from '../../app/queries';
 import { draftOwner, linkedDraft } from '../../core/github/drafts.ts';
 import type { RepoRef } from '../../core/github/types.ts';
 import { Button } from '../../ui/Button';
+import { ReviewIcon } from '../../ui/icons';
 
 /**
  * Under a comment that links to a draft (Claude replies with one when it changed files): what the
@@ -36,7 +37,7 @@ export function DraftLinkCard({ repo, text }: { repo: RepoRef; text: string }) {
       {count !== 0 && (
         <Button
           variant="outline"
-          className="h-7 px-2"
+          size="xs"
           onClick={() => {
             const next = new URLSearchParams(params);
             next.set('review', name);
@@ -44,6 +45,7 @@ export function DraftLinkCard({ repo, text }: { repo: RepoRef; text: string }) {
             setParams(next);
           }}
         >
+          <ReviewIcon width={14} height={14} />
           {t('drafts.review')}
         </Button>
       )}

@@ -27,6 +27,25 @@
   }
 }
 
+/* Something that appears in place (a notice, a side column): a short fade, no movement. */
+.motion-fade-in {
+  animation: motion-fade-in 160ms ease-out both;
+}
+
+/* Dialogs rise slightly over a backdrop that fades in. They close at once. */
+dialog[open] {
+  animation: motion-dialog-in 200ms var(--ease-arrive);
+}
+dialog[open]::backdrop {
+  animation: motion-fade-in 200ms ease-out;
+}
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 /* A count that appears or grows. */
 .motion-badge-in {
   animation: motion-badge-in 200ms var(--ease-arrive) both;
@@ -105,7 +124,8 @@
 @media (prefers-reduced-motion: reduce) {
   .motion-pop-in,
   .motion-badge-in,
-  .motion-note-in {
+  .motion-note-in,
+  dialog[open] {
     animation-name: motion-fade-in;
   }
   .motion-pop-out {

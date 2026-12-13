@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/Button';
-import { BellIcon } from '../../ui/icons';
+import { BellIcon, ReviewIcon } from '../../ui/icons';
 import { displayLogin } from '../comments/people';
 import { relativeTime } from '../comments/time';
 import type { ActivityItem } from './useDraftActivity';
@@ -93,16 +93,17 @@ function Entry(props: {
           <div className="mt-1 flex gap-1">
             <Button
               variant="outline"
-              className="h-7 px-2 text-meta"
+              size="xs"
               onClick={() => {
                 onReview(item.draft);
               }}
             >
+              <ReviewIcon width={14} height={14} />
               {t('drafts.review')}
             </Button>
             <Button
               variant="quiet"
-              className="h-7 px-2 text-meta"
+              size="xs"
               onClick={() => {
                 onOpen(item.draft);
               }}
@@ -298,7 +299,7 @@ export function ActivityMenu(props: ActivityMenuProps) {
             key={unread}
             aria-hidden="true"
             data-motion=""
-            className="motion-badge-in absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-lapis px-1 text-[10px] font-semibold leading-4 text-on-ink"
+            className="motion-badge-in absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-sm bg-lapis px-1 text-micro font-semibold leading-4 text-on-ink"
           >
             {unread > 9 ? '9+' : unread}
           </span>

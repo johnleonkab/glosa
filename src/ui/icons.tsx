@@ -121,3 +121,158 @@ export function BellIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** An arrow into a tray: keep this version. */
+export function SaveIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 2.5v7" />
+      <path d="M5 6.75 8 9.75l3-3" />
+      <path d="M2.75 10.25v2a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-2" />
+    </Icon>
+  );
+}
+
+/** Two sheets, one over the other: drafts of the same space. */
+export function DraftsIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2.75" y="4.75" width="8" height="8.5" rx="1" />
+      <path d="M5.25 2.75h6.5a1 1 0 0 1 1 1v7" />
+    </Icon>
+  );
+}
+
+/** A pencil: rename. */
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10.5 2.75 13.25 5.5l-7.5 7.5-3.25.5.5-3.25 7.5-7.5Z" />
+      <path d="M9 4.25 11.75 7" />
+    </Icon>
+  );
+}
+
+/** A bin: delete. */
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.75 4.25h10.5" />
+      <path d="M6.25 4.25v-1.5h3.5v1.5" />
+      <path d="m4 4.25.6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" />
+      <path d="M6.75 7v4M9.25 7v4" />
+    </Icon>
+  );
+}
+
+/** Two sliders: settings. */
+export function SettingsIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 4.75h6M11.5 4.75h2M2.5 11.25h2M7.5 11.25h6" />
+      <circle cx="10" cy="4.75" r="1.5" />
+      <circle cx="6" cy="11.25" r="1.5" />
+    </Icon>
+  );
+}
+
+/** Leaving through a door: sign out. */
+export function SignOutIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.5 2.75H3.75a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1H6.5" />
+      <path d="M10.25 5.25 13 8l-2.75 2.75" />
+      <path d="M13 8H6.25" />
+    </Icon>
+  );
+}
+
+/** An arrow up to a line: publish. */
+export function PublishIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 13V5.25" />
+      <path d="M5 8.25 8 5.25l3 3" />
+      <path d="M3 2.75h10" />
+    </Icon>
+  );
+}
+
+/** One path joining another: bring changes. */
+export function BringIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 2.5v11" />
+      <path d="M11.5 2.5v2.75a3.5 3.5 0 0 1-3.5 3.5H4.5" />
+    </Icon>
+  );
+}
+
+/** Two columns with marks: compare changes. */
+export function ReviewIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1" />
+      <path d="M8 2.75v10.5M4.25 6h2M4.25 8.5h2M9.75 6h2M9.75 8.5h1" />
+    </Icon>
+  );
+}
+
+/** A key cap: keyboard shortcuts. */
+export function KeyboardIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="1.75" y="4" width="12.5" height="8" rx="1" />
+      <path d="M4.5 6.5h.01M7 6.5h.01M9.5 6.5h.01M12 6.5h.01M5.5 9.5h5" />
+    </Icon>
+  );
+}
+
+/** Name: value lines: properties. */
+export function PropertiesIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.75 4.5h2.5M7.25 4.5h6M2.75 8h2.5M7.25 8h6M2.75 11.5h2.5M7.25 11.5h4" />
+    </Icon>
+  );
+}
+
+/** A curved arrow back: discard unsaved changes. */
+export function UndoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5.5 3.75 2.75 6.5 5.5 9.25" />
+      <path d="M2.75 6.5h6.5a3.5 3.5 0 0 1 0 7H7" />
+    </Icon>
+  );
+}
+
+/** A magnifier: search and quick open. */
+export function SearchIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="7" cy="7" r="4.25" />
+      <path d="m10.25 10.25 3 3" />
+    </Icon>
+  );
+}
+
+/** A sun and a moon halves: appearance. */
+export function ThemeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="8" r="5.25" />
+      <path d="M8 2.75v10.5a5.25 5.25 0 0 0 0-10.5Z" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+/** A small house: back to the spaces list. */
+export function HomeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.75 7.25 8 2.75l5.25 4.5" />
+      <path d="M4.25 6v6.75a.5.5 0 0 0 .5.5h6.5a.5.5 0 0 0 .5-.5V6" />
+    </Icon>
+  );
+}

@@ -188,7 +188,8 @@ export function Composer(props: ComposerProps) {
           id={`${id}-people`}
           role="listbox"
           aria-label={t('comments.people')}
-          className="absolute left-0 right-0 top-full z-20 mt-1 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
+          data-motion=""
+          className="motion-pop-in absolute left-0 right-0 top-full z-20 mt-1 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
         >
           {suggestions.map((choice, i) => (
             <li
@@ -222,7 +223,7 @@ export function Composer(props: ComposerProps) {
                 <>
                   <span
                     aria-hidden="true"
-                    className={`grid size-4 place-items-center rounded-sm font-serif text-[0.6875rem] font-semibold leading-none ${choice.ready ? 'bg-lapis text-paper' : 'bg-paper-sunken text-ink-faint'}`}
+                    className={`grid size-4 place-items-center rounded-sm font-serif text-micro font-semibold leading-none ${choice.ready ? 'bg-lapis text-paper' : 'bg-paper-sunken text-ink-faint'}`}
                   >
                     C
                   </span>
@@ -272,7 +273,7 @@ export function Composer(props: ComposerProps) {
         )}
         <Button
           variant="primary"
-          className="h-8 px-3"
+          size="sm"
           disabled={busy || !text.trim()}
           onClick={() => void submit()}
         >

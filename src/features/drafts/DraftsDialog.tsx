@@ -13,6 +13,7 @@ import {
 import type { RepoRef } from '../../core/github/types.ts';
 import { track } from '../../platform/web/analytics';
 import { Button } from '../../ui/Button';
+import { BringIcon, PlusIcon, ReviewIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { displayLogin } from '../comments/people';
@@ -116,10 +117,10 @@ export function DraftsDialog(props: DraftsDialogProps) {
         e.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100vh-2rem)] w-[min(44rem,calc(100vw-2rem))] rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto max-h-[calc(100vh-2rem)] w-[min(44rem,calc(100vw-2rem))] rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
       <div className="flex max-h-[calc(100vh-2rem)] flex-col">
-        <div className="border-b border-rule p-6 pb-4">
+        <div className="border-b border-rule px-6 pb-4 pt-6">
           <h2 id={`${id}-title`} className="font-serif text-lede font-medium">
             {t('drafts.title')}
           </h2>
@@ -146,6 +147,7 @@ export function DraftsDialog(props: DraftsDialogProps) {
               />
             </div>
             <Button type="submit" variant="outline" disabled={creating || !title.trim()}>
+              <PlusIcon />
               {creating ? t('drafts.new.creating') : t('drafts.new.create')}
             </Button>
             <p id={`${id}-new-hint`} className="w-full text-meta text-ink-faint">
@@ -201,7 +203,7 @@ export function DraftsDialog(props: DraftsDialogProps) {
           )}
         </div>
 
-        <div className="flex justify-end border-t border-rule p-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-rule px-6 py-4">
           <Button variant="quiet" onClick={onClose}>
             {t('drafts.close')}
           </Button>
@@ -285,22 +287,24 @@ function DraftRow(props: {
         {isCurrent && !isDefault && comparison && comparison.behind > 0 && (
           <Button
             variant="outline"
-            className="h-8 px-3"
+            size="sm"
             onClick={() => {
               onReview(defaultBranch, draft.name);
             }}
           >
+            <BringIcon width={14} height={14} />
             {t('drafts.update')}
           </Button>
         )}
         {!isDefault && comparison && comparison.ahead > 0 && (
           <Button
             variant="outline"
-            className="h-8 px-3"
+            size="sm"
             onClick={() => {
               onReview(draft.name, isCurrent ? defaultBranch : currentBranch);
             }}
           >
+            <ReviewIcon width={14} height={14} />
             {isCurrent ? t('drafts.reviewPublish') : t('drafts.review')}
           </Button>
         )}

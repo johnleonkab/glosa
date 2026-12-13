@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { track } from '../../platform/web/analytics';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform-context';
 import { queryKeys, useFileContent } from '../../app/queries';
@@ -18,6 +18,8 @@ import {
   type SidePanel,
 } from '../../state/tabs';
 import { Button } from '../../ui/Button';
+import { SaveIcon, UndoIcon } from '../../ui/icons';
+import { ariaShortcut, matchesShortcut, SHORTCUTS, shortcutLabel } from '../../ui/shortcuts';
 import { ColumnResizer } from '../../ui/ColumnResizer';
 import { HistoryPanel } from '../history/HistoryPanel';
 import { HistoryToggle } from '../history/HistoryToggle';
@@ -310,6 +312,33 @@ function MarkdownEditor({
     },
   });
 
+  const canSave = draft.status !== 'clean' && incoming.kind !== 'choices';
+  const openSave = () => {
+    save.reset();
+    setDialogOpen(true);
+  };
+
+  // ⌘S saves a version of the document in the visible tab (inactive tabs stay mounted, hidden).
+  // It never falls through to the browser's "save page".
+  const rootRef = useRef<HTMLDivElement>(null);
+  const openSaveRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    openSaveRef.current = canSave ? openSave : null;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!matchesShortcut(e, SHORTCUTS.saveVersion)) return;
+      const el = rootRef.current;
+      if (!el || el.closest('[hidden]') || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      openSaveRef.current?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
   if (!draft.ready || draft.text === undefined) {
     return (
       <div className="p-8">
@@ -327,7 +356,7 @@ function MarkdownEditor({
         : t('editor.savedLocally');
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div ref={rootRef} className="flex h-full min-h-0 flex-col">
       <div className="flex h-11 shrink-0 items-center gap-3 border-b border-rule px-4">
         <p className="flex min-w-0 flex-1 items-center gap-2 text-meta" aria-live="polite">
           <span
@@ -339,6 +368,7 @@ function MarkdownEditor({
         {dirty && (
           <Button
             variant="quiet"
+            title={t('editor.discard')}
             onClick={() => {
               track('draft_discarded');
               // Comments on the discarded text go with it.
@@ -348,17 +378,18 @@ function MarkdownEditor({
               });
             }}
           >
-            {t('editor.discard')}
+            <UndoIcon />
+            <span className="hidden lg:inline">{t('editor.discard')}</span>
           </Button>
         )}
         <Button
           variant="primary"
-          disabled={!dirty || incoming.kind === 'choices'}
-          onClick={() => {
-            save.reset();
-            setDialogOpen(true);
-          }}
+          disabled={!canSave}
+          aria-keyshortcuts={ariaShortcut(SHORTCUTS.saveVersion)}
+          title={`${t('editor.saveVersion')} (${shortcutLabel(SHORTCUTS.saveVersion)})`}
+          onClick={openSave}
         >
+          <SaveIcon />
           {t('editor.saveVersion')}
         </Button>
         {toggle}
@@ -393,7 +424,7 @@ function MarkdownEditor({
             action={
               <Button
                 variant="outline"
-                className="h-8 px-3"
+                size="sm"
                 onClick={() => {
                   setResolving(true);
                 }}
@@ -410,7 +441,7 @@ function MarkdownEditor({
         <div className="border-b border-rule px-4 py-2">
           <Notice
             action={
-              <Button variant="quiet" className="h-7 px-2" onClick={dismiss}>
+              <Button variant="quiet" size="xs" onClick={dismiss}>
                 {t('incoming.dismiss')}
               </Button>
             }

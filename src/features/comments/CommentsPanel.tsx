@@ -74,10 +74,10 @@ function OutgoingStatus({
         {t('comments.sendError')}
       </span>
       <span className="ml-auto flex gap-1">
-        <Button variant="quiet" className="h-7 px-2" onClick={onRetry}>
+        <Button variant="quiet" size="xs" onClick={onRetry}>
           {t('common.retry')}
         </Button>
-        <Button variant="quiet" className="h-7 px-2" onClick={onDelete}>
+        <Button variant="quiet" size="xs" onClick={onDelete}>
           {t('comments.delete')}
         </Button>
       </span>
@@ -153,7 +153,8 @@ export function CommentsPanel(props: CommentsPanelProps) {
       id={id}
       aria-label={t('comments.title')}
       style={{ width }}
-      className="absolute inset-y-0 right-0 z-10 flex max-w-full flex-col border-l border-rule bg-paper md:static md:shrink-0 md:border-l-0"
+      data-motion=""
+      className="motion-fade-in absolute inset-y-0 right-0 z-10 flex max-w-full flex-col border-l border-rule bg-paper md:static md:shrink-0 md:border-l-0"
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule pl-4 pr-2">
         <h2 className="flex-1 text-meta font-semibold text-ink-muted">{t('comments.title')}</h2>
@@ -168,7 +169,7 @@ export function CommentsPanel(props: CommentsPanelProps) {
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4">
         {unavailable ? (
           <Notice tone="change">
             {unavailable.reason === 'disabled' ? (
@@ -205,7 +206,7 @@ export function CommentsPanel(props: CommentsPanelProps) {
               {!ui.composing && (
                 <Button
                   variant="outline"
-                  className="h-8 px-3"
+                  size="sm"
                   onClick={() => {
                     ui.setComposing({ quote: null });
                   }}
@@ -380,7 +381,7 @@ function PendingCard(props: {
       <button type="button" onClick={onActivate} className="block w-full text-left">
         {comment.quote && <Quote text={comment.quote.exact} />}
         <p className="mt-2 flex items-center gap-2 text-meta">
-          <span className="rounded-sm border border-note px-1 text-[0.6875rem] font-semibold leading-4 text-note">
+          <span className="rounded-sm border border-note px-1 text-micro font-semibold leading-4 text-note">
             {t('comments.pending')}
           </span>
           <span className="text-ink-faint">
@@ -434,7 +435,7 @@ function ThreadCard(props: {
         <span className="font-medium text-ink">{displayLogin(thread.author.login)}</span>
         <span className="text-ink-faint">{relativeTime(thread.createdAt, lang)}</span>
         {thread.resolved && (
-          <span className="ml-auto rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink-muted">
+          <span className="ml-auto rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink-muted">
             {t('comments.resolved')}
           </span>
         )}
@@ -550,7 +551,7 @@ function ThreadCard(props: {
             </Button>
             <Button
               variant="outline"
-              className="h-8 px-3"
+              size="sm"
               disabled={busy}
               onClick={() => {
                 setBusy(true);

@@ -183,7 +183,7 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
           <h2 id={`${id}-title`} className="font-serif text-lede font-medium">
             {t('spaces.newTitle')}
           </h2>
-          <p className="mt-1 text-ink-muted">{t('spaces.newBody')}</p>
+          <p className="mt-2 text-ink-muted">{t('spaces.newBody')}</p>
 
           <label className="mt-5 block font-medium" htmlFor={`${id}-name`}>
             {t('spaces.name')}
@@ -203,7 +203,7 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
             autoFocus
             className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 text-ui"
           />
-          <p id={`${id}-slug`} className="mt-1.5 font-mono text-meta text-ink-faint">
+          <p id={`${id}-slug`} className="mt-2 font-mono text-meta text-ink-faint">
             {name ? `${selectedOwner}/${name}` : t('spaces.nameHint')}
           </p>
 
@@ -234,7 +234,7 @@ export function CreateSpaceDialog({ open, onClose }: { open: boolean; onClose: (
                 onChange={(e) => {
                   setOwner(e.target.value);
                 }}
-                className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-2 text-ui"
+                className="mt-2 h-10 w-full rounded-sm border border-rule-strong bg-paper px-3 text-ui"
               >
                 {installations.map((inst) => (
                   <option key={inst.id} value={inst.account}>

@@ -1,8 +1,8 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
+import { useDraftList, useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
 import { useWatchBranch } from './useWatchBranch';
 import { isEditable } from '../../core/files.ts';
 import { filesUnder, findFile } from '../../core/github/tree.ts';
@@ -13,7 +13,29 @@ import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '.
 import { useOpenTabs, useTabsStore, workspaceKeyOf } from '../../state/tabs';
 import { useUiStore } from '../../state/ui';
 import { Button } from '../../ui/Button';
-import { ChevronIcon, DocumentIcon, FolderIcon, PlusIcon } from '../../ui/icons';
+import {
+  ChevronIcon,
+  CommentIcon,
+  DocumentIcon,
+  DraftsIcon,
+  FolderIcon,
+  HistoryIcon,
+  PencilIcon,
+  PlusIcon,
+  PropertiesIcon,
+  SaveIcon,
+  TrashIcon,
+} from '../../ui/icons';
+import { FileTypeBadge } from '../../ui/FileTypeBadge';
+import { usePaletteStore, type PaletteItem } from '../../state/palette';
+import { allFiles } from '../properties/folder';
+import {
+  ariaShortcut,
+  matchesShortcut,
+  pressShortcut,
+  SHORTCUTS,
+  shortcutLabel,
+} from '../../ui/shortcuts';
 import { Loading } from '../../ui/Loading';
 import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
@@ -262,6 +284,7 @@ export function Workspace() {
       {
         id: 'rename',
         label: t('tree.rename'),
+        icon: <PencilIcon />,
         separated: true,
         onSelect: () => {
           setPendingCreate(null);
@@ -271,6 +294,7 @@ export function Workspace() {
       {
         id: 'delete',
         label: t('delete.action'),
+        icon: <TrashIcon />,
         danger: true,
         onSelect: () => {
           requestDelete(node);
@@ -282,6 +306,7 @@ export function Workspace() {
         {
           id: 'open',
           label: t('tree.open'),
+          icon: <DocumentIcon />,
           onSelect: () => void navigate(hrefFor(node.path)),
         },
         ...common,
@@ -292,6 +317,7 @@ export function Workspace() {
         id: 'document',
         label: t('create.newDocument'),
         icon: <DocumentIcon />,
+        shortcut: SHORTCUTS.newDocument,
         onSelect: () => {
           startCreate('document', node.path);
         },
@@ -307,6 +333,7 @@ export function Workspace() {
       {
         id: 'format',
         label: t('create.newFormat'),
+        icon: <PropertiesIcon />,
         onSelect: () => {
           setFormatError(false);
           setFormatFolder(node.path);
@@ -315,6 +342,156 @@ export function Workspace() {
       ...common,
     ];
   };
+
+  // Quick open (⌘P): this space's documents, its drafts, and what can be done here.
+  const allDrafts = useDraftList(ref).data;
+  const setPaletteSource = usePaletteStore((s) => s.setSource);
+  const setPanel = useTabsStore((s) => s.setPanel);
+  useEffect(() => {
+    if (!root || !branch) return;
+    const badge = (path: string) => <FileTypeBadge name={basename(path)} />;
+    const fileItem =
+      (group: 'recent' | 'files') =>
+      (path: string): PaletteItem => ({
+        id: `${group}:${path}`,
+        group,
+        label: basename(path),
+        ...(dirname(path) ? { detail: dirname(path) } : {}),
+        path,
+        icon: badge(path),
+        onSelect: () => void navigate(hrefFor(path)),
+      });
+    const files = allFiles(root)
+      .map((f) => f.path)
+      .filter((p) => basename(p) !== FOLDER_KEEP_FILE);
+    const active = activeNode?.kind === 'file' ? activeNode.path : null;
+    const items: PaletteItem[] = [
+      ...tabs.map(fileItem('recent')),
+      ...files.map(fileItem('files')),
+      ...(allDrafts ?? [])
+        .filter((d) => d.name !== branch)
+        .map((d): PaletteItem => ({
+          id: `draft:${d.name}`,
+          group: 'drafts',
+          label: draftName(d.name),
+          icon: <DraftsIcon />,
+          keywords: d.name,
+          onSelect: () => {
+            openDraft(d.name);
+          },
+        })),
+      {
+        id: 'ws:new-document',
+        group: 'actions',
+        label: t('create.newDocument'),
+        icon: <DocumentIcon />,
+        shortcut: SHORTCUTS.newDocument,
+        onSelect: () => {
+          startCreate('document');
+        },
+      },
+      {
+        id: 'ws:new-folder',
+        group: 'actions',
+        label: t('palette.action.newFolder'),
+        icon: <FolderIcon />,
+        onSelect: () => {
+          startCreate('folder');
+        },
+      },
+      {
+        id: 'ws:new-format',
+        group: 'actions',
+        label: t('create.newFormat'),
+        icon: <PropertiesIcon />,
+        onSelect: () => {
+          setFormatError(false);
+          setFormatFolder(focusedFolder);
+        },
+      },
+      {
+        id: 'ws:drafts',
+        group: 'actions',
+        label: t('drafts.title'),
+        icon: <DraftsIcon />,
+        shortcut: SHORTCUTS.drafts,
+        keywords: t('palette.keywords.drafts'),
+        onSelect: () => {
+          setDraftsOpen(true);
+        },
+      },
+      ...(active
+        ? [
+            {
+              id: 'doc:save',
+              group: 'actions' as const,
+              label: t('editor.saveVersion'),
+              icon: <SaveIcon />,
+              shortcut: SHORTCUTS.saveVersion,
+              keywords: t('palette.keywords.save'),
+              onSelect: () => {
+                pressShortcut(SHORTCUTS.saveVersion);
+              },
+            },
+            {
+              id: 'doc:comments',
+              group: 'actions' as const,
+              label: t('palette.action.comments'),
+              icon: <CommentIcon />,
+              onSelect: () => {
+                setPanel(workspaceKey, active, { side: 'comments' });
+              },
+            },
+            {
+              id: 'doc:history',
+              group: 'actions' as const,
+              label: t('palette.action.history'),
+              icon: <HistoryIcon />,
+              onSelect: () => {
+                setPanel(workspaceKey, active, { side: 'history' });
+              },
+            },
+          ]
+        : []),
+    ];
+    setPaletteSource('workspace', items);
+  });
+  useEffect(
+    () => () => {
+      setPaletteSource('workspace', null);
+    },
+    [setPaletteSource],
+  );
+
+  // ⇧⌘D: the drafts list. ⌥⌘N: a new document in the folder in focus.
+  const shortcutsRef = useRef<{ openDrafts: () => void; newDocument: () => void } | null>(null);
+  // The handlers change every render; the listener reads the latest through the ref.
+  useEffect(() => {
+    shortcutsRef.current = {
+      openDrafts: () => {
+        setDraftsOpen(true);
+      },
+      newDocument: () => {
+        if (root) startCreate('document');
+      },
+    };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      if (matchesShortcut(e, SHORTCUTS.drafts)) {
+        e.preventDefault();
+        shortcutsRef.current?.openDrafts();
+      } else if (matchesShortcut(e, SHORTCUTS.newDocument)) {
+        e.preventDefault();
+        shortcutsRef.current?.newDocument();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
     <WorkspaceContext value={actions}>
@@ -341,13 +518,16 @@ export function Workspace() {
               type="button"
               aria-haspopup="dialog"
               aria-label={t('drafts.switch', { name: draftName(branch) })}
+              aria-keyshortcuts={ariaShortcut(SHORTCUTS.drafts)}
+              title={`${t('drafts.title')} (${shortcutLabel(SHORTCUTS.drafts)})`}
               onClick={() => {
                 setDraftsOpen(true);
               }}
-              className={`flex max-w-56 shrink-0 items-center gap-1 rounded-sm border px-1.5 py-0.5 text-meta hover:bg-paper-sunken ${
+              className={`flex h-7 max-w-64 shrink-0 items-center gap-1.5 rounded-sm border px-2 text-meta transition-colors duration-100 hover:bg-paper-sunken ${
                 isDefault ? 'border-rule text-ink-muted' : 'border-note text-ink'
               }`}
             >
+              <DraftsIcon className="size-3.5 shrink-0" />
               <span className="truncate">
                 {isDefault
                   ? t('workspace.published')
@@ -395,6 +575,7 @@ export function Workspace() {
                     id: 'document',
                     label: t('create.newDocument'),
                     icon: <DocumentIcon />,
+                    shortcut: SHORTCUTS.newDocument,
                     onSelect: () => {
                       startCreate('document');
                     },
@@ -410,6 +591,7 @@ export function Workspace() {
                   {
                     id: 'format',
                     label: t('create.newFormat'),
+                    icon: <PropertiesIcon />,
                     onSelect: () => {
                       setFormatError(false);
                       setFormatFolder(focusedFolder);

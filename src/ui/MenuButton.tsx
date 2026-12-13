@@ -1,9 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { MenuShortcut } from './MenuShortcut';
+import { shortcutProps, type Shortcut } from './shortcuts';
 
 export interface MenuItem {
   id: string;
   label: string;
   icon?: ReactNode;
+  /** Shown on the right, as in native menus. */
+  shortcut?: Shortcut;
   onSelect: () => void;
 }
 
@@ -87,6 +91,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
         <div
           id={`${id}-menu`}
           role="menu"
+          data-motion=""
           aria-label={label}
           // Focus lives on the items (roving tabindex); the menu itself is only programmatically focusable.
           tabIndex={-1}
@@ -110,7 +115,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
               close(false);
             }
           }}
-          className="absolute right-0 top-full z-20 mt-1 min-w-48 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
+          className="motion-pop-in absolute right-0 top-full z-20 mt-1 min-w-48 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
         >
           {items.map((item, index) => (
             <button
@@ -120,6 +125,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
               }}
               type="button"
               role="menuitem"
+              {...shortcutProps(item.shortcut)}
               tabIndex={index === active ? 0 : -1}
               onClick={() => {
                 close(true);
@@ -132,6 +138,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
             >
               {item.icon && <span className="text-ink-muted">{item.icon}</span>}
               {item.label}
+              <MenuShortcut shortcut={item.shortcut} />
             </button>
           ))}
         </div>

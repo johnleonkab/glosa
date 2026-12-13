@@ -34,7 +34,7 @@ export function SpaceFolder({ repo }: { repo: RepoSummary }) {
                 {sheet.lines.map((line, i) => (
                   <p
                     key={i}
-                    className="line-clamp-2 font-serif text-[0.6875rem] leading-snug text-ink-muted"
+                    className="line-clamp-2 font-serif text-micro leading-snug text-ink-muted"
                   >
                     {line}
                   </p>
@@ -58,7 +58,7 @@ export function SpaceFolder({ repo }: { repo: RepoSummary }) {
             {repo.repo}
           </p>
           {repo.private && (
-            <span className="shrink-0 rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink-muted">
+            <span className="shrink-0 rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink-muted">
               {t('repos.private')}
             </span>
           )}

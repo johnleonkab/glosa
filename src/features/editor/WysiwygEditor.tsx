@@ -7,7 +7,7 @@ import { joinMarkdown, splitMarkdown } from '../../core/markdown/document.ts';
 import { Button } from '../../ui/Button';
 import { FormDialog } from '../../ui/FormDialog';
 import { CommentIcon } from '../../ui/icons';
-import { shortcut } from '../../ui/shortcuts';
+import { SHORTCUTS, matchesShortcut, shortcutLabel } from '../../ui/shortcuts';
 import { Notice } from '../../ui/Notice';
 import { UploadError, useWorkspace } from '../workspace/workspace-context';
 import { commentHighlightsKey, type HighlightRange } from './comment-highlights';
@@ -111,7 +111,7 @@ export function WysiwygEditor({
       },
       handleKeyDown: (_view, event) => {
         // ⌘⌥M / Ctrl+Alt+M: comment on the selection, as in most document editors.
-        if ((event.metaKey || event.ctrlKey) && event.altKey && event.code === 'KeyM') {
+        if (matchesShortcut(event, SHORTCUTS.comment)) {
           event.preventDefault();
           startCommentRef.current();
           return true;
@@ -329,7 +329,7 @@ export function WysiwygEditor({
                 e.preventDefault();
               }}
               onClick={startComment}
-              title={`${t('comments.comment')} (${shortcut('M').replace(/(⌘|Ctrl\+)/, '$1⌥')})`}
+              title={`${t('comments.comment')} (${shortcutLabel(SHORTCUTS.comment)})`}
               className="flex items-center gap-1.5 rounded-sm border border-rule-strong bg-paper-raised px-2.5 py-1 text-meta text-ink shadow-sheet hover:bg-paper-sunken"
             >
               <CommentIcon width={14} height={14} />

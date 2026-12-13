@@ -40,7 +40,7 @@ export function SaveVersionDialog(props: SaveVersionDialogProps) {
         e.preventDefault();
         if (!saving) onCancel();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
       <form
         method="dialog"
@@ -56,7 +56,7 @@ export function SaveVersionDialog(props: SaveVersionDialogProps) {
         </h2>
         <p className="mt-2 text-ink-muted">{t('save.body')}</p>
 
-        <label className="mt-6 block font-medium" htmlFor={`${titleId}-msg`}>
+        <label className="mt-5 block font-medium" htmlFor={`${titleId}-msg`}>
           {t('save.messageLabel')}
         </label>
         <input

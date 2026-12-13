@@ -842,5 +842,49 @@
     "new": "New",
     "andOthers_one": "and {{count}} more",
     "andOthers_other": "and {{count}} more"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "general": "General",
+    "space": "Space",
+    "document": "Document",
+    "comments": "Comments",
+    "help": "Show shortcuts",
+    "deleteKeys": "Delete or {{cmd}}",
+    "itemMenu": "Actions for a file",
+    "menuKeys": "⇧F10 or the menu key",
+    "send": "Send comment",
+    "close": "Close"
+  },
+  "palette": {
+    "title": "Search documents and actions",
+    "results": "Results",
+    "placeholder": "Search for a document, a draft or an action… (> actions only)",
+    "placeholderActions": "Search for an action…",
+    "nothing": "Nothing matches \"{{query}}\".",
+    "empty": "Nothing to search yet.",
+    "hint": "↑↓ to move · ↵ to open · > for actions · Esc to close",
+    "open": "Search…",
+    "group": {
+      "recent": "Open",
+      "files": "Documents",
+      "drafts": "$t(glossary:draft.Other)",
+      "actions": "Actions"
+    },
+    "action": {
+      "spaces": "Go to my $t(glossary:repository.other)",
+      "theme": "Theme: {{theme}}",
+      "language": "Language: {{language}}",
+      "newFolder": "New folder",
+      "comments": "Show the document's comments",
+      "history": "Show the document's history",
+      "openDraft": "Open \"{{name}}\"",
+      "reviewDraft": "Review the changes in \"{{name}}\""
+    },
+    "keywords": {
+      "settings": "preferences settings account configuration",
+      "drafts": "drafts copies versions",
+      "save": "save version"
+    }
   }
 }

@@ -111,6 +111,11 @@ A tiny in-house set in `src/ui/icons.tsx`: 16px grid, 1.5px stroke, round caps a
 `currentColor`. Use an icon only where it identifies an action faster than a word; always with
 a text label or an accessible name. Never add an icon library.
 
+Where icons go: every menu item (create, file actions, account); a screen's main action and its
+undo (Save version, Discard); the actions that move work between drafts (Review changes, Bring,
+Publish, Update); icon-only toggles (comments, history, news). Not on ordinary text buttons
+(Cancel, Close, Open), and never as decoration in body text. 14px inside `xs` buttons.
+
 ## Layout
 
 - **Workspace:** header, resizable file tree, the document, and one optional side column
@@ -125,6 +130,17 @@ a text label or an accessible name. Never add an icon library.
 
 - **Buttons:** `primary` (ink fill) for the one main action on screen; `outline` for the
   alternative; `quiet` (text only) for everything else. One primary per view. No arrows on CTAs.
+  Sizes are a prop, never height or padding classes on top: `lg` 40px (landing calls to
+  action), `md` 36px (a screen's main actions; quiet 32px), `sm` 32px (panels, notices,
+  dialogs' secondary rows), `xs` 28px with `meta` text (list rows, cards).
+- **Bars:** the header is 48px; tab bar and file-tree header 36px (they line up); every
+  document, history, comments and format toolbar 44px with 16px side padding.
+- **Dialog:** header `px-6 pt-6 pb-4` with a rule below, body `p-6`, footer `px-6 py-4` with a
+  rule above and actions on the right, so buttons line up with the content. Small dialogs are
+  one `p-6` block: title, description at `mt-2`, first field `mt-5`, fields `mt-4` apart,
+  label to input `mt-2`, actions `mt-6`.
+- **Menus** show an item's shortcut on the right in `ink-faint`, as native menus do.
+- **Counts and badges** use `text-micro` (11px) and `rounded-sm`; `rounded-full` stays for dots.
 - **Notice:** inline, 2px left rule (`rule-strong`, or `rubric` for problems).
 - **Dialog:** native `<dialog>`, `paper-raised`, `rounded-lg`, `shadow-sheet`.
 - **Status:** a 6px dot (`rubric` when there are unsaved changes) plus a short label.
@@ -135,7 +151,10 @@ Motion explains a change of state; it never decorates. Color transitions of 100m
 orchestrated moment on the landing (the blue-pencil mark draws in, then its note appears).
 Beyond that, a short vocabulary (`src/styles/motion.css`), and nothing else:
 
-- **Panels and menus** open with a fade and a 4px drop in 180ms and close faster (120ms).
+- **Panels and menus** open with a fade and a 4px drop in 180ms. Menus close at once; panels
+  that stay open for reading (news) close in 120ms.
+- **Dialogs** rise 6px over a backdrop that fades in (200ms) and close at once.
+- **Things that appear in place** (notices, side columns) fade in (160ms), without moving.
 - **Something arriving on its own** (news) marks itself once: a count grows in (200ms), the bell
   swings once (400ms), a margin note reveals from what it's about. Nothing loops or repeats.
 - **Unseen becomes seen** as fresh blue-pencil ink drying: the `note-wash` fades over 1.5s.
@@ -144,6 +163,28 @@ Beyond that, a short vocabulary (`src/styles/motion.css`), and nothing else:
 
 `prefers-reduced-motion` removes movement (sliding, swinging, growing) but keeps fades and color
 changes that carry meaning. Elements using the vocabulary carry `data-motion`.
+
+## Keyboard
+
+Every frequent action has a shortcut, listed in one place (`SHORTCUTS` in
+`src/ui/shortcuts.ts`) and shown where the action lives: on the right of menu items, in the
+button's tooltip, and as `aria-keyshortcuts`. ⌘/ (Ctrl+/) lists them all. Labels follow Apple's
+order on Macs (⌥⇧⌘) and `Ctrl+Alt+Shift+` elsewhere. ⌘F stays the browser's find (people search
+the document with it) and ⌘K stays "insert link", as in every writing tool. Never take a shortcut the browser or the
+system keeps (⌘N, ⌘T, ⌘W, ⌘⇧C, ⌥⌘H…), and never override typing inside the document beyond
+the formatting shortcuts people expect.
+
+| Shortcut | Action                                       |
+| -------- | -------------------------------------------- |
+| ⌘S       | Save version (the visible document)          |
+| ⇧⌘D      | Drafts                                       |
+| ⌥⌘N      | New document in the folder in focus          |
+| ⌥⌘M      | Comment on the selection                     |
+| ⌘,       | Settings                                     |
+| ⌘/       | Keyboard shortcuts                           |
+| F2       | Rename the item in focus in the file tree    |
+| Delete   | Delete the item in focus (asks first)        |
+| ⇧F10     | Actions for the item in focus (context menu) |
 
 ## Accessibility
 

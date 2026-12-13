@@ -31,7 +31,7 @@ function SignInButtons({ id }: { id?: string }) {
     <div id={id} className="flex flex-wrap items-center gap-3">
       <Button
         variant="primary"
-        className="h-10 px-5"
+        size="lg"
         onClick={() => {
           auth.signIn('github', '/');
         }}
@@ -41,7 +41,7 @@ function SignInButtons({ id }: { id?: string }) {
       {config.data?.googleEnabled && (
         <Button
           variant="outline"
-          className="h-10 px-5"
+          size="lg"
           onClick={() => {
             auth.signIn('google', '/');
           }}

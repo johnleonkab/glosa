@@ -135,10 +135,10 @@ export function FixDialog(props: FixDialogProps) {
         e.preventDefault();
         if (!busy) onClose(null);
       }}
-      className="m-auto max-h-[calc(100vh-2rem)] w-[min(44rem,calc(100vw-2rem))] rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto max-h-[calc(100vh-2rem)] w-[min(44rem,calc(100vw-2rem))] rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
       <div className="flex max-h-[calc(100vh-2rem)] flex-col">
-        <div className="border-b border-rule p-6 pb-4">
+        <div className="border-b border-rule px-6 pb-4 pt-6">
           <h2 id={titleId} className="font-serif text-lede font-medium">
             {t('format.fixTitle')}
           </h2>
@@ -205,7 +205,7 @@ export function FixDialog(props: FixDialogProps) {
           )}
           {error && <Notice tone="change">{error}</Notice>}
         </div>
-        <div className="flex justify-end gap-2 border-t border-rule p-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-rule px-6 py-4">
           <Button
             variant="quiet"
             disabled={busy}

@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MenuItem } from './MenuButton';
+import { MenuShortcut } from './MenuShortcut';
+import { shortcutProps } from './shortcuts';
 
 export interface ContextMenuItem extends MenuItem {
   /** Destructive (delete): set in correction red. */
@@ -68,6 +70,7 @@ export function ContextMenu({ x, y, label, items, onClose }: ContextMenuProps) {
     <div
       ref={ref}
       role="menu"
+      data-motion=""
       aria-label={label}
       tabIndex={-1}
       style={{ left: position.left, top: position.top }}
@@ -95,7 +98,7 @@ export function ContextMenu({ x, y, label, items, onClose }: ContextMenuProps) {
           onClose(true);
         }
       }}
-      className="fixed z-30 min-w-52 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
+      className="motion-pop-in fixed z-30 min-w-52 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
     >
       {items.map((item, index) => (
         <div key={item.id}>
@@ -106,6 +109,7 @@ export function ContextMenu({ x, y, label, items, onClose }: ContextMenuProps) {
             }}
             type="button"
             role="menuitem"
+            {...shortcutProps(item.shortcut)}
             tabIndex={index === active ? 0 : -1}
             onClick={() => {
               onClose(false);
@@ -122,6 +126,7 @@ export function ContextMenu({ x, y, label, items, onClose }: ContextMenuProps) {
               <span className={item.danger ? 'text-rubric' : 'text-ink-muted'}>{item.icon}</span>
             )}
             {item.label}
+            <MenuShortcut shortcut={item.shortcut} />
           </button>
         </div>
       ))}

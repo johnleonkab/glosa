@@ -842,5 +842,49 @@
     "new": "Nuevo",
     "andOthers_one": "y {{count}} más",
     "andOthers_other": "y {{count}} más"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "general": "General",
+    "space": "Espacio",
+    "document": "Documento",
+    "comments": "Comentarios",
+    "help": "Ver los atajos",
+    "deleteKeys": "Supr o {{cmd}}",
+    "itemMenu": "Acciones de un archivo",
+    "menuKeys": "⇧F10 o tecla de menú",
+    "send": "Enviar comentario",
+    "close": "Cerrar"
+  },
+  "palette": {
+    "title": "Buscar documentos y acciones",
+    "results": "Resultados",
+    "placeholder": "Busca un documento, un borrador o una acción… (> solo acciones)",
+    "placeholderActions": "Busca una acción…",
+    "nothing": "Nada coincide con «{{query}}».",
+    "empty": "No hay nada que buscar todavía.",
+    "hint": "↑↓ para moverte · ↵ para abrir · > para acciones · Esc para cerrar",
+    "open": "Buscar…",
+    "group": {
+      "recent": "Abiertos",
+      "files": "Documentos",
+      "drafts": "$t(glossary:draft.Other)",
+      "actions": "Acciones"
+    },
+    "action": {
+      "spaces": "Ir a mis $t(glossary:repository.other)",
+      "theme": "Tema: {{theme}}",
+      "language": "Idioma: {{language}}",
+      "newFolder": "Nueva carpeta",
+      "comments": "Mostrar los comentarios del documento",
+      "history": "Mostrar el historial del documento",
+      "openDraft": "Abrir «{{name}}»",
+      "reviewDraft": "Revisar los cambios de «{{name}}»"
+    },
+    "keywords": {
+      "settings": "preferencias ajustes cuenta configuración",
+      "drafts": "borradores copias versiones",
+      "save": "guardar versión"
+    }
   }
 }

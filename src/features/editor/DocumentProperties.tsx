@@ -171,11 +171,7 @@ export function DocumentProperties(props: DocumentPropertiesProps) {
             tone="change"
             action={
               counts.missing > 0 && data ? (
-                <Button
-                  variant="outline"
-                  className="h-8 px-3"
-                  onClick={() => edit(fillMissing(format, data))}
-                >
+                <Button variant="outline" size="sm" onClick={() => edit(fillMissing(format, data))}>
                   {t('properties.fillMissing')}
                 </Button>
               ) : undefined
@@ -228,7 +224,7 @@ export function DocumentProperties(props: DocumentPropertiesProps) {
             </Button>
             <Button
               variant="outline"
-              className="h-8 px-3"
+              size="sm"
               onClick={() => {
                 if (edit([{ kind: 'replace', yaml }])) setYaml(null);
               }}
@@ -282,7 +278,7 @@ function Rows({ path, fields, data, issues, edit }: RowsProps) {
                       {t('properties.missing')}
                       <Button
                         variant="quiet"
-                        className="h-7 px-2"
+                        size="xs"
                         onClick={() => edit([{ kind: 'set', path: at, value: startValue(field) }])}
                       >
                         {t('properties.add')}
@@ -375,7 +371,7 @@ function Rows({ path, fields, data, issues, edit }: RowsProps) {
                 )}
                 <Button
                   variant="quiet"
-                  className="h-7 px-2"
+                  size="xs"
                   onClick={() => edit([{ kind: 'delete', path: at }])}
                 >
                   {t('properties.delete')}
@@ -500,7 +496,8 @@ function AddProperty(props: {
     return (
       <Button
         variant="quiet"
-        className={compact ? 'h-7 px-2 text-meta' : 'mt-1 h-7 px-2 text-meta'}
+        size="xs"
+        className={compact ? '' : 'mt-1'}
         onClick={() => {
           setOpen(true);
         }}
@@ -557,7 +554,7 @@ function AddProperty(props: {
           </option>
         ))}
       </select>
-      <Button type="submit" variant="outline" className="h-8 px-3" disabled={!key || taken}>
+      <Button type="submit" variant="outline" size="sm" disabled={!key || taken}>
         {t('properties.add')}
       </Button>
       <Button

@@ -12,7 +12,8 @@ export function Notice({ tone = 'neutral', children, action }: NoticeProps) {
   return (
     <div
       role={tone === 'change' ? 'alert' : 'status'}
-      className={`flex items-start gap-4 border-l-2 ${rule} py-1 pl-3 text-ui text-ink-muted`}
+      data-motion=""
+      className={`motion-fade-in flex items-start gap-4 border-l-2 ${rule} py-1 pl-3 text-ui text-ink-muted`}
     >
       <div className="flex-1">{children}</div>
       {action}

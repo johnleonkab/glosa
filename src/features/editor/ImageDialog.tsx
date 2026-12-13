@@ -40,7 +40,7 @@ export function ImageDialog({ open, onCancel, onUpload, onInsertUrl }: ImageDial
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-md border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
+      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-lg border border-rule-strong bg-paper-raised p-0 text-ink shadow-sheet backdrop:bg-ink/30"
     >
       <div className="p-6">
         <h2 id={`${id}-title`} className="font-serif text-lede font-medium">

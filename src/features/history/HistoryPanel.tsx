@@ -61,7 +61,8 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
       id={id}
       aria-label={t('history.title')}
       style={{ width }}
-      className="absolute inset-y-0 right-0 z-10 flex max-w-full flex-col border-l border-rule bg-paper md:static md:shrink-0 md:border-l-0"
+      data-motion=""
+      className="motion-fade-in absolute inset-y-0 right-0 z-10 flex max-w-full flex-col border-l border-rule bg-paper md:static md:shrink-0 md:border-l-0"
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule pl-4 pr-2">
         <h2 className="flex-1 text-meta font-semibold text-ink-muted">{t('history.title')}</h2>
@@ -142,7 +143,7 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
                         <span>{entry.authorName}</span>
                         <time dateTime={entry.date}>{time.format(new Date(entry.date))}</time>
                         {entry.sha === latest && (
-                          <span className="rounded-sm border border-rule-strong px-1 text-[0.6875rem] font-semibold leading-4 text-ink">
+                          <span className="rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink">
                             {t('history.current')}
                           </span>
                         )}
