@@ -160,6 +160,12 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   format's page (extra properties: remove, keep, or "it's property X"), and a mark when
   reviewing drafts. See docs/properties-format.md (with an optional GitHub check we only
   document, never install).
+- News (`features/activity`): the drafts list is checked every 15 s while the page is visible
+  (ETag, so unchanged answers are free 304s). When another draft gets versions, is created or
+  is deleted, a short notice and the bell in the header say who and the version's message, with
+  "Review changes" and "Open". The open draft and your own versions are left out. Only the
+  acknowledged versions (names and SHAs) are kept on the device; news is rebuilt from GitHub.
+  Webhooks would need a stateful server with live connections, which Glosa doesn't have.
 - Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
   resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
   top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.

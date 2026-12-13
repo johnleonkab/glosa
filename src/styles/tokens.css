@@ -201,8 +201,9 @@
     color: var(--ink);
   }
 
+  /* Elements with data-motion keep their fades (motion.css); everything else stops moving. */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not([data-motion]),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;

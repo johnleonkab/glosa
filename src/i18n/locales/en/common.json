@@ -827,5 +827,20 @@
       "failedTitle": "Signing in didn't finish",
       "failedBody": "Go back to the Glosa app and try again. If it still fails, choose \"Use a code\"."
     }
+  },
+  "activity": {
+    "title": "News",
+    "labelUnread_one": "News: {{count}} unseen",
+    "labelUnread_other": "News: {{count}} unseen",
+    "empty": "Here you'll see when other people or Claude save changes in other $t(glossary:draft.other).",
+    "saved": "{{name}} saved changes in \"{{draft}}\"",
+    "created": "{{name}} created the $t(glossary:draft.one) \"{{draft}}\"",
+    "deleted": "The $t(glossary:draft.one) \"{{draft}}\" was deleted",
+    "more_one": "and {{count}} more $t(glossary:version.one)",
+    "more_other": "and {{count}} more $t(glossary:version.other)",
+    "someone": "Someone",
+    "new": "New",
+    "andOthers_one": "and {{count}} more",
+    "andOthers_other": "and {{count}} more"
   }
 }

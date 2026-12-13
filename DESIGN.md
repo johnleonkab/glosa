@@ -131,9 +131,19 @@ a text label or an accessible name. Never add an icon library.
 
 ## Motion
 
-Color transitions of 100ms on hover. One orchestrated moment on the landing (the blue-pencil
-mark draws in, then its note appears); nothing else slides, bounces or fades in.
-`prefers-reduced-motion` turns all of it off.
+Motion explains a change of state; it never decorates. Color transitions of 100ms on hover. One
+orchestrated moment on the landing (the blue-pencil mark draws in, then its note appears).
+Beyond that, a short vocabulary (`src/styles/motion.css`), and nothing else:
+
+- **Panels and menus** open with a fade and a 4px drop in 180ms and close faster (120ms).
+- **Something arriving on its own** (news) marks itself once: a count grows in (200ms), the bell
+  swings once (400ms), a margin note reveals from what it's about. Nothing loops or repeats.
+- **Unseen becomes seen** as fresh blue-pencil ink drying: the `note-wash` fades over 1.5s.
+- Easing `cubic-bezier(0.16, 1, 0.3, 1)` for arrivals; exits are faster than entrances. No bounce,
+  no elastic, no staggered lists, no page-load choreography.
+
+`prefers-reduced-motion` removes movement (sliding, swinging, growing) but keeps fades and color
+changes that carry meaning. Elements using the vocabulary carry `data-motion`.
 
 ## Accessibility
 

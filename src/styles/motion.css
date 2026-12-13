@@ -1,0 +1,117 @@
+/*
+ * Product motion (DESIGN.md › Motion): short state transitions that explain what changed, once,
+ * never bouncing or looping. Elements using these classes carry `data-motion`, so the global
+ * reduced-motion rule leaves them alone and the block at the end swaps movement for fades.
+ */
+:root {
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A panel opening under its button, and closing faster than it opened. */
+.motion-pop-in {
+  animation: motion-pop-in 180ms var(--ease-arrive) both;
+}
+.motion-pop-out {
+  animation: motion-pop-out 120ms ease-in both;
+}
+@keyframes motion-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes motion-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* A count that appears or grows. */
+.motion-badge-in {
+  animation: motion-badge-in 200ms var(--ease-arrive) both;
+}
+@keyframes motion-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* The bell moves once when news arrives. */
+.motion-nudge {
+  transform-origin: 50% 15%;
+  animation: motion-nudge 400ms ease-out;
+}
+@keyframes motion-nudge {
+  20% {
+    transform: rotate(6deg);
+  }
+  45% {
+    transform: rotate(-5deg);
+  }
+  70% {
+    transform: rotate(2deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+
+/* A note in the margin, revealed from the side it's about (the bell, on its right). */
+.motion-note-in {
+  animation: motion-note-in 240ms var(--ease-arrive) both;
+}
+.motion-note-out {
+  animation: motion-fade-out 140ms ease-in both;
+}
+@keyframes motion-note-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Unseen news, like fresh blue-pencil ink, dries while you read it. */
+.motion-ink-dry {
+  animation: motion-ink-dry 1500ms 400ms ease-out both;
+}
+@keyframes motion-ink-dry {
+  from {
+    background-color: var(--note-wash);
+    box-shadow: inset 2px 0 var(--note);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: inset 2px 0 transparent;
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Less movement, same meaning: fades and color changes stay, sliding and swinging go. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-pop-in,
+  .motion-badge-in,
+  .motion-note-in {
+    animation-name: motion-fade-in;
+  }
+  .motion-pop-out {
+    animation-name: motion-fade-out;
+  }
+  .motion-nudge {
+    animation: none;
+  }
+}

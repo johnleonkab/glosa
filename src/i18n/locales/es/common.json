@@ -827,5 +827,20 @@
       "failedTitle": "No se ha completado el inicio de sesión",
       "failedBody": "Vuelve a la app de Glosa e inténtalo de nuevo. Si sigue sin funcionar, elige «Usar un código»."
     }
+  },
+  "activity": {
+    "title": "Novedades",
+    "labelUnread_one": "Novedades: {{count}} sin ver",
+    "labelUnread_other": "Novedades: {{count}} sin ver",
+    "empty": "Aquí verás cuándo otras personas o Claude guardan cambios en otros $t(glossary:draft.other).",
+    "saved": "{{name}} ha guardado cambios en «{{draft}}»",
+    "created": "{{name}} ha creado el $t(glossary:draft.one) «{{draft}}»",
+    "deleted": "Se ha borrado el $t(glossary:draft.one) «{{draft}}»",
+    "more_one": "y {{count}} $t(glossary:version.one) más",
+    "more_other": "y {{count}} $t(glossary:version.other) más",
+    "someone": "Alguien",
+    "new": "Nuevo",
+    "andOthers_one": "y {{count}} más",
+    "andOthers_other": "y {{count}} más"
   }
 }

@@ -19,6 +19,8 @@ import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
 import { FormDialog } from '../../ui/FormDialog';
 import { NAMED_FORMAT_SUFFIX, SCHEMA_FILE } from '../../core/markdown/schema.ts';
+import { ActivityMenu } from '../activity/ActivityMenu';
+import { useDraftActivity } from '../activity/useDraftActivity';
 import { DraftsDialog } from '../drafts/DraftsDialog';
 import { useDraftName } from '../drafts/labels';
 import { ReviewDialog } from '../drafts/ReviewDialog';
@@ -102,6 +104,7 @@ export function Workspace() {
   const defaultBranch = repoInfo.data?.defaultBranch;
   const draftName = useDraftName(defaultBranch);
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const activity = useDraftActivity(ref, branch, defaultBranch);
   /** Folder whose properties format is about to be created. */
   const [formatFolder, setFormatFolder] = useState<string | null>(null);
   const [formatError, setFormatError] = useState(false);
@@ -352,6 +355,22 @@ export function Workspace() {
               </span>
               <ChevronIcon className="size-3 shrink-0 rotate-90" />
             </button>
+          )}
+          {branch && (
+            <div className="ml-auto">
+              <ActivityMenu
+                items={activity.items}
+                unread={activity.unread}
+                arrival={activity.arrival}
+                onArrivalShown={activity.clearArrival}
+                nameOf={draftName}
+                onSeen={activity.markRead}
+                onReview={(draft) => {
+                  review(draft, branch);
+                }}
+                onOpen={openDraft}
+              />
+            </div>
           )}
         </AppHeader>
 

@@ -111,3 +111,13 @@ export function CommentIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A bell: news about the space. */
+export function BellIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75L4 11.25Z" />
+      <path d="M6.5 14.25a1.6 1.6 0 0 0 3 0" />
+    </Icon>
+  );
+}

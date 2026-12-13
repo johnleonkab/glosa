@@ -143,14 +143,17 @@ export function useInstallations(enabled: boolean) {
   });
 }
 
-/** Every draft of a space (GitHub branches), refreshed every minute while shown. */
-export function useDraftList(ref: RepoRef, enabled = true) {
+/**
+ * Every draft of a space (GitHub branches), refreshed every `everyMs` while the page is visible.
+ * Unchanged lists come back as cheap 304s (ETag), so frequent checks cost nothing.
+ */
+export function useDraftList(ref: RepoRef, enabled = true, everyMs = 60_000) {
   const { github } = usePlatform();
   return useQuery({
     queryKey: queryKeys.branches(ref),
     queryFn: () => listDrafts(github, ref),
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: everyMs,
     refetchOnWindowFocus: true,
   });
 }
