@@ -134,6 +134,13 @@ Run it under systemd or another process manager, behind the same reverse proxy.
 
 ## Analytics (optional)
 
+### Link previews
+
+`VITE_PUBLIC_SITE_URL` (e.g. `https://glosa.example.com`) is the instance's public address, read
+**at build time** like the PostHog variables. It makes the link preview (X, LinkedIn, Slack,
+WhatsApp) point to an absolute image (`/og.png`), which most of them require. Without it the
+tags use relative addresses and some sites show no image.
+
 Glosa can send product events to [PostHog](https://posthog.com). It is off unless you set a token.
 
 - `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` and `VITE_PUBLIC_POSTHOG_HOST` (e.g. `https://eu.i.posthog.com`)

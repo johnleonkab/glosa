@@ -7,7 +7,18 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   // desktop/ has its own dependencies (Electron) and typecheck: npm --prefix desktop run typecheck.
-  { ignores: ['dist', 'dist-server', 'node_modules', '.agents', 'public', 'desktop'] },
+  // scripts/og-card runs with desktop's Electron to render public/og.png.
+  {
+    ignores: [
+      'dist',
+      'dist-server',
+      'node_modules',
+      '.agents',
+      'public',
+      'desktop',
+      'scripts/og-card',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

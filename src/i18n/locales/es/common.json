@@ -579,6 +579,7 @@
         "SOURCE_URL": "Dónde está publicado el código de tu instalación. Obligatorio en la práctica si la modificas (ver licencia).",
         "GLOSA_DOMAIN": "Solo en un VPS con Docker: tu dominio, o <ip>.sslip.io si no tienes.",
         "PORT": "Puerto del servidor en Node. Por defecto, 8787.",
+        "VITE_PUBLIC_SITE_URL": "Tu dirección pública, p. ej. https://glosa.ejemplo.com. Se lee al compilar (en Cloudflare, como variable de compilación) y hace que la vista previa de los enlaces en X, Slack o WhatsApp muestre la imagen.",
         "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN": "Analítica opcional con PostHog. Se lee al compilar: ponla antes del build (en Cloudflare, como variable de compilación). Sin ella, no hay analítica.",
         "VITE_PUBLIC_POSTHOG_HOST": "Tu dirección de PostHog, p. ej. https://eu.i.posthog.com.",
         "POSTHOG_PROJECT_TOKEN": "Opcional: envía algunos registros del servidor a PostHog (solo servidor Node).",
