@@ -84,7 +84,10 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
         }}
         className={className}
       >
-        <span aria-hidden="true">{children}</span>
+        {/* contents: the trigger's own flex lays out what it shows (avatar, name, glyph). */}
+        <span aria-hidden="true" className="contents">
+          {children}
+        </span>
       </button>
 
       {open && (
