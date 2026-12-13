@@ -266,7 +266,7 @@ function DraftRow(props: {
         <p className="flex items-center gap-2 text-ui">
           <span className="truncate font-medium text-ink">{nameOf(draft.name)}</span>
           {isCurrent && (
-            <span className="shrink-0 rounded-sm border border-note px-1.5 text-meta text-ink-muted">
+            <span className="shrink-0 rounded-sm bg-note-wash px-1.5 text-meta text-ink">
               {t('drafts.here')}
             </span>
           )}

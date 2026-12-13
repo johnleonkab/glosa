@@ -58,7 +58,7 @@ export function SpaceFolder({ repo }: { repo: RepoSummary }) {
             {repo.repo}
           </p>
           {repo.private && (
-            <span className="shrink-0 rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink-muted">
+            <span className="shrink-0 rounded-sm bg-paper-sunken px-1 text-micro font-semibold leading-4 text-ink-muted">
               {t('repos.private')}
             </span>
           )}

@@ -524,7 +524,9 @@ export function Workspace() {
                 setDraftsOpen(true);
               }}
               className={`flex h-7 max-w-64 shrink-0 items-center gap-1.5 rounded-sm border px-2 text-meta transition-colors duration-100 hover:bg-paper-sunken ${
-                isDefault ? 'border-rule text-ink-muted' : 'border-note text-ink'
+                isDefault
+                  ? 'border-rule text-ink-muted'
+                  : 'border-transparent bg-note-wash text-ink'
               }`}
             >
               <DraftsIcon className="size-3.5 shrink-0" />

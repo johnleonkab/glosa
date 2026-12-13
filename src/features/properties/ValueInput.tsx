@@ -173,7 +173,7 @@ function ListInput(props: {
       {items.map((item, i) => (
         <span
           key={`${item}-${i}`}
-          className="flex items-center gap-0.5 rounded-sm border border-rule-strong pl-1.5 text-meta leading-5 text-ink-muted"
+          className="flex items-center gap-0.5 rounded-sm bg-paper-sunken pl-1.5 text-meta leading-5 text-ink-muted"
         >
           {item}
           <button

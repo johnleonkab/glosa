@@ -56,12 +56,8 @@ function PropertiesFragment() {
           <dd className="text-ink">{t('properties.no')}</dd>
           <dt className="text-meta text-ink-muted">tags</dt>
           <dd className="flex gap-1.5">
-            <span className="rounded-sm border border-rule-strong px-1.5 text-meta text-ink-muted">
-              beta
-            </span>
-            <span className="rounded-sm border border-rule-strong px-1.5 text-meta text-ink-muted">
-              web
-            </span>
+            <span className="rounded-sm bg-paper-sunken px-1.5 text-meta text-ink-muted">beta</span>
+            <span className="rounded-sm bg-paper-sunken px-1.5 text-meta text-ink-muted">web</span>
           </dd>
         </dl>
       </div>

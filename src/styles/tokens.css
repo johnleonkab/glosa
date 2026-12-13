@@ -198,6 +198,15 @@
     outline: 2px solid var(--lapis);
     outline-offset: 2px;
   }
+  /*
+   * Rows in trees, lists and tab strips: the ring sits inside and follows the corners, so it
+   * never runs into the neighbouring row or gets cut by the panel's edge.
+   */
+  [role='tab']:focus-visible,
+  [role='option']:focus-visible,
+  .focus-inset:focus-visible {
+    outline-offset: -2px;
+  }
 
   ::selection {
     background: var(--note-wash);

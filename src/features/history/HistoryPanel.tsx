@@ -143,7 +143,7 @@ export function HistoryPanel({ id, repo, branch, path, width, onClose }: History
                         <span>{entry.authorName}</span>
                         <time dateTime={entry.date}>{time.format(new Date(entry.date))}</time>
                         {entry.sha === latest && (
-                          <span className="rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink">
+                          <span className="rounded-sm bg-paper-sunken px-1 text-micro font-semibold leading-4 text-ink">
                             {t('history.current')}
                           </span>
                         )}

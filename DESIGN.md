@@ -141,6 +141,11 @@ Publish, Update); icon-only toggles (comments, history, news). Not on ordinary t
   label to input `mt-2`, actions `mt-6`.
 - **Menus** show an item's shortcut on the right in `ink-faint`, as native menus do.
 - **Counts and badges** use `text-micro` (11px) and `rounded-sm`; `rounded-full` stays for dots.
+- **Tags** ("You're here", "Pending", counts, list values) are filled, never outlined:
+  `note-wash` with `ink` when they're about you or this place, `paper-sunken` otherwise.
+- **Selection in lists and the file tree** is a `note-wash` fill (the same as selected text),
+  never a frame. The document open in the editor is raised (`paper-raised`) with a short 2px ink
+  rule inside the row.
 - **Notice:** inline, 2px left rule (`rule-strong`, or `rubric` for problems).
 - **Dialog:** native `<dialog>`, `paper-raised`, `rounded-lg`, `shadow-sheet`.
 - **Status:** a 6px dot (`rubric` when there are unsaved changes) plus a short label.
@@ -188,7 +193,8 @@ the formatting shortcuts people expect.
 
 ## Accessibility
 
-- Visible focus everywhere: 2px `lapis` outline, 2px offset.
+- Visible focus everywhere: 2px `lapis` outline, 2px offset. Rows in trees, lists and tab
+  strips draw it inside (`-2px`, `.focus-inset`), following their corners.
 - Every control has an accessible name. Icon-only buttons are not allowed without a label.
 - Dialogs use native `<dialog>` (focus trap and Escape for free).
 - Language of the page follows the selected locale (`<html lang>`).

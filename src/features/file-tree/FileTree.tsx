@@ -89,8 +89,8 @@ export function FileTree(props: FileTreeProps) {
     if (missing.length > 0) setOpen(new Set([...open, ...missing]));
   }
 
-  const focusRing = (path: string) =>
-    path === focusedPath ? 'bg-paper shadow-[inset_0_0_0_1px_var(--lapis)]' : '';
+  /** The item in focus (last clicked or opened) is selected: a blue-pencil wash, like text. */
+  const focusRing = (path: string) => (path === focusedPath ? 'bg-note-wash text-ink' : '');
   const focusNote = (path: string) =>
     path === focusedPath ? <span className="sr-only">{t('tree.focused')}</span> : null;
 
@@ -188,7 +188,7 @@ export function FileTree(props: FileTreeProps) {
                 onContextMenu={itemMenu(node)}
                 style={indent}
                 className={[
-                  'flex w-full items-center gap-1 rounded-sm py-1 pr-2 text-left hover:bg-paper hover:text-ink',
+                  'focus-inset flex w-full items-center gap-1 rounded-sm py-1 pr-2 text-left transition-colors duration-100 hover:bg-paper hover:text-ink',
                   focused ? 'text-ink' : 'text-ink-muted',
                   focusRing(node.path),
                 ].join(' ')}
@@ -243,13 +243,19 @@ export function FileTree(props: FileTreeProps) {
               title={editable ? undefined : t('tree.readOnly')}
               style={indent}
               className={[
-                'flex items-center gap-1 rounded-sm border-l-2 py-1 pr-2',
-                // Ink rule: the document open in the editor. Focus adds the blue-pencil frame.
-                current ? 'border-ink' : 'border-transparent hover:bg-paper hover:text-ink',
+                'focus-inset relative flex items-center gap-1 rounded-sm py-1 pr-2 transition-colors duration-100',
+                // The document open in the editor: raised, with a short ink rule inside.
+                current ? 'bg-paper-raised' : 'hover:bg-paper hover:text-ink',
                 editable ? 'text-ink' : 'text-ink-faint',
                 focusRing(node.path),
               ].join(' ')}
             >
+              {current && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-1.5 left-0.5 w-0.5 rounded-sm bg-ink"
+                />
+              )}
               <span aria-hidden="true" className="w-3 shrink-0" />
               <FileTypeBadge name={node.name} />
               <span className={`flex-1 truncate ${editable ? 'font-medium' : ''}`}>

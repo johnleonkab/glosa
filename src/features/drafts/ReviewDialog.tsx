@@ -158,7 +158,7 @@ export function ReviewDialog(props: ReviewDialogProps) {
                   onClick={() => {
                     setSelected(f.path);
                   }}
-                  className="flex w-full flex-col items-start px-4 py-1.5 text-left hover:bg-paper aria-[current]:bg-paper"
+                  className="focus-inset flex w-full flex-col items-start px-4 py-1.5 text-left transition-colors duration-100 hover:bg-paper aria-[current]:bg-note-wash"
                 >
                   <span className="w-full truncate text-ui text-ink">{f.path}</span>
                   <span className="text-meta text-ink-faint">

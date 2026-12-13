@@ -381,7 +381,7 @@ function PendingCard(props: {
       <button type="button" onClick={onActivate} className="block w-full text-left">
         {comment.quote && <Quote text={comment.quote.exact} />}
         <p className="mt-2 flex items-center gap-2 text-meta">
-          <span className="rounded-sm border border-note px-1 text-micro font-semibold leading-4 text-note">
+          <span className="rounded-sm bg-note-wash px-1 text-micro font-semibold leading-4 text-lapis">
             {t('comments.pending')}
           </span>
           <span className="text-ink-faint">
@@ -435,7 +435,7 @@ function ThreadCard(props: {
         <span className="font-medium text-ink">{displayLogin(thread.author.login)}</span>
         <span className="text-ink-faint">{relativeTime(thread.createdAt, lang)}</span>
         {thread.resolved && (
-          <span className="ml-auto rounded-sm border border-rule-strong px-1 text-micro font-semibold leading-4 text-ink-muted">
+          <span className="ml-auto rounded-sm bg-paper-sunken px-1 text-micro font-semibold leading-4 text-ink-muted">
             {t('comments.resolved')}
           </span>
         )}
