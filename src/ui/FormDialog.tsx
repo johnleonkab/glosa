@@ -12,6 +12,10 @@ export interface FormField {
 interface FormDialogProps {
   open: boolean;
   title: string;
+  /** A sentence under the title (what will happen). */
+  description?: string;
+  /** Style the confirm button as destructive. */
+  danger?: boolean;
   fields: FormField[];
   initialValues: Record<string, string>;
   confirmLabel: string;
@@ -25,6 +29,7 @@ interface FormDialogProps {
 /** Small native <dialog> form: focus trap, Escape and backdrop come from the browser. */
 export function FormDialog(props: FormDialogProps) {
   const { open, title, fields, initialValues, confirmLabel, cancelLabel, extraAction } = props;
+  const { description, danger = false } = props;
   const { onConfirm, onCancel } = props;
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -65,6 +70,7 @@ export function FormDialog(props: FormDialogProps) {
         <h2 id={`${id}-title`} className="font-serif text-lede font-medium">
           {title}
         </h2>
+        {description && <p className="mt-2 text-ink-muted">{description}</p>}
         {fields.map((field, index) => (
           <div key={field.name} className="mt-5">
             <label className="block font-medium" htmlFor={`${id}-${field.name}`}>
@@ -95,7 +101,13 @@ export function FormDialog(props: FormDialogProps) {
           <Button variant="quiet" onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant="primary" type="submit" disabled={missing}>
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={missing}
+            // The only destructive confirmation gets the correction red, never a new variant.
+            className={danger ? 'bg-rubric! hover:bg-rubric/85!' : ''}
+          >
             {confirmLabel}
           </Button>
         </div>

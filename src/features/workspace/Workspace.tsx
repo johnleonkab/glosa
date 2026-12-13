@@ -5,7 +5,10 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
 import { useWatchBranch } from './useWatchBranch';
 import { isEditable } from '../../core/files.ts';
-import { findFile } from '../../core/github/tree.ts';
+import { filesUnder, findFile } from '../../core/github/tree.ts';
+import { FOLDER_KEEP_FILE } from '../../core/github/api.ts';
+import type { TreeNode } from '../../core/github/types.ts';
+import type { ContextMenuItem } from '../../ui/ContextMenu';
 import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '../../core/paths.ts';
 import { useOpenTabs, useTabsStore, workspaceKeyOf } from '../../state/tabs';
 import { useUiStore } from '../../state/ui';
@@ -102,6 +105,14 @@ export function Workspace() {
   /** Folder whose properties format is about to be created. */
   const [formatFolder, setFormatFolder] = useState<string | null>(null);
   const [formatError, setFormatError] = useState(false);
+  const [deleting, setDeleting] = useState<{
+    node: TreeNode;
+    /** Files inside a folder. */
+    count: number;
+    /** Unsaved changes on this device go with it. */
+    unsaved: boolean;
+  } | null>(null);
+  const [treeError, setTreeError] = useState<string | null>(null);
   const reviewSource = params.get('review');
   const reviewTarget = params.get('into') ?? branch;
 
@@ -143,9 +154,9 @@ export function Workspace() {
   const exists = (path: string) => (root ? findFile(root, path) !== undefined : false);
 
   /** Starts naming a new item in place, inside the focused folder (or the focused file's). */
-  const startCreate = (kind: PendingCreate['kind']) => {
+  const startCreate = (kind: PendingCreate['kind'], parent = focusedFolder) => {
     setRenamingPath(null);
-    setPendingCreate({ kind, parent: focusedFolder });
+    setPendingCreate({ kind, parent });
     setSidebarOpen(true);
   };
 
@@ -207,6 +218,99 @@ export function Workspace() {
         return t('rename.truncated');
       return t('rename.error');
     }
+  };
+
+  /** Asks before deleting: what goes, and whether unsaved changes go with it. */
+  const requestDelete = (node: TreeNode) => {
+    const inside = node.kind === 'dir' && root ? filesUnder(root, node.path) : [];
+    const visible = inside.filter((f) => basename(f.path) !== FOLDER_KEEP_FILE);
+    const unsaved =
+      node.kind === 'file'
+        ? changed.has(node.path)
+        : [...changed].some((p) => p.startsWith(`${node.path}/`));
+    setTreeError(null);
+    setDeleting({ node, count: visible.length, unsaved });
+  };
+
+  const confirmDelete = () => {
+    if (!deleting) return;
+    const { node } = deleting;
+    setDeleting(null);
+    actions.remove(node.path).then(
+      () => {
+        track('item_deleted', { item_kind: node.kind });
+        if (filePath === node.path || filePath.startsWith(`${node.path}/`)) {
+          void navigate(`/${owner}/${repo}${query}`);
+        }
+        setFocused((f) => (f === node.path || f?.startsWith(`${node.path}/`) ? undefined : f));
+      },
+      (error: unknown) => {
+        setTreeError(
+          error instanceof RenameError && error.reason === 'truncated'
+            ? t('delete.truncated')
+            : t('delete.error'),
+        );
+      },
+    );
+  };
+
+  const menuFor = (node: TreeNode): ContextMenuItem[] => {
+    const common: ContextMenuItem[] = [
+      {
+        id: 'rename',
+        label: t('tree.rename'),
+        separated: true,
+        onSelect: () => {
+          setPendingCreate(null);
+          setRenamingPath(node.path);
+        },
+      },
+      {
+        id: 'delete',
+        label: t('delete.action'),
+        danger: true,
+        onSelect: () => {
+          requestDelete(node);
+        },
+      },
+    ];
+    if (node.kind === 'file') {
+      return [
+        {
+          id: 'open',
+          label: t('tree.open'),
+          onSelect: () => void navigate(hrefFor(node.path)),
+        },
+        ...common,
+      ];
+    }
+    return [
+      {
+        id: 'document',
+        label: t('create.newDocument'),
+        icon: <DocumentIcon />,
+        onSelect: () => {
+          startCreate('document', node.path);
+        },
+      },
+      {
+        id: 'folder',
+        label: t('create.newFolder'),
+        icon: <FolderIcon />,
+        onSelect: () => {
+          startCreate('folder', node.path);
+        },
+      },
+      {
+        id: 'format',
+        label: t('create.newFormat'),
+        onSelect: () => {
+          setFormatError(false);
+          setFormatFolder(node.path);
+        },
+      },
+      ...common,
+    ];
   };
 
   return (
@@ -310,6 +414,11 @@ export function Workspace() {
                   <Notice tone="change">{t('tree.loadError')}</Notice>
                 </div>
               )}
+              {treeError && (
+                <div className="mb-3 px-3">
+                  <Notice tone="change">{treeError}</Notice>
+                </div>
+              )}
               {formatError && (
                 <div className="mb-3 px-3">
                   <Notice tone="change">{t('create.formatError')}</Notice>
@@ -344,6 +453,8 @@ export function Workspace() {
                     setRenamingPath(null);
                   }}
                   changed={changed}
+                  menuFor={menuFor}
+                  onRequestDelete={requestDelete}
                   hrefFor={hrefFor}
                   onNavigate={() => {
                     setSidebarOpen(false);
@@ -423,6 +534,32 @@ export function Workspace() {
         </div>
       </div>
 
+      <FormDialog
+        open={deleting !== null}
+        danger
+        title={
+          deleting?.node.kind === 'dir'
+            ? t('delete.folderTitle', { name: deleting.node.name })
+            : t('delete.fileTitle', { name: deleting?.node.name ?? '' })
+        }
+        description={[
+          deleting?.node.kind === 'dir' && deleting.count > 0
+            ? t('delete.folderBody', { count: deleting.count })
+            : '',
+          deleting?.unsaved ? t('delete.unsaved') : '',
+          t('delete.history'),
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        fields={[]}
+        initialValues={{}}
+        confirmLabel={t('delete.action')}
+        cancelLabel={t('properties.cancel')}
+        onCancel={() => {
+          setDeleting(null);
+        }}
+        onConfirm={confirmDelete}
+      />
       <FormDialog
         open={formatFolder !== null}
         title={t('create.formatTitle', {

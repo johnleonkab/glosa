@@ -11,11 +11,12 @@ import { mimeForImage } from '../../core/files.ts';
 import {
   createDocument as apiCreateDocument,
   createFolder as apiCreateFolder,
+  FOLDER_KEEP_FILE,
   commitTreeChanges,
   getFile,
   uploadAsset,
 } from '../../core/github/api.ts';
-import { buildMoveEntries, findFile } from '../../core/github/tree.ts';
+import { buildDeleteEntries, buildMoveEntries, findFile } from '../../core/github/tree.ts';
 import { editFrontmatter } from '../../core/markdown/frontmatter.ts';
 import {
   fillMissing,
@@ -97,6 +98,11 @@ export interface WorkspaceActions {
    * one ("intent.md"), every document of that name in the folder and below. Returns its path.
    */
   createFormat: (folder: string, documentName: string | null) => Promise<string>;
+  /**
+   * Deletes a file, or a folder with everything inside, in one version. Unsaved changes and
+   * unpublished comments on this device for those files go too.
+   */
+  remove: (path: string) => Promise<void>;
   /** Renames a file or folder in one version. Returns the new path. */
   rename: (path: string, newName: string) => Promise<string>;
   uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
@@ -126,11 +132,12 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
     const refreshTree = () => queryClient.invalidateQueries({ queryKey: treeKey });
 
     /** Refreshes the file list until a new path shows up (GitHub can take a moment). */
-    const waitForPath = async (path: string) => {
+    /** Refreshes the file list until a path shows up, or is gone (GitHub can take a moment). */
+    const waitForPath = async (path: string, present = true) => {
       for (let attempt = 0; attempt < 5; attempt++) {
         await refreshTree();
         const tree = queryClient.getQueryData<RepoTree>(treeKey);
-        if (tree && findFile(tree.root, path)) return;
+        if (tree && (findFile(tree.root, path) !== undefined) === present) return;
         await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
       }
     };
@@ -221,6 +228,30 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         });
         await waitForPath(path);
         return path;
+      },
+
+      async remove(path) {
+        const tree = queryClient.getQueryData<RepoTree>(treeKey);
+        // With a truncated listing some files inside a folder would be left behind.
+        if (tree?.truncated) throw new RenameError('truncated');
+        const entries = tree ? buildDeleteEntries(tree.root, path, FOLDER_KEEP_FILE) : [];
+        const gone = entries.filter((e) => e.sha === null).map((e) => e.path);
+        if (gone.length === 0) throw new RenameError('missing');
+        await commitTreeChanges(github, ref, {
+          branch,
+          entries,
+          message: t('commits.delete', { path }),
+        });
+        await Promise.all(
+          gone.map(async (p) => {
+            const loc = { ...ref, branch, path: p };
+            await drafts.discard(loc);
+            await pendingComments.clear(loc);
+          }),
+        );
+        void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(ref, branch) });
+        void queryClient.invalidateQueries({ queryKey: ['pending-comments', owner, name] });
+        await waitForPath(path, false);
       },
 
       async rename(path, newName) {

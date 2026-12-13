@@ -111,3 +111,39 @@ export function buildMoveEntries(
     ];
   });
 }
+
+/** Git's ID for an empty file: a folder's hidden `.gitkeep` points to it. */
+export const EMPTY_BLOB_SHA = 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
+
+/**
+ * Tree entries that delete a file or a folder (everything inside it) in a single commit. If that
+ * would leave the containing folder empty, a hidden `.gitkeep` keeps it (Git has no empty folders).
+ */
+export function buildDeleteEntries(
+  nodes: readonly TreeNode[],
+  path: string,
+  keepFile: string,
+): MoveEntry[] {
+  const files = filesUnder(nodes, path);
+  const entries: MoveEntry[] = files.map((f) => ({
+    path: f.path,
+    mode: f.mode,
+    type: 'blob' as const,
+    sha: null,
+  }));
+  const slash = path.lastIndexOf('/');
+  const parent = slash === -1 ? '' : path.slice(0, slash);
+  if (parent !== '' && files.length > 0) {
+    const gone = new Set(files.map((f) => f.path));
+    const left = filesUnder(nodes, parent).filter((f) => !gone.has(f.path));
+    if (left.length === 0) {
+      entries.push({
+        path: `${parent}/${keepFile}`,
+        mode: '100644',
+        type: 'blob',
+        sha: EMPTY_BLOB_SHA,
+      });
+    }
+  }
+  return entries;
+}

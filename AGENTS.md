@@ -108,6 +108,11 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   folder and everything inside it move together. Creating saves a version to GitHub right away. Folders are kept with a
   hidden `.gitkeep` file (Git has no empty folders); the file tree hides it. Only `.md` files
   can be created.
+- The file tree has its own context menu (`ui/ContextMenu`, right click, the menu key or
+  Shift+F10) instead of the browser's: open, new document/folder/properties format inside a
+  folder, rename, delete. Deleting (also the Delete key) asks first, says how many files a
+  folder takes with it and whether unsaved changes go too, and is one version (history keeps
+  it). A folder left empty by a delete keeps a `.gitkeep`.
 - Uploaded images are saved right away to an `assets/` folder next to the document, with a
   unique name, and inserted as a relative path (`![alt](assets/x.png)`) that also works on
   github.com. Private-repo images are shown by resolving the path through the GitHub API.

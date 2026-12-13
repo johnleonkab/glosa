@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildMoveEntries, buildTree, findFile } from './tree.ts';
+import {
+  buildDeleteEntries,
+  buildMoveEntries,
+  buildTree,
+  EMPTY_BLOB_SHA,
+  findFile,
+} from './tree.ts';
 
 describe('buildTree', () => {
   const tree = buildTree([
@@ -58,6 +64,42 @@ describe('buildMoveEntries', () => {
     expect(buildMoveEntries(tree, 'docs/a.md', 'docs/b.md')).toEqual([
       { path: 'docs/b.md', mode: '100644', type: 'blob', sha: 'a' },
       { path: 'docs/a.md', mode: '100644', type: 'blob', sha: null },
+    ]);
+  });
+});
+
+describe('buildDeleteEntries', () => {
+  const nodes = buildTree([
+    { path: 'a', type: 'tree', sha: 't1', mode: '040000' },
+    { path: 'a/one.md', type: 'blob', sha: 's1', mode: '100644' },
+    { path: 'a/two.md', type: 'blob', sha: 's2', mode: '100644' },
+    { path: 'a/b', type: 'tree', sha: 't2', mode: '040000' },
+    { path: 'a/b/three.md', type: 'blob', sha: 's3', mode: '100644' },
+    { path: 'c', type: 'tree', sha: 't3', mode: '040000' },
+    { path: 'c/only.md', type: 'blob', sha: 's4', mode: '100644' },
+  ]);
+
+  it('deletes a file', () => {
+    expect(buildDeleteEntries(nodes, 'a/one.md', '.gitkeep')).toEqual([
+      { path: 'a/one.md', mode: '100644', type: 'blob', sha: null },
+    ]);
+  });
+
+  it('deletes a folder with everything inside', () => {
+    expect(
+      buildDeleteEntries(nodes, 'a', '.gitkeep')
+        .map((e) => e.path)
+        .sort(),
+    ).toEqual(['a/b/three.md', 'a/one.md', 'a/two.md']);
+  });
+
+  it('keeps the containing folder when it would be left empty', () => {
+    expect(buildDeleteEntries(nodes, 'c/only.md', '.gitkeep')).toEqual([
+      { path: 'c/only.md', mode: '100644', type: 'blob', sha: null },
+      { path: 'c/.gitkeep', mode: '100644', type: 'blob', sha: EMPTY_BLOB_SHA },
+    ]);
+    expect(buildDeleteEntries(nodes, 'a/b', '.gitkeep').map((e) => e.path)).toEqual([
+      'a/b/three.md',
     ]);
   });
 });

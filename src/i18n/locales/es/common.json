@@ -34,7 +34,10 @@
     "focused": "(seleccionado)",
     "newDocumentName": "Nombre del nuevo documento",
     "newFolderName": "Nombre de la nueva carpeta",
-    "renameLabel": "Nuevo nombre para {{name}}"
+    "renameLabel": "Nuevo nombre para {{name}}",
+    "menu": "Acciones para {{name}}",
+    "rename": "Cambiar nombre",
+    "open": "Abrir"
   },
   "editor": {
     "pickFile": "Elige un documento de la lista para empezar.",
@@ -229,7 +232,8 @@
     "bring": "Trae los cambios de «{{from}}» a «{{to}}»",
     "format": "Cambia el formato de propiedades de {{folder}}",
     "fixFormat": "Ajusta los documentos de {{folder}} a su formato",
-    "createFormat": "Crea el formato de propiedades de {{folder}}"
+    "createFormat": "Crea el formato de propiedades de {{folder}}",
+    "delete": "Elimina {{path}}"
   },
   "rename": {
     "error": "No se pudo cambiar el nombre. Inténtalo de nuevo.",
@@ -796,5 +800,16 @@
     "namedScope": "los {{name}} de «{{folder}}»",
     "introNamed": "Todos los {{name}} dentro de «{{folder}}», a cualquier profundidad, tienen exactamente estas propiedades (salvo los excluidos y los que tengan un formato más cercano). Cambiar el formato cambia esos documentos en la misma versión.",
     "excludeHintNamed": "Rutas relativas a esta carpeta, separadas por comas (por ejemplo login/intent.md)."
+  },
+  "delete": {
+    "action": "Eliminar",
+    "fileTitle": "¿Eliminar «{{name}}»?",
+    "folderTitle": "¿Eliminar la carpeta «{{name}}»?",
+    "folderBody_one": "Se eliminará con el archivo que contiene.",
+    "folderBody_other": "Se eliminará con los {{count}} archivos que contiene.",
+    "unsaved": "Los cambios sin guardar de este dispositivo también se perderán.",
+    "history": "Se guardará como una versión: lo eliminado seguirá en el historial del espacio en GitHub.",
+    "error": "No se ha podido eliminar. Vuelve a intentarlo.",
+    "truncated": "Este espacio es demasiado grande para eliminar carpetas desde Glosa."
   }
 }

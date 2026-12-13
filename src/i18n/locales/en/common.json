@@ -34,7 +34,10 @@
     "focused": "(selected)",
     "newDocumentName": "Name of the new document",
     "newFolderName": "Name of the new folder",
-    "renameLabel": "New name for {{name}}"
+    "renameLabel": "New name for {{name}}",
+    "menu": "Actions for {{name}}",
+    "rename": "Rename",
+    "open": "Open"
   },
   "editor": {
     "pickFile": "Pick a document from the list to start.",
@@ -229,7 +232,8 @@
     "bring": "Bring changes from \"{{from}}\" into \"{{to}}\"",
     "format": "Change the properties format of {{folder}}",
     "fixFormat": "Bring the documents of {{folder}} to their format",
-    "createFormat": "Create the properties format of {{folder}}"
+    "createFormat": "Create the properties format of {{folder}}",
+    "delete": "Delete {{path}}"
   },
   "rename": {
     "error": "Couldn't rename. Please try again.",
@@ -796,5 +800,16 @@
     "namedScope": "the {{name}} files in \"{{folder}}\"",
     "introNamed": "Every {{name}} inside \"{{folder}}\", at any depth, has exactly these properties (except excluded ones and those with a nearer format). Changing the format changes those documents in the same version.",
     "excludeHintNamed": "Paths relative to this folder, comma-separated (for example login/intent.md)."
+  },
+  "delete": {
+    "action": "Delete",
+    "fileTitle": "Delete \"{{name}}\"?",
+    "folderTitle": "Delete the folder \"{{name}}\"?",
+    "folderBody_one": "It will be deleted with the file inside it.",
+    "folderBody_other": "It will be deleted with the {{count}} files inside it.",
+    "unsaved": "Unsaved changes on this device will be lost too.",
+    "history": "It's saved as a version: what you delete stays in the space's history on GitHub.",
+    "error": "Couldn't delete. Try again.",
+    "truncated": "This space is too big to delete folders from Glosa."
   }
 }

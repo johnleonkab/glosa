@@ -1,9 +1,10 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isEditable } from '../../core/files.ts';
 import { FOLDER_KEEP_FILE } from '../../core/github/api.ts';
 import type { TreeNode } from '../../core/github/types.ts';
+import { ContextMenu, type ContextMenuItem } from '../../ui/ContextMenu';
 import { FileTypeBadge } from '../../ui/FileTypeBadge';
 import { ChevronIcon, FolderIcon, FolderOpenIcon } from '../../ui/icons';
 import { InlineNameInput } from './InlineNameInput';
@@ -39,6 +40,11 @@ interface FileTreeProps {
   onStartRename: (path: string) => void;
   onSubmitRename: (path: string, name: string) => Promise<string | null>;
   onCancelRename: () => void;
+
+  /** Actions for an item's context menu (right click, the menu key or Shift+F10). */
+  menuFor: (node: TreeNode) => ContextMenuItem[];
+  /** Delete key (or ⌘⌫) on an item. */
+  onRequestDelete: (node: TreeNode) => void;
 }
 
 function ancestorsOf(path: string | undefined): string[] {
@@ -58,6 +64,13 @@ export function FileTree(props: FileTreeProps) {
   const { nodes, currentPath, focusedPath, onFocusItem, changed, hrefFor, onNavigate } = props;
   const { pendingCreate, onSubmitCreate, onCancelCreate } = props;
   const { renamingPath, onStartRename, onSubmitRename, onCancelRename } = props;
+  const { menuFor, onRequestDelete } = props;
+  const [menu, setMenu] = useState<{
+    node: TreeNode;
+    x: number;
+    y: number;
+    trigger: HTMLElement;
+  } | null>(null);
   const { t } = useTranslation();
   const [open, setOpen] = useState(() => new Set(ancestorsOf(focusedPath)));
   const [revealed, setRevealed] = useState<string | undefined>(focusedPath);
@@ -90,11 +103,28 @@ export function FileTree(props: FileTreeProps) {
     });
   };
 
-  const renameKey = (path: string) => (e: KeyboardEvent) => {
+  const openMenu = (node: TreeNode, trigger: HTMLElement, x?: number, y?: number) => {
+    const rect = trigger.getBoundingClientRect();
+    onFocusItem(node.path);
+    setMenu({ node, trigger, x: x ?? rect.left + 24, y: y ?? rect.bottom });
+  };
+
+  const itemKeys = (node: TreeNode) => (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'F2') {
       e.preventDefault();
-      onStartRename(path);
+      onStartRename(node.path);
+    } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+      e.preventDefault();
+      openMenu(node, e.currentTarget);
+    } else if (e.key === 'Delete' || (e.metaKey && e.key === 'Backspace')) {
+      e.preventDefault();
+      onRequestDelete(node);
     }
+  };
+
+  const itemMenu = (node: TreeNode) => (e: MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    openMenu(node, e.currentTarget, e.clientX, e.clientY);
   };
 
   const pendingRow = (parent: string, depth: number) =>
@@ -154,7 +184,8 @@ export function FileTree(props: FileTreeProps) {
                 onDoubleClick={() => {
                   onStartRename(node.path);
                 }}
-                onKeyDown={renameKey(node.path)}
+                onKeyDown={itemKeys(node)}
+                onContextMenu={itemMenu(node)}
                 style={indent}
                 className={[
                   'flex w-full items-center gap-1 rounded-sm py-1 pr-2 text-left hover:bg-paper hover:text-ink',
@@ -206,7 +237,8 @@ export function FileTree(props: FileTreeProps) {
                 e.preventDefault();
                 onStartRename(node.path);
               }}
-              onKeyDown={renameKey(node.path)}
+              onKeyDown={itemKeys(node)}
+              onContextMenu={itemMenu(node)}
               aria-current={current ? 'page' : undefined}
               title={editable ? undefined : t('tree.readOnly')}
               style={indent}
@@ -239,5 +271,21 @@ export function FileTree(props: FileTreeProps) {
     </ul>
   );
 
-  return render(nodes, 0, '');
+  return (
+    <>
+      {render(nodes, 0, '')}
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          label={t('tree.menu', { name: menu.node.name })}
+          items={menuFor(menu.node)}
+          onClose={(refocus) => {
+            if (refocus) menu.trigger.focus();
+            setMenu(null);
+          }}
+        />
+      )}
+    </>
+  );
 }
