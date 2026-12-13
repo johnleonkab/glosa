@@ -14,23 +14,23 @@ Do not ship a 🟡 term in a user-facing release without validating it.
 | branch                           | borrador                              | draft                               | ✅                                                              |
 | pull request                     | propuesta de publicación              | publish proposal                    | ✅                                                              |
 | merge (draft → published)        | publicar                              | publish                             | 🟡                                                              |
-| merge (another draft → mine)     | traer cambios ("Traer a «X»")         | bring changes ("Bring to X")        | 🟡                                                              |
-| merge (published → my draft)     | actualizar (con la versión publicada) | update (with the published version) | 🟡                                                              |
+| merge (another draft → mine)     | traer cambios ("Traer a «X»")         | bring changes ("Bring to X")        | ✅                                                              |
+| merge (published → my draft)     | actualizar (con la versión publicada) | update (with the published version) | ✅                                                              |
 | default branch (`main`)          | versión publicada                     | published version                   | 🟡                                                              |
 | repository                       | espacio                               | space                               | 🟡 (UI copy still says "repositorio" when talking about GitHub) |
 | uncommitted local changes        | cambios sin guardar                   | unsaved changes                     | 🟡                                                              |
 | locally stored draft (IndexedDB) | guardado en este dispositivo          | saved on this device                | 🟡                                                              |
 | frontmatter (YAML at the top)    | propiedades                           | properties                          | 🟡                                                              |
-| folder frontmatter schema        | formato de propiedades                | properties format                   | 🟡                                                              |
+| folder frontmatter schema        | formato de propiedades                | properties format                   | ✅                                                              |
 | issue (comment thread)           | conversación / comentario             | conversation / comment              | 🟡                                                              |
 | close issue                      | resolver                              | resolve                             | 🟡                                                              |
 | reopen issue                     | reabrir                               | reopen                              | 🟡                                                              |
-| diff                             | cambios ("Revisar cambios")           | changes ("Review changes")          | 🟡                                                              |
+| diff                             | cambios ("Revisar cambios")           | changes ("Review changes")          | ✅                                                              |
 | history (`git log`)              | historial                             | history                             | 🟡                                                              |
 | revert                           | _(to decide)_                         | _(to decide)_                       | —                                                               |
 | conflict                         | partes que habéis cambiado los dos    | parts you both changed              | 🟡                                                              |
 | resolve conflict                 | elegir qué conservar                  | choose what to keep                 | 🟡                                                              |
-| write a custom resolution        | escribirla de nuevo                   | write it again                      | 🟡                                                              |
+| write a custom resolution        | escribirla de nuevo                   | write it again                      | ✅                                                              |
 | pull / automatic merge           | combinar (con tus cambios)            | combine (with your changes)         | 🟡                                                              |
 
 ## Rules

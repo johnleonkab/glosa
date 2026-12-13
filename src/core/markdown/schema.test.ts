@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   editsFor,
   fillMissing,
+  formatFor,
+  formatTarget,
   governs,
+  isFormatFile,
   inferSchema,
   newField,
   parseSchema,
@@ -69,9 +72,50 @@ describe('parseSchema', () => {
 describe('governs', () => {
   it('leaves README.md and excluded files out', () => {
     const schema = read();
-    expect(governs(schema, 'posts/a.md')).toBe(true);
-    expect(governs(schema, 'posts/README.md')).toBe(false);
-    expect(governs(schema, 'posts/index.md')).toBe(false);
+    expect(governs(schema, 'posts/properties.glosa.yaml', 'posts/a.md')).toBe(true);
+    expect(governs(schema, 'posts/properties.glosa.yaml', 'posts/README.md')).toBe(false);
+    expect(governs(schema, 'posts/properties.glosa.yaml', 'posts/index.md')).toBe(false);
+  });
+
+  it('reads exclusions relative to a named format', () => {
+    const schema = { ...read(), exclude: ['login/intent.md'] };
+    const format = 'changes/intent.properties.glosa.yaml';
+    expect(governs(schema, format, 'changes/pagos/intent.md')).toBe(true);
+    expect(governs(schema, format, 'changes/login/intent.md')).toBe(false);
+  });
+});
+
+describe('formatFor', () => {
+  const files = new Set([
+    'changes/intent.properties.glosa.yaml',
+    'changes/spec.properties.glosa.yaml',
+    'changes/special/intent.properties.glosa.yaml',
+    'changes/login/properties.glosa.yaml',
+    'posts/properties.glosa.yaml',
+  ]);
+  const near = (path: string) => formatFor(path, (p) => files.has(p));
+
+  it('finds named formats at any depth, nearest first', () => {
+    expect(near('changes/pagos/intent.md')).toBe('changes/intent.properties.glosa.yaml');
+    expect(near('changes/a/b/c/spec.md')).toBe('changes/spec.properties.glosa.yaml');
+    expect(near('changes/special/x/intent.md')).toBe(
+      'changes/special/intent.properties.glosa.yaml',
+    );
+    expect(near('changes/pagos/notes.md')).toBeNull();
+  });
+
+  it('uses a folder-wide format only for its own folder, and before named ones above', () => {
+    expect(near('posts/a.md')).toBe('posts/properties.glosa.yaml');
+    expect(near('posts/assets/a.md')).toBeNull();
+    expect(near('changes/login/intent.md')).toBe('changes/login/properties.glosa.yaml');
+  });
+
+  it('knows format files and what they are for', () => {
+    expect(isFormatFile('changes/intent.properties.glosa.yaml')).toBe(true);
+    expect(isFormatFile('posts/properties.glosa.yaml')).toBe(true);
+    expect(isFormatFile('posts/notes.yaml')).toBe(false);
+    expect(formatTarget('changes/intent.properties.glosa.yaml')).toBe('intent');
+    expect(formatTarget('posts/properties.glosa.yaml')).toBeNull();
   });
 });
 

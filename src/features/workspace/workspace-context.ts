@@ -22,13 +22,14 @@ import {
   governs,
   inferSchema,
   parseSchema,
+  formatFor,
+  NAMED_FORMAT_SUFFIX,
   SCHEMA_FILE,
-  schemaPathFor,
   startValue,
   stringifySchema,
   type PropertiesSchema,
 } from '../../core/markdown/schema.ts';
-import { withFrontmatter, writeFolder } from '../properties/folder';
+import { allFiles, withFrontmatter, writeDocuments } from '../properties/folder';
 
 const EMPTY_FORMAT: PropertiesSchema = { fields: [], exclude: [], extra: {} };
 import type { FileContent, RepoRef, RepoTree } from '../../core/github/types.ts';
@@ -91,10 +92,11 @@ export interface WorkspaceActions {
   /** Returns the new folder's path. */
   createFolder: (folder: string, name: string) => Promise<string>;
   /**
-   * Creates a folder's properties format from the properties its documents already use, and
-   * adds to each document what it lacks. Returns the format's path.
+   * Creates a properties format from the properties its documents already use, and adds to each
+   * document what it lacks. Without `documentName` it covers the folder's own .md files; with
+   * one ("intent.md"), every document of that name in the folder and below. Returns its path.
    */
-  createFormat: (folder: string) => Promise<string>;
+  createFormat: (folder: string, documentName: string | null) => Promise<string>;
   /** Renames a file or folder in one version. Returns the new path. */
   rename: (path: string, newName: string) => Promise<string>;
   uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
@@ -136,8 +138,11 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
     /** A new document's properties block, when its folder has a format. */
     const formatFrontmatter = async (documentPath: string): Promise<string | null> => {
       const tree = queryClient.getQueryData<RepoTree>(treeKey);
-      const node = tree ? findFile(tree.root, schemaPathFor(documentPath)) : undefined;
-      if (node?.kind !== 'file') return null;
+      if (!tree) return null;
+      const files = new Map(allFiles(tree.root).map((f) => [f.path, f]));
+      const formatPath = formatFor(documentPath, (p) => files.has(p));
+      const node = formatPath ? files.get(formatPath) : undefined;
+      if (!node || !formatPath) return null;
       try {
         const content = await queryClient.query({
           queryKey: queryKeys.blob(ref, node.sha),
@@ -146,7 +151,7 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         });
         if (content.kind !== 'text') return null;
         const read = parseSchema(content.text);
-        if (read.status !== 'ok' || !governs(read.schema, documentPath)) return null;
+        if (read.status !== 'ok' || !governs(read.schema, formatPath, documentPath)) return null;
         return editFrontmatter(
           null,
           read.schema.fields.map((f) => ({ kind: 'set', path: [f.key], value: startValue(f) })),
@@ -184,22 +189,27 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         return path;
       },
 
-      async createFormat(folder) {
-        const path = joinPath(folder, SCHEMA_FILE);
-        const name = folder || t('format.root');
+      async createFormat(folder, documentName) {
+        const stem = documentName?.replace(/\.[^.]+$/, '').trim() ?? '';
+        const path = joinPath(folder, stem ? `${stem}${NAMED_FORMAT_SUFFIX}` : SCHEMA_FILE);
+        const where = folder || t('format.root');
+        const name = stem ? t('format.namedScope', { name: `${stem}.md`, folder: where }) : where;
         // Read from the documents first (extra), then used to fill each one (change).
         let schema: PropertiesSchema = EMPTY_FORMAT;
-        await writeFolder(github, queryClient, ref, branch, {
-          folder,
+        await writeDocuments(github, queryClient, ref, branch, {
+          format: path,
+          creating: true,
           message: t('commits.createFormat', { folder: name }),
           extra: (documents) => {
             schema = inferSchema(
-              documents.flatMap((d) => (d.data && governs(EMPTY_FORMAT, d.path) ? [d.data] : [])),
+              documents.flatMap((d) =>
+                d.data && governs(EMPTY_FORMAT, path, d.path) ? [d.data] : [],
+              ),
             );
-            return [{ path, mode: '100644', content: stringifySchema(schema) }];
+            return [{ path, mode: '100644', content: stringifySchema(schema, path) }];
           },
           change: (doc) => {
-            if (!doc.data || !governs(schema, doc.path)) return null;
+            if (!doc.data || !governs(schema, path, doc.path)) return null;
             const edits = fillMissing(schema, doc.data);
             if (edits.length === 0) return null;
             try {

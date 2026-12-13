@@ -136,10 +136,10 @@
     "no": "No",
     "editSource": "Editar YAML",
     "sourceLabel": "YAML de las propiedades",
-    "folderFormat": "Formato de la carpeta",
+    "folderFormat": "Formato de propiedades",
     "formatInvalid": "El formato de propiedades de esta carpeta no se puede leer. Mientras se arregla, las propiedades se editan libremente.",
     "fillMissing": "Añadir las que faltan",
-    "issues": "No sigue el formato de la carpeta: {{details}}.",
+    "issues": "No sigue su formato de propiedades: {{details}}.",
     "count": {
       "missing_one": "falta {{count}}",
       "missing_other": "faltan {{count}}",
@@ -150,7 +150,7 @@
     },
     "issue": {
       "missing": "falta",
-      "extra": "no está en el formato de la carpeta",
+      "extra": "no está en el formato",
       "empty": "necesita un valor",
       "type": "no es del tipo que pide el formato",
       "option": "no es una de las opciones"
@@ -211,7 +211,9 @@
     "newFormat": "Formato de propiedades",
     "formatTitle": "Formato de propiedades para «{{folder}}»",
     "formatConfirm": "Crear",
-    "formatError": "No se ha podido crear el formato."
+    "formatError": "No se ha podido crear el formato.",
+    "formatDocument": "Solo para documentos llamados (opcional)",
+    "formatDocumentHint": "Vacío: los .md de esta carpeta. Con un nombre, como intent.md: todos los intent.md de esta carpeta y de sus subcarpetas."
   },
   "empty": {
     "title": "Ningún documento abierto",
@@ -722,7 +724,7 @@
     "openDraft": "Abrir este $t(glossary:draft.one)",
     "goTo": "Ir a «{{target}}»",
     "close": "Cerrar",
-    "formatIssue": "No sigue el formato de su carpeta"
+    "formatIssue": "No sigue su formato de propiedades"
   },
   "changes": {
     "added": "Añadido",
@@ -790,6 +792,9 @@
     },
     "fillNote": "Las propiedades que falten se añadirán con su valor por defecto, o vacías.",
     "byHand": "Para arreglar a mano en cada documento",
-    "fixApply": "Ajustar y guardar"
+    "fixApply": "Ajustar y guardar",
+    "namedScope": "los {{name}} de «{{folder}}»",
+    "introNamed": "Todos los {{name}} dentro de «{{folder}}», a cualquier profundidad, tienen exactamente estas propiedades (salvo los excluidos y los que tengan un formato más cercano). Cambiar el formato cambia esos documentos en la misma versión.",
+    "excludeHintNamed": "Rutas relativas a esta carpeta, separadas por comas (por ejemplo login/intent.md)."
   }
 }

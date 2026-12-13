@@ -28,8 +28,7 @@ import { useCommentActions, usePendingComments, useThreads } from '../comments/u
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
-import { basename } from '../../core/paths.ts';
-import { SCHEMA_FILE } from '../../core/markdown/schema.ts';
+import { isFormatFile } from '../../core/markdown/schema.ts';
 import { FormatEditor } from '../properties/FormatEditor';
 import { useFolderSchema, useOpenFile } from '../properties/useFolderSchema';
 import { markdownToText, normalizeMarkdown } from './markdown';
@@ -201,7 +200,7 @@ function FileBody({
       </div>
     );
   }
-  if (basename(file.path) === SCHEMA_FILE && content.data.kind === 'text') {
+  if (isFormatFile(file.path) && content.data.kind === 'text') {
     return (
       <FormatEditor
         repo={repo}

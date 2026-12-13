@@ -136,10 +136,10 @@
     "no": "No",
     "editSource": "Edit YAML",
     "sourceLabel": "Properties YAML",
-    "folderFormat": "Folder format",
+    "folderFormat": "Properties format",
     "formatInvalid": "This folder's properties format can't be read. Until it's fixed, properties are edited freely.",
     "fillMissing": "Add the missing ones",
-    "issues": "Doesn't follow the folder's format: {{details}}.",
+    "issues": "Doesn't follow its properties format: {{details}}.",
     "count": {
       "missing_one": "{{count}} missing",
       "missing_other": "{{count}} missing",
@@ -150,7 +150,7 @@
     },
     "issue": {
       "missing": "missing",
-      "extra": "not in the folder's format",
+      "extra": "not in the format",
       "empty": "needs a value",
       "type": "not the kind the format asks for",
       "option": "not one of the options"
@@ -211,7 +211,9 @@
     "newFormat": "Properties format",
     "formatTitle": "Properties format for \"{{folder}}\"",
     "formatConfirm": "Create",
-    "formatError": "Couldn't create the format."
+    "formatError": "Couldn't create the format.",
+    "formatDocument": "Only for documents named (optional)",
+    "formatDocumentHint": "Empty: the .md files in this folder. With a name, like intent.md: every intent.md in this folder and its subfolders."
   },
   "empty": {
     "title": "No document open",
@@ -722,7 +724,7 @@
     "openDraft": "Open this $t(glossary:draft.one)",
     "goTo": "Go to \"{{target}}\"",
     "close": "Close",
-    "formatIssue": "Doesn't follow its folder's format"
+    "formatIssue": "Doesn't follow its properties format"
   },
   "changes": {
     "added": "Added",
@@ -790,6 +792,9 @@
     },
     "fillNote": "Missing properties are added with their default value, or empty.",
     "byHand": "To fix by hand in each document",
-    "fixApply": "Fix and save"
+    "fixApply": "Fix and save",
+    "namedScope": "the {{name}} files in \"{{folder}}\"",
+    "introNamed": "Every {{name}} inside \"{{folder}}\", at any depth, has exactly these properties (except excluded ones and those with a nearer format). Changing the format changes those documents in the same version.",
+    "excludeHintNamed": "Paths relative to this folder, comma-separated (for example login/intent.md)."
   }
 }

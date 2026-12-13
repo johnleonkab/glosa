@@ -3,10 +3,11 @@ import { basename, dirname, joinPath } from '../paths.ts';
 import type { FrontmatterEdit, PropPath } from './frontmatter.ts';
 
 /**
- * A folder's properties format: `properties.glosa.yaml` next to the documents it governs.
- * It is JSON Schema (written in YAML), so editors, CI checks and Claude can read it too.
- * It applies to the Markdown files directly in that folder (not subfolders), except README.md
- * and the files listed under `x-glosa.exclude`. Every document has exactly its properties.
+ * Properties formats. `properties.glosa.yaml` governs the Markdown files directly in its folder
+ * (not subfolders, nor README.md); `<name>.properties.glosa.yaml` governs every `<name>.md` in
+ * its folder and below. Each document follows only its nearest format (formatFor), minus the
+ * paths in `x-glosa.exclude`. A format is JSON Schema written in YAML, so editors, CI checks and
+ * Claude can read it too. Every governed document has exactly its properties.
  */
 
 export const SCHEMA_FILE = 'properties.glosa.yaml';
@@ -184,12 +185,24 @@ function writeField(field: SchemaField): Record<string, unknown> {
   return { ...node, ...field.extra };
 }
 
-const HEADER =
-  ' Formato de las propiedades de los documentos .md de esta carpeta (Glosa).\n' +
-  ' Properties format for the .md documents in this folder (Glosa). JSON Schema:\n' +
-  ' every document has exactly these properties; README.md and x-glosa.exclude are left out.';
+function header(target: string | null): string {
+  const lines =
+    target === null
+      ? [
+          'Formato de las propiedades de los documentos .md de esta carpeta (Glosa).',
+          'Properties format for the .md documents in this folder (Glosa). JSON Schema:',
+          'every document has exactly these properties; README.md and x-glosa.exclude are left out.',
+        ]
+      : [
+          `Formato de las propiedades de todos los ${target}.md de esta carpeta y sus subcarpetas (Glosa).`,
+          `Properties format for every ${target}.md in this folder and its subfolders (Glosa).`,
+          'JSON Schema: each has exactly these properties; x-glosa.exclude paths are left out.',
+        ];
+  return lines.map((l) => `# ${l}`).join('\n');
+}
 
-export function stringifySchema(schema: PropertiesSchema): string {
+/** The format as YAML, with a header saying what it governs (`formatPath` decides which). */
+export function stringifySchema(schema: PropertiesSchema, formatPath = SCHEMA_FILE): string {
   const data: Record<string, unknown> = {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     ...schema.extra,
@@ -200,21 +213,76 @@ export function stringifySchema(schema: PropertiesSchema): string {
   };
   if (schema.exclude.length > 0) data['x-glosa'] = { exclude: schema.exclude };
   const body = stringify(data, { lineWidth: 0, nullStr: 'null' });
-  return `${HEADER.split('\n')
-    .map((l) => `#${l}`)
-    .join('\n')}\n${body}`;
+  return `${header(formatTarget(formatPath))}\n${body}`;
 }
 
-/** Where the format for a document would be. */
-export function schemaPathFor(documentPath: string): string {
-  return joinPath(dirname(documentPath), SCHEMA_FILE);
+/**
+ * Named formats: `<name>.properties.glosa.yaml` governs every `<name>.md` in its folder and in all
+ * its subfolders (e.g. `changes/intent.properties.glosa.yaml` for every `intent.md` under `changes/`).
+ */
+export const NAMED_FORMAT_SUFFIX = '.properties.glosa.yaml';
+
+/** True for a properties format file, folder-wide or named. */
+export function isFormatFile(path: string): boolean {
+  const name = basename(path);
+  return (
+    name === SCHEMA_FILE ||
+    (name.endsWith(NAMED_FORMAT_SUFFIX) && name.length > NAMED_FORMAT_SUFFIX.length)
+  );
 }
 
-/** True when the folder's format governs this document. */
-export function governs(schema: PropertiesSchema, documentPath: string): boolean {
-  const name = basename(documentPath).toLowerCase();
-  if (name === 'readme.md') return false;
-  return !schema.exclude.some((e) => e.toLowerCase() === name);
+/** The document name a named format is for ("intent"), or null for a folder-wide format. */
+export function formatTarget(formatPath: string): string | null {
+  const name = basename(formatPath);
+  return name === SCHEMA_FILE ? null : name.slice(0, -NAMED_FORMAT_SUFFIX.length);
+}
+
+/** A document's name without its extension: "intent" for "changes/login/intent.md". */
+const stemOf = (documentPath: string) => basename(documentPath).replace(/\.[^.]+$/, '');
+
+/**
+ * Where a document's format could be, nearest first: in its own folder, the format named after
+ * it, then the folder-wide one; then, in each folder above, only formats named after it.
+ */
+export function formatCandidates(documentPath: string): string[] {
+  const stem = stemOf(documentPath);
+  const out: string[] = [];
+  let dir = dirname(documentPath);
+  let own = true;
+  for (;;) {
+    out.push(joinPath(dir, `${stem}${NAMED_FORMAT_SUFFIX}`));
+    if (own) out.push(joinPath(dir, SCHEMA_FILE));
+    own = false;
+    if (dir === '') return out;
+    dir = dirname(dir);
+  }
+}
+
+/** The format that governs a document: the nearest that exists, or null. */
+export function formatFor(documentPath: string, exists: (path: string) => boolean): string | null {
+  return formatCandidates(documentPath).find(exists) ?? null;
+}
+
+/** A document's path as written in a format's `exclude`: relative to the format's folder. */
+function relativeTo(formatPath: string, documentPath: string): string {
+  const folder = dirname(formatPath);
+  return folder === '' ? documentPath : documentPath.slice(folder.length + 1);
+}
+
+/**
+ * True when a format governs a document it applies to (see formatFor): README.md is left out of
+ * folder-wide formats, and `x-glosa.exclude` lists paths relative to the format's folder.
+ */
+export function governs(
+  schema: PropertiesSchema,
+  formatPath: string,
+  documentPath: string,
+): boolean {
+  if (formatTarget(formatPath) === null && basename(documentPath).toLowerCase() === 'readme.md') {
+    return false;
+  }
+  const rel = relativeTo(formatPath, documentPath).toLowerCase();
+  return !schema.exclude.some((e) => e.toLowerCase() === rel);
 }
 
 // ---------------------------------------------------------------------------------------------

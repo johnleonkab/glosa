@@ -6,11 +6,29 @@ documents in line with it.
 
 ## What it governs
 
-- The `.md` files **directly** in that folder. Subfolders are free (an `assets/` folder, for
-  example), unless they have their own `properties.glosa.yaml`.
-- Not `README.md`, and not the file names listed under `x-glosa.exclude`.
-- Every governed document has **exactly** the format's properties: none missing, none extra.
-  Properties marked "needs a value" can't be empty.
+Two kinds of format file:
+
+- `properties.glosa.yaml` governs the `.md` files **directly** in its folder. Subfolders are
+  free (an `assets/` folder, for example). `README.md` is left out.
+- `<name>.properties.glosa.yaml` governs every `<name>.md` in its folder **and all its
+  subfolders**, at any depth. For example, with
+
+  ```
+  changes/
+    intent.properties.glosa.yaml   → every intent.md under changes/
+    spec.properties.glosa.yaml     → every spec.md under changes/
+    login/intent.md
+    login/spec.md
+  ```
+
+Each document follows only its **nearest** format: in its own folder, the one named after it,
+then `properties.glosa.yaml`; then, going up folder by folder, only formats named after it.
+Paths listed under `x-glosa.exclude` (relative to the format's folder, like `login/intent.md`)
+are left out.
+
+Every governed document has **exactly** the format's properties: none missing, none extra.
+Properties marked "needs a value" can't be empty. Formats only cover properties, not the
+document's text.
 
 ## The file
 
@@ -54,7 +72,7 @@ options never rewrites values: documents whose values no longer fit point it out
 Git and GitHub can't stop a change that ignores the format: Claude, github.com or a `git push`
 can write anything. Glosa doesn't block, it shows and repairs:
 
-- A document that doesn't follow its folder's format says so in its properties panel, with
+- A document that doesn't follow its format says so in its properties panel, with
   "Add the missing ones", and for each extra property "It's the property…" (a rename made
   elsewhere) or "Delete".
 - The format's page lists the folder's documents that don't follow it, and "Fix…" brings them
@@ -70,8 +88,9 @@ can write anything. Glosa doesn't block, it shows and repairs:
 
 Claude reads `CLAUDE.md`. A line like this helps:
 
-> Markdown files in a folder with `properties.glosa.yaml` must have exactly the properties that
-> JSON Schema describes (README.md and `x-glosa.exclude` aside).
+> Markdown files governed by a `properties.glosa.yaml` (same folder) or a
+> `<name>.properties.glosa.yaml` (any folder above, for `<name>.md`) must have exactly the
+> properties that JSON Schema describes. See docs/properties-format.md.
 
 ### Blocking it on GitHub (optional)
 
@@ -100,40 +119,65 @@ jobs:
 
 ```js
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { posix } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
 
+const FOLDER_FORMAT = 'properties.glosa.yaml';
+const NAMED_SUFFIX = '.properties.glosa.yaml';
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 addFormats(ajv);
-let failed = 0;
 
-function check(dir, schemaPath) {
-  const schema = parse(readFileSync(schemaPath, 'utf8'));
-  const excluded = ['readme.md', ...(schema['x-glosa']?.exclude ?? [])].map((n) => n.toLowerCase());
-  const validate = ajv.compile(schema);
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith('.md') || excluded.includes(name.toLowerCase())) continue;
-    const text = readFileSync(join(dir, name), 'utf8');
-    const block = /^---\r?\n([\s\S]*?\r?\n)?---/.exec(text);
-    const data = (block?.[1] && parse(block[1], { schema: 'core' })) ?? {};
-    if (!validate(data)) {
-      failed++;
-      console.error(`${join(dir, name)}: ${ajv.errorsText(validate.errors)}`);
-    }
-  }
-}
-
-function walk(dir) {
-  for (const name of readdirSync(dir)) {
+const files = [];
+(function walk(dir) {
+  for (const name of readdirSync(dir || '.')) {
     if (name === '.git' || name === 'node_modules') continue;
-    const path = join(dir, name);
+    const path = dir ? `${dir}/${name}` : name;
     if (statSync(path).isDirectory()) walk(path);
-    else if (name === 'properties.glosa.yaml') check(dir, path);
+    else files.push(path);
+  }
+})('');
+const all = new Set(files);
+
+/** Nearest format: own folder (named, then folder-wide), then named ones in folders above. */
+function formatFor(file) {
+  const stem = posix.basename(file).replace(/\.[^.]+$/, '');
+  let dir = posix.dirname(file) === '.' ? '' : posix.dirname(file);
+  for (let own = true; ; own = false) {
+    const named = dir ? `${dir}/${stem}${NAMED_SUFFIX}` : `${stem}${NAMED_SUFFIX}`;
+    if (all.has(named)) return named;
+    const folder = dir ? `${dir}/${FOLDER_FORMAT}` : FOLDER_FORMAT;
+    if (own && all.has(folder)) return folder;
+    if (!dir) return null;
+    dir = posix.dirname(dir) === '.' ? '' : posix.dirname(dir);
   }
 }
 
-walk('.');
+const compiled = new Map();
+let failed = 0;
+for (const file of files) {
+  if (!file.endsWith('.md')) continue;
+  const format = formatFor(file);
+  if (!format) continue;
+  if (!compiled.has(format)) {
+    const schema = parse(readFileSync(format, 'utf8'));
+    compiled.set(format, { schema, validate: ajv.compile(schema) });
+  }
+  const { schema, validate } = compiled.get(format);
+  const base = posix.dirname(format) === '.' ? '' : `${posix.dirname(format)}/`;
+  const relative = file.slice(base.length).toLowerCase();
+  const excluded = (schema['x-glosa']?.exclude ?? []).map((e) => e.toLowerCase());
+  const folderWide = posix.basename(format) === FOLDER_FORMAT;
+  if (excluded.includes(relative)) continue;
+  if (folderWide && posix.basename(file).toLowerCase() === 'readme.md') continue;
+  const text = readFileSync(file, 'utf8');
+  const block = /^---\r?\n([\s\S]*?\r?\n)?---/.exec(text);
+  const data = (block?.[1] && parse(block[1], { schema: 'core' })) ?? {};
+  if (!validate(data)) {
+    failed++;
+    console.error(`${file}: ${ajv.errorsText(validate.errors)}`);
+  }
+}
 process.exit(failed > 0 ? 1 : 0);
 ```

@@ -15,7 +15,7 @@ import { Loading } from '../../ui/Loading';
 import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
 import { FormDialog } from '../../ui/FormDialog';
-import { SCHEMA_FILE } from '../../core/markdown/schema.ts';
+import { NAMED_FORMAT_SUFFIX, SCHEMA_FILE } from '../../core/markdown/schema.ts';
 import { DraftsDialog } from '../drafts/DraftsDialog';
 import { useDraftName } from '../drafts/labels';
 import { ReviewDialog } from '../drafts/ReviewDialog';
@@ -288,12 +288,8 @@ export function Workspace() {
                     id: 'format',
                     label: t('create.newFormat'),
                     onSelect: () => {
-                      const path = joinPath(focusedFolder, SCHEMA_FILE);
-                      if (exists(path)) void navigate(hrefFor(path));
-                      else {
-                        setFormatError(false);
-                        setFormatFolder(focusedFolder);
-                      }
+                      setFormatError(false);
+                      setFormatFolder(focusedFolder);
                     },
                   },
                 ]}
@@ -432,20 +428,36 @@ export function Workspace() {
         title={t('create.formatTitle', {
           folder: formatFolder === '' || formatFolder === null ? t('format.root') : formatFolder,
         })}
-        fields={[]}
-        initialValues={{}}
+        fields={[
+          {
+            name: 'document',
+            label: t('create.formatDocument'),
+            hint: t('create.formatDocumentHint'),
+          },
+        ]}
+        initialValues={{ document: '' }}
         confirmLabel={t('create.formatConfirm')}
         cancelLabel={t('properties.cancel')}
         onCancel={() => {
           setFormatFolder(null);
         }}
-        onConfirm={() => {
+        onConfirm={(values) => {
           const folder = formatFolder ?? '';
+          const stem = (values.document ?? '').trim().replace(/\.[^.]+$/, '');
           setFormatFolder(null);
-          actions.createFormat(folder).then(
-            (path) => {
-              track('properties_format_created');
-              void navigate(hrefFor(path));
+          if (stem !== '' && checkName(stem) !== null) {
+            setFormatError(true);
+            return;
+          }
+          const path = joinPath(folder, stem ? `${stem}${NAMED_FORMAT_SUFFIX}` : SCHEMA_FILE);
+          if (exists(path)) {
+            void navigate(hrefFor(path));
+            return;
+          }
+          actions.createFormat(folder, stem || null).then(
+            (created) => {
+              track('properties_format_created', { named: stem !== '' });
+              void navigate(hrefFor(created));
             },
             () => {
               setFormatError(true);

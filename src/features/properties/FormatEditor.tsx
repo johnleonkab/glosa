@@ -6,6 +6,7 @@ import { editFrontmatter } from '../../core/markdown/frontmatter.ts';
 import {
   editsFor,
   FIELD_TYPES,
+  formatTarget,
   fromDraft,
   governs,
   newField,
@@ -28,7 +29,12 @@ import { CloseIcon, PlusIcon } from '../../ui/icons';
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FixDialog } from './FixDialog';
-import { useFolderDocuments, useFolderWrite, withFrontmatter, type FolderDocument } from './folder';
+import {
+  useDocumentsWrite,
+  useFormatDocuments,
+  withFrontmatter,
+  type FolderDocument,
+} from './folder';
 import { useOpenFile } from './useFolderSchema';
 
 interface FormatEditorProps {
@@ -77,14 +83,21 @@ function namesProblem(fields: DraftField[]): boolean {
 }
 
 /**
- * The visual editor for a folder's `properties.glosa.yaml`: its properties, their kinds and
- * options, and what changing them does to the folder's documents. Saving writes the format and
+ * The visual editor for a properties format (`properties.glosa.yaml`, or a named one such as
+ * `intent.properties.glosa.yaml`): its properties, their kinds and options, and what changing
+ * them does to the documents it governs. Saving writes the format and
  * every document it changes as one version.
  */
 export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorProps) {
   const { t } = useTranslation();
   const folder = dirname(file.path);
   const folderName = folder || t('format.root');
+  const target = formatTarget(file.path);
+  /** What the format governs, in words: a folder, or every "intent.md" under it. */
+  const scope =
+    target === null
+      ? folderName
+      : t('format.namedScope', { name: `${target}.md`, folder: folderName });
   const read = parseSchema(text);
   const saved = read.status === 'ok' ? read.schema : null;
 
@@ -103,13 +116,13 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
     setExclude((saved?.exclude ?? []).join(', '));
   }
 
-  const { documents, loading } = useFolderDocuments(repo, branch, folder);
-  const write = useFolderWrite(repo, branch);
+  const { documents, loading } = useFormatDocuments(repo, branch, file.path);
+  const write = useDocumentsWrite(repo, branch);
   const openFile = useOpenFile();
 
   if (!saved) {
     return (
-      <Shell toggle={toggle} title={t('format.title', { folder: folderName })}>
+      <Shell toggle={toggle} title={t('format.title', { folder: scope })}>
         <Notice tone="change">{t('format.invalid')}</Notice>
         <pre className="mt-4 overflow-x-auto font-mono text-meta leading-relaxed text-ink-muted">
           {text}
@@ -123,10 +136,10 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
     exclude: splitList(exclude),
     extra: saved.extra,
   };
-  const nextText = stringifySchema(next);
-  const dirty = nextText !== stringifySchema(saved);
+  const nextText = stringifySchema(next, file.path);
+  const dirty = nextText !== stringifySchema(saved, file.path);
   const changes = schemaChanges(saved.fields, fields);
-  const governed = documents.filter((d) => governs(next, d.path));
+  const governed = documents.filter((d) => governs(next, file.path, d.path));
   const invalidNames = namesProblem(fields);
 
   const affected = (change: SchemaChange) =>
@@ -137,7 +150,8 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
   const valuesLost = removals.reduce((n, c) => n + withValue(c).length, 0);
 
   const nonConforming = documents.filter(
-    (d) => governs(saved, d.path) && (d.data === null || validate(saved, d.data).length > 0),
+    (d) =>
+      governs(saved, file.path, d.path) && (d.data === null || validate(saved, d.data).length > 0),
   );
 
   const save = async () => {
@@ -147,11 +161,11 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
     const skipped: string[] = [];
     try {
       const { changed } = await write({
-        folder,
+        format: file.path,
         extra: [{ path: file.path, mode: file.mode, content: nextText }],
-        message: t('commits.format', { folder: folderName }),
+        message: t('commits.format', { folder: scope }),
         change: (doc: FolderDocument) => {
-          if (!governs(next, doc.path)) return null;
+          if (!governs(next, file.path, doc.path)) return null;
           if (doc.data === null) {
             skipped.push(doc.path);
             return null;
@@ -186,7 +200,7 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
   return (
     <Shell
       toggle={toggle}
-      title={t('format.title', { folder: folderName })}
+      title={t('format.title', { folder: scope })}
       action={
         <Button
           variant="primary"
@@ -200,7 +214,11 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
         </Button>
       }
     >
-      <p className="text-ink-muted">{t('format.intro', { folder: folderName })}</p>
+      <p className="text-ink-muted">
+        {target === null
+          ? t('format.intro', { folder: folderName })
+          : t('format.introNamed', { name: `${target}.md`, folder: folderName })}
+      </p>
 
       <div className="mt-6 flex items-baseline justify-between border-b border-rule pb-1.5">
         <h2 className="text-meta font-semibold text-ink-muted">{t('format.properties')}</h2>
@@ -243,7 +261,7 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
         </>
       )}
 
-      <ExcludeInput value={exclude} onChange={setExclude} />
+      <ExcludeInput value={exclude} onChange={setExclude} named={target !== null} />
 
       {dirty && (
         <section className="mt-6" aria-labelledby="format-effects">
@@ -298,7 +316,7 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
         ) : nonConforming.length === 0 ? (
           <p className="mt-2 text-ink-muted">
             {t('format.allFollow', {
-              count: documents.filter((d) => governs(saved, d.path)).length,
+              count: documents.filter((d) => governs(saved, file.path, d.path)).length,
             })}
           </p>
         ) : (
@@ -369,7 +387,8 @@ export function FormatEditor({ repo, branch, file, text, toggle }: FormatEditorP
         <FixDialog
           repo={repo}
           branch={branch}
-          folder={folder}
+          format={file.path}
+          scope={scope}
           schema={saved}
           documents={nonConforming}
           onClose={(result) => {
@@ -682,7 +701,7 @@ function DefaultInput(props: {
   );
 }
 
-function ExcludeInput(props: { value: string; onChange: (v: string) => void }) {
+function ExcludeInput(props: { value: string; onChange: (v: string) => void; named: boolean }) {
   const { t } = useTranslation();
   const id = useId();
   return (
@@ -693,7 +712,7 @@ function ExcludeInput(props: { value: string; onChange: (v: string) => void }) {
       <input
         id={id}
         value={props.value}
-        placeholder="index.md, notas.md"
+        placeholder={props.named ? 'login/intent.md' : 'index.md, notas.md'}
         onChange={(e) => {
           props.onChange(e.target.value);
         }}
@@ -701,7 +720,7 @@ function ExcludeInput(props: { value: string; onChange: (v: string) => void }) {
         className="mt-1 h-8 w-full rounded-sm border border-rule-strong bg-paper px-2 text-ui"
       />
       <p id={`${id}-hint`} className="mt-1 text-meta text-ink-faint">
-        {t('format.excludeHint')}
+        {props.named ? t('format.excludeHintNamed') : t('format.excludeHint')}
       </p>
     </div>
   );

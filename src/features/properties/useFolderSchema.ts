@@ -1,16 +1,16 @@
 import { useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router';
 import { useFileContent, useRepoTree } from '../../app/queries';
-import { findFile } from '../../core/github/tree.ts';
 import type { RepoRef } from '../../core/github/types.ts';
 import {
+  formatFor,
   governs,
   parseSchema,
-  schemaPathFor,
   type PropertiesSchema,
 } from '../../core/markdown/schema.ts';
+import { allFiles } from './folder';
 
-/** The properties format that governs a document, if its folder has one. */
+/** The properties format that governs a document (the nearest, see formatFor), if any. */
 export type FolderSchema =
   | { status: 'none' }
   | { status: 'loading' }
@@ -19,9 +19,12 @@ export type FolderSchema =
 
 export function useFolderSchema(repo: RepoRef, branch: string, documentPath: string): FolderSchema {
   const tree = useRepoTree(repo, branch).data;
-  const path = schemaPathFor(documentPath);
-  const node = tree ? findFile(tree.root, path) : undefined;
-  const sha = node?.kind === 'file' ? node.sha : undefined;
+  const files = useMemo(
+    () => new Map((tree ? allFiles(tree.root) : []).map((f) => [f.path, f.sha])),
+    [tree],
+  );
+  const path = formatFor(documentPath, (p) => files.has(p)) ?? '';
+  const sha = path ? files.get(path) : undefined;
   const content = useFileContent(repo, path, sha);
   const text = content.data?.kind === 'text' ? content.data.text : null;
 
@@ -35,7 +38,7 @@ export function useFolderSchema(repo: RepoRef, branch: string, documentPath: str
         : { status: 'invalid', path, message: 'binary' };
     const read = parseSchema(text);
     if (read.status === 'invalid') return { status: 'invalid', path, message: read.message };
-    return governs(read.schema, documentPath)
+    return governs(read.schema, path, documentPath)
       ? { status: 'ok', path, schema: read.schema }
       : { status: 'none' };
   }, [tree, sha, text, content.isError, content.isPending, path, documentPath]);

@@ -14,12 +14,15 @@ import {
 import { track } from '../../platform/web/analytics';
 import { Button } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
-import { useFolderWrite, withFrontmatter, type FolderDocument } from './folder';
+import { useDocumentsWrite, withFrontmatter, type FolderDocument } from './folder';
 
 interface FixDialogProps {
   repo: RepoRef;
   branch: string;
-  folder: string;
+  /** Path of the format. */
+  format: string;
+  /** What it governs, in words (for the version message). */
+  scope: string;
   schema: PropertiesSchema;
   /** Documents that don't follow the format. */
   documents: FolderDocument[];
@@ -33,16 +36,17 @@ type Decision = { kind: 'delete' } | { kind: 'rename'; to: string } | { kind: 'k
 const keyOf = (path: readonly string[]) => path.join('\u0000');
 
 /**
- * Brings a folder's documents back to its format in one version: missing properties are added
+ * Brings a format's documents back to it in one version: missing properties are added
  * with their defaults; for each property the format doesn't have, the person says whether to
  * remove it or which property it really is (a rename made outside Glosa). Values of the wrong
  * kind are listed to fix by hand: guessing would change what people wrote.
  */
-export function FixDialog({ repo, branch, folder, schema, documents, onClose }: FixDialogProps) {
+export function FixDialog(props: FixDialogProps) {
+  const { repo, branch, format, scope, schema, documents, onClose } = props;
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const write = useFolderWrite(repo, branch);
+  const write = useDocumentsWrite(repo, branch);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,10 +90,10 @@ export function FixDialog({ repo, branch, folder, schema, documents, onClose }: 
     setError(null);
     try {
       const { changed } = await write({
-        folder,
-        message: t('commits.fixFormat', { folder: folder || t('format.root') }),
+        format,
+        message: t('commits.fixFormat', { folder: scope }),
         change: (doc) => {
-          if (!governs(schema, doc.path) || !doc.data) return null;
+          if (!governs(schema, format, doc.path) || !doc.data) return null;
           const first: FrontmatterEdit[] = [];
           for (const issue of validate(schema, doc.data)) {
             if (issue.kind !== 'extra') continue;

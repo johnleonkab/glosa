@@ -137,9 +137,11 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
 - Properties (YAML frontmatter) are edited in the document's properties panel
   (`DocumentProperties`): values, and without a format also adding, renaming (double click),
   removing and nesting. Edits go through `core/markdown/frontmatter.ts`, which keeps comments,
-  order and quoting; the body is never touched. A folder's `properties.glosa.yaml` (JSON Schema
-  in YAML, `core/markdown/schema.ts`) fixes the properties of the `.md` files directly in it
-  (not subfolders, README.md or `x-glosa.exclude`): with a format, only values change. Saving
+  order and quoting; the body is never touched. A properties format (JSON Schema in YAML,
+  `core/markdown/schema.ts`) fixes properties: `properties.glosa.yaml` for the `.md` files
+  directly in its folder (not subfolders or README.md), `<name>.properties.glosa.yaml` for every
+  `<name>.md` in its folder and below. Each document follows its nearest format (`formatFor`),
+  minus `x-glosa.exclude`. With a format, only values change. Saving
   the format rewrites the affected documents in the same version (add with default, rename,
   remove after confirmation); kind changes never rewrite values. Nothing can stop others from
   skipping the format, so Glosa detects and repairs: issues in the panel, "Fix…" on the
