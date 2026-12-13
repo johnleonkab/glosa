@@ -52,3 +52,11 @@ describe('splitUnits', () => {
     ]);
   });
 });
+
+describe('splitUnits with frontmatter', () => {
+  it('keeps each property on its own', () => {
+    const doc = '---\ntitle: A\ntags: [x]\n---\n\nBody\ntext.\n';
+    expect(splitUnits(doc)).toEqual(['---', 'title: A', 'tags: [x]', '---', '', 'Body\ntext.', '']);
+    expect(splitUnits(doc).join('\n')).toBe(doc);
+  });
+});

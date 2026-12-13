@@ -1,6 +1,6 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createAnchor, locateAnchor, type TextAnchor } from '../../core/comments/anchor.ts';
 import { joinMarkdown, splitMarkdown } from '../../core/markdown/document.ts';
@@ -13,6 +13,7 @@ import { UploadError, useWorkspace } from '../workspace/workspace-context';
 import { commentHighlightsKey, type HighlightRange } from './comment-highlights';
 import { docText } from './doc-text';
 import { DocumentProperties } from './DocumentProperties';
+import type { FolderSchema } from '../properties/useFolderSchema';
 import { markdownExtensions } from './extensions';
 import { ImageDialog } from './ImageDialog';
 import { Toolbar } from './Toolbar';
@@ -36,6 +37,9 @@ interface WysiwygEditorProps {
   initialText: string;
   label: string;
   onChange: (markdown: string) => void;
+  /** The folder's properties format, for the properties panel. */
+  schema: FolderSchema;
+  onOpenFormat: (path: string) => void;
 }
 
 /** Serializing to Markdown on every keystroke is wasteful on long documents. */
@@ -51,10 +55,19 @@ export function WysiwygEditor({
   label,
   onChange,
   comments,
+  schema,
+  onOpenFormat,
 }: WysiwygEditorProps) {
   const { t } = useTranslation();
   const workspace = useWorkspace();
   const [doc] = useState(() => splitMarkdown(initialText));
+  // Properties are edited outside the text editor; the latest block is joined back on save.
+  const [frontmatter, setFrontmatter] = useState(doc.frontmatter);
+  const frontmatterRef = useRef(doc.frontmatter);
+  const joined = useCallback(
+    (body: string) => joinMarkdown({ ...doc, frontmatter: frontmatterRef.current }, body),
+    [doc],
+  );
   const onChangeRef = useRef(onChange);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [dialog, setDialog] = useState<'link' | 'image' | null>(null);
@@ -136,7 +149,7 @@ export function WysiwygEditor({
       timer.current = setTimeout(() => {
         // Nothing is pending any more: unmounting must not report this text again.
         timer.current = undefined;
-        onChangeRef.current(joinMarkdown(doc, e.getMarkdown()));
+        onChangeRef.current(joined(e.getMarkdown()));
       }, SERIALIZE_DELAY_MS);
     },
   });
@@ -147,10 +160,10 @@ export function WysiwygEditor({
       if (timer.current !== undefined) {
         clearTimeout(timer.current);
         timer.current = undefined;
-        if (!editor.isDestroyed) onChangeRef.current(joinMarkdown(doc, editor.getMarkdown()));
+        if (!editor.isDestroyed) onChangeRef.current(joined(editor.getMarkdown()));
       }
     },
-    [editor, doc],
+    [editor, joined],
   );
 
   /** Finds every comment's quote in the current text and paints it. */
@@ -289,7 +302,18 @@ export function WysiwygEditor({
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {doc.frontmatter && <DocumentProperties frontmatter={doc.frontmatter} />}
+        <DocumentProperties
+          frontmatter={frontmatter}
+          schema={schema}
+          onOpenFormat={onOpenFormat}
+          onChange={(next) => {
+            frontmatterRef.current = next;
+            setFrontmatter(next);
+            clearTimeout(timer.current);
+            timer.current = undefined;
+            onChangeRef.current(joined(editor.getMarkdown()));
+          }}
+        />
         <EditorContent editor={editor} />
         {comments && (
           <BubbleMenu

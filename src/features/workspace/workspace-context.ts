@@ -16,6 +16,21 @@ import {
   uploadAsset,
 } from '../../core/github/api.ts';
 import { buildMoveEntries, findFile } from '../../core/github/tree.ts';
+import { editFrontmatter } from '../../core/markdown/frontmatter.ts';
+import {
+  fillMissing,
+  governs,
+  inferSchema,
+  parseSchema,
+  SCHEMA_FILE,
+  schemaPathFor,
+  startValue,
+  stringifySchema,
+  type PropertiesSchema,
+} from '../../core/markdown/schema.ts';
+import { withFrontmatter, writeFolder } from '../properties/folder';
+
+const EMPTY_FORMAT: PropertiesSchema = { fields: [], exclude: [], extra: {} };
 import type { FileContent, RepoRef, RepoTree } from '../../core/github/types.ts';
 import {
   assetFileName,
@@ -75,6 +90,11 @@ export interface WorkspaceActions {
   createDocument: (folder: string, name: string) => Promise<string>;
   /** Returns the new folder's path. */
   createFolder: (folder: string, name: string) => Promise<string>;
+  /**
+   * Creates a folder's properties format from the properties its documents already use, and
+   * adds to each document what it lacks. Returns the format's path.
+   */
+  createFormat: (folder: string) => Promise<string>;
   /** Renames a file or folder in one version. Returns the new path. */
   rename: (path: string, newName: string) => Promise<string>;
   uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
@@ -113,6 +133,29 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
       }
     };
 
+    /** A new document's properties block, when its folder has a format. */
+    const formatFrontmatter = async (documentPath: string): Promise<string | null> => {
+      const tree = queryClient.getQueryData<RepoTree>(treeKey);
+      const node = tree ? findFile(tree.root, schemaPathFor(documentPath)) : undefined;
+      if (node?.kind !== 'file') return null;
+      try {
+        const content = await queryClient.query({
+          queryKey: queryKeys.blob(ref, node.sha),
+          queryFn: () => getFile(github, ref, node.path, node.sha),
+          staleTime: Infinity,
+        });
+        if (content.kind !== 'text') return null;
+        const read = parseSchema(content.text);
+        if (read.status !== 'ok' || !governs(read.schema, documentPath)) return null;
+        return editFrontmatter(
+          null,
+          read.schema.fields.map((f) => ({ kind: 'set', path: [f.key], value: startValue(f) })),
+        );
+      } catch {
+        return null;
+      }
+    };
+
     return {
       repo: ref,
       branch,
@@ -123,7 +166,7 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         await apiCreateDocument(github, ref, {
           path,
           branch,
-          text: `# ${titleFromFileName(file)}\n`,
+          text: `${(await formatFrontmatter(path)) ?? ''}# ${titleFromFileName(file)}\n`,
           message: t('commits.createDocument', { path }),
         });
         await waitForPath(path);
@@ -136,6 +179,35 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
           path,
           branch,
           message: t('commits.createFolder', { path }),
+        });
+        await waitForPath(path);
+        return path;
+      },
+
+      async createFormat(folder) {
+        const path = joinPath(folder, SCHEMA_FILE);
+        const name = folder || t('format.root');
+        // Read from the documents first (extra), then used to fill each one (change).
+        let schema: PropertiesSchema = EMPTY_FORMAT;
+        await writeFolder(github, queryClient, ref, branch, {
+          folder,
+          message: t('commits.createFormat', { folder: name }),
+          extra: (documents) => {
+            schema = inferSchema(
+              documents.flatMap((d) => (d.data && governs(EMPTY_FORMAT, d.path) ? [d.data] : [])),
+            );
+            return [{ path, mode: '100644', content: stringifySchema(schema) }];
+          },
+          change: (doc) => {
+            if (!doc.data || !governs(schema, doc.path)) return null;
+            const edits = fillMissing(schema, doc.data);
+            if (edits.length === 0) return null;
+            try {
+              return withFrontmatter(doc, editFrontmatter(doc.frontmatter, edits));
+            } catch {
+              return null;
+            }
+          },
         });
         await waitForPath(path);
         return path;

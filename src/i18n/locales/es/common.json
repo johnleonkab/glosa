@@ -133,7 +133,63 @@
     "invalid": "No se pudieron leer las propiedades de este documento. Se muestran tal cual y se conservan sin cambios.",
     "empty": "Sin propiedades.",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "editSource": "Editar YAML",
+    "sourceLabel": "YAML de las propiedades",
+    "folderFormat": "Formato de la carpeta",
+    "formatInvalid": "El formato de propiedades de esta carpeta no se puede leer. Mientras se arregla, las propiedades se editan libremente.",
+    "fillMissing": "Añadir las que faltan",
+    "issues": "No sigue el formato de la carpeta: {{details}}.",
+    "count": {
+      "missing_one": "falta {{count}}",
+      "missing_other": "faltan {{count}}",
+      "extra_one": "sobra {{count}}",
+      "extra_other": "sobran {{count}}",
+      "wrong_one": "{{count}} no encaja",
+      "wrong_other": "{{count}} no encajan"
+    },
+    "issue": {
+      "missing": "falta",
+      "extra": "no está en el formato de la carpeta",
+      "empty": "necesita un valor",
+      "type": "no es del tipo que pide el formato",
+      "option": "no es una de las opciones"
+    },
+    "error": {
+      "invalid": "Este YAML no se puede leer. Revísalo antes de aplicarlo.",
+      "unsupported": "Glosa solo edita propiedades en YAML.",
+      "exists": "Ya hay una propiedad con ese nombre."
+    },
+    "missing": "Falta",
+    "add": "Añadir",
+    "addProperty": "Añadir propiedad",
+    "addInside": "Añadir dentro",
+    "addItem": "Añadir a {{name}}",
+    "addItemShort": "Añadir…",
+    "removeItem": "Quitar {{item}}",
+    "apply": "Aplicar",
+    "cancel": "Cancelar",
+    "complex": "(edítalo en YAML)",
+    "delete": "Borrar",
+    "remove": "Quitar la propiedad {{name}}",
+    "isActually": "Es la propiedad…",
+    "renameTo": "¿Qué propiedad del formato es {{name}}?",
+    "renameHint": "Doble clic para cambiar el nombre",
+    "renameLabel": "Nuevo nombre para {{name}}",
+    "newName": "Nombre",
+    "newType": "Tipo",
+    "taken": "Ya hay una propiedad con ese nombre.",
+    "type": {
+      "text": "Texto",
+      "number": "Número",
+      "boolean": "Sí / no",
+      "date": "Fecha",
+      "datetime": "Fecha y hora",
+      "url": "Enlace",
+      "email": "Correo",
+      "list": "Lista",
+      "group": "Grupo"
+    }
   },
   "tabs": {
     "label": "Documentos abiertos",
@@ -151,7 +207,11 @@
       "reserved": "El nombre tiene caracteres que no se pueden usar.",
       "dot": "El nombre no puede empezar por un punto."
     },
-    "menu": "Crear"
+    "menu": "Crear",
+    "newFormat": "Formato de propiedades",
+    "formatTitle": "Formato de propiedades para «{{folder}}»",
+    "formatConfirm": "Crear",
+    "formatError": "No se ha podido crear el formato."
   },
   "empty": {
     "title": "Ningún documento abierto",
@@ -164,7 +224,10 @@
     "createFolder": "Crea la carpeta {{path}}",
     "uploadImage": "Añade la imagen {{path}}",
     "rename": "Cambia el nombre de {{from}} a {{to}}",
-    "bring": "Trae los cambios de «{{from}}» a «{{to}}»"
+    "bring": "Trae los cambios de «{{from}}» a «{{to}}»",
+    "format": "Cambia el formato de propiedades de {{folder}}",
+    "fixFormat": "Ajusta los documentos de {{folder}} a su formato",
+    "createFormat": "Crea el formato de propiedades de {{folder}}"
   },
   "rename": {
     "error": "No se pudo cambiar el nombre. Inténtalo de nuevo.",
@@ -658,10 +721,75 @@
     "choicesBody": "«{{name}}» y «{{target}}» han cambiado las mismas partes. Todo lo demás ya está combinado.",
     "openDraft": "Abrir este $t(glossary:draft.one)",
     "goTo": "Ir a «{{target}}»",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "formatIssue": "No sigue el formato de su carpeta"
   },
   "changes": {
     "added": "Añadido",
     "removed": "Quitado"
+  },
+  "format": {
+    "title": "Formato de propiedades · {{folder}}",
+    "root": "la raíz del espacio",
+    "intro": "Todos los documentos .md de «{{folder}}» tienen exactamente estas propiedades (sin contar subcarpetas, README.md ni los excluidos). Cambiar el formato cambia esos documentos en la misma versión.",
+    "invalid": "Este formato no se puede leer. Arréglalo en GitHub o vuelve a una versión anterior desde el historial.",
+    "properties": "Propiedades",
+    "name": "Nombre",
+    "unnamed": "(sin nombre)",
+    "type": "Tipo de {{name}}",
+    "required": "Necesita valor",
+    "remove": "Quitar {{name}} del formato",
+    "renamedFrom": "Antes se llamaba «{{name}}».",
+    "options": "Opciones de {{name}}",
+    "optionsShort": "Opciones",
+    "optionsHint": "Separadas por comas. Vacío: cualquier valor.",
+    "default": "Por defecto",
+    "defaultOf": "Valor por defecto de {{name}}",
+    "badNames": "Cada propiedad necesita un nombre, distinto de los de su mismo nivel.",
+    "exclude": "Documentos que no siguen el formato",
+    "excludeHint": "Nombres de archivo de esta carpeta, separados por comas. README.md nunca lo sigue.",
+    "effects": "Al guardar",
+    "effect": {
+      "add_one": "Se añadirá «{{name}}» a {{count}} documento.",
+      "add_other": "Se añadirá «{{name}}» a {{count}} documentos.",
+      "rename_one": "«{{from}}» pasará a llamarse «{{to}}» en {{count}} documento.",
+      "rename_other": "«{{from}}» pasará a llamarse «{{to}}» en {{count}} documentos.",
+      "remove_one": "Se quitará «{{name}}» de {{count}} documento ({{values}} con valor).",
+      "remove_other": "Se quitará «{{name}}» de {{count}} documentos ({{values}} con valor).",
+      "values": "Los valores que no encajen con un tipo u opciones nuevos no se cambian: quedarán señalados en cada documento."
+    },
+    "confirmRemove": "Vas a quitar {{names}}. {{count}} valores escritos desaparecerán de los documentos (seguirán en el historial).",
+    "confirmRemoveAction": "Quitar y guardar",
+    "saving": "Guardando…",
+    "saved_one": "Guardado. {{count}} documento cambiado.",
+    "saved_other": "Guardado. {{count}} documentos cambiados.",
+    "skipped": "No se pudieron cambiar porque su YAML no se puede leer: {{paths}}.",
+    "moved": "Alguien ha guardado en esta carpeta mientras tanto. Vuelve a intentarlo.",
+    "error": "No se ha podido guardar. Vuelve a intentarlo.",
+    "documents": "Documentos de la carpeta",
+    "allFollow_one": "El documento sigue el formato.",
+    "allFollow_other": "Los {{count}} documentos siguen el formato.",
+    "someDont_one": "{{count}} documento no sigue el formato. Puede que se haya cambiado fuera de Glosa.",
+    "someDont_other": "{{count}} documentos no siguen el formato. Puede que se hayan cambiado fuera de Glosa.",
+    "unreadable": "sus propiedades no se pueden leer",
+    "fix": "Arreglar…",
+    "saveFirst": "Guarda antes los cambios del formato.",
+    "fixed_one": "Arreglado: {{count}} documento cambiado.",
+    "fixed_other": "Arreglado: {{count}} documentos cambiados.",
+    "fixTitle": "Ajustar los documentos al formato",
+    "fixIntro_one": "{{count}} documento no sigue el formato. Decide qué hacer con lo que sobra; lo que falta se añade.",
+    "fixIntro_other": "{{count}} documentos no siguen el formato. Decide qué hacer con lo que sobra; lo que falta se añade.",
+    "extrasTitle": "Propiedades que no están en el formato",
+    "inDocuments_one": "en {{count}} documento",
+    "inDocuments_other": "en {{count}} documentos",
+    "decide": "Qué hacer con {{name}}",
+    "decision": {
+      "keep": "Dejarla (seguirá señalada)",
+      "delete": "Quitarla",
+      "rename": "Es «{{name}}»"
+    },
+    "fillNote": "Las propiedades que falten se añadirán con su valor por defecto, o vacías.",
+    "byHand": "Para arreglar a mano en cada documento",
+    "fixApply": "Ajustar y guardar"
   }
 }

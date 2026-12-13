@@ -28,6 +28,10 @@ import { useCommentActions, usePendingComments, useThreads } from '../comments/u
 import { Loading } from '../../ui/Loading';
 import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
+import { basename } from '../../core/paths.ts';
+import { SCHEMA_FILE } from '../../core/markdown/schema.ts';
+import { FormatEditor } from '../properties/FormatEditor';
+import { useFolderSchema, useOpenFile } from '../properties/useFolderSchema';
 import { markdownToText, normalizeMarkdown } from './markdown';
 import { mergeDocument, resolveDocument } from '../../core/markdown/merge.ts';
 import { ResolveDialog } from './ResolveDialog';
@@ -197,6 +201,17 @@ function FileBody({
       </div>
     );
   }
+  if (basename(file.path) === SCHEMA_FILE && content.data.kind === 'text') {
+    return (
+      <FormatEditor
+        repo={repo}
+        branch={branch}
+        file={file}
+        text={content.data.text}
+        toggle={toggle}
+      />
+    );
+  }
   if (!editable || content.data.kind !== 'text') {
     return <FileViewer content={content.data} editable={editable} toggle={toggle} />;
   }
@@ -252,6 +267,8 @@ function MarkdownEditor({
     ownSaves,
   });
   const [resolving, setResolving] = useState(false);
+  const schema = useFolderSchema(repo, branch, file.path);
+  const openFile = useOpenFile();
   // What needs choosing, against the unsaved text as it is now.
   const choiceBlocks =
     incoming.kind === 'choices' && draft.text !== undefined
@@ -412,6 +429,8 @@ function MarkdownEditor({
           label={t('editor.documentLabel')}
           onChange={draft.update}
           comments={comments}
+          schema={schema}
+          onOpenFormat={openFile}
         />
       </div>
 

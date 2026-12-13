@@ -133,7 +133,63 @@
     "invalid": "This document's properties couldn't be read. They are shown as they are and kept unchanged.",
     "empty": "No properties.",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "editSource": "Edit YAML",
+    "sourceLabel": "Properties YAML",
+    "folderFormat": "Folder format",
+    "formatInvalid": "This folder's properties format can't be read. Until it's fixed, properties are edited freely.",
+    "fillMissing": "Add the missing ones",
+    "issues": "Doesn't follow the folder's format: {{details}}.",
+    "count": {
+      "missing_one": "{{count}} missing",
+      "missing_other": "{{count}} missing",
+      "extra_one": "{{count}} extra",
+      "extra_other": "{{count}} extra",
+      "wrong_one": "{{count}} doesn't fit",
+      "wrong_other": "{{count}} don't fit"
+    },
+    "issue": {
+      "missing": "missing",
+      "extra": "not in the folder's format",
+      "empty": "needs a value",
+      "type": "not the kind the format asks for",
+      "option": "not one of the options"
+    },
+    "error": {
+      "invalid": "This YAML can't be read. Check it before applying.",
+      "unsupported": "Glosa only edits YAML properties.",
+      "exists": "There's already a property with that name."
+    },
+    "missing": "Missing",
+    "add": "Add",
+    "addProperty": "Add property",
+    "addInside": "Add inside",
+    "addItem": "Add to {{name}}",
+    "addItemShort": "Add…",
+    "removeItem": "Remove {{item}}",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "complex": "(edit it as YAML)",
+    "delete": "Delete",
+    "remove": "Remove the property {{name}}",
+    "isActually": "It's the property…",
+    "renameTo": "Which property of the format is {{name}}?",
+    "renameHint": "Double-click to rename",
+    "renameLabel": "New name for {{name}}",
+    "newName": "Name",
+    "newType": "Kind",
+    "taken": "There's already a property with that name.",
+    "type": {
+      "text": "Text",
+      "number": "Number",
+      "boolean": "Yes / no",
+      "date": "Date",
+      "datetime": "Date and time",
+      "url": "Link",
+      "email": "Email",
+      "list": "List",
+      "group": "Group"
+    }
   },
   "tabs": {
     "label": "Open documents",
@@ -151,7 +207,11 @@
       "reserved": "The name has characters that can't be used.",
       "dot": "The name can't start with a dot."
     },
-    "menu": "Create"
+    "menu": "Create",
+    "newFormat": "Properties format",
+    "formatTitle": "Properties format for \"{{folder}}\"",
+    "formatConfirm": "Create",
+    "formatError": "Couldn't create the format."
   },
   "empty": {
     "title": "No document open",
@@ -164,7 +224,10 @@
     "createFolder": "Create folder {{path}}",
     "uploadImage": "Add image {{path}}",
     "rename": "Rename {{from}} to {{to}}",
-    "bring": "Bring changes from \"{{from}}\" into \"{{to}}\""
+    "bring": "Bring changes from \"{{from}}\" into \"{{to}}\"",
+    "format": "Change the properties format of {{folder}}",
+    "fixFormat": "Bring the documents of {{folder}} to their format",
+    "createFormat": "Create the properties format of {{folder}}"
   },
   "rename": {
     "error": "Couldn't rename. Please try again.",
@@ -658,10 +721,75 @@
     "choicesBody": "\"{{name}}\" and \"{{target}}\" changed the same parts. Everything else is already combined.",
     "openDraft": "Open this $t(glossary:draft.one)",
     "goTo": "Go to \"{{target}}\"",
-    "close": "Close"
+    "close": "Close",
+    "formatIssue": "Doesn't follow its folder's format"
   },
   "changes": {
     "added": "Added",
     "removed": "Removed"
+  },
+  "format": {
+    "title": "Properties format · {{folder}}",
+    "root": "the top of the space",
+    "intro": "Every .md document in \"{{folder}}\" has exactly these properties (not counting subfolders, README.md or excluded files). Changing the format changes those documents in the same version.",
+    "invalid": "This format can't be read. Fix it on GitHub or go back to an earlier version from the history.",
+    "properties": "Properties",
+    "name": "Name",
+    "unnamed": "(unnamed)",
+    "type": "Kind of {{name}}",
+    "required": "Needs a value",
+    "remove": "Remove {{name}} from the format",
+    "renamedFrom": "Was called \"{{name}}\".",
+    "options": "Options for {{name}}",
+    "optionsShort": "Options",
+    "optionsHint": "Comma-separated. Empty: any value.",
+    "default": "Default",
+    "defaultOf": "Default value of {{name}}",
+    "badNames": "Each property needs a name, different from the others at its level.",
+    "exclude": "Documents that don't follow the format",
+    "excludeHint": "File names in this folder, comma-separated. README.md never follows it.",
+    "effects": "When you save",
+    "effect": {
+      "add_one": "\"{{name}}\" will be added to {{count}} document.",
+      "add_other": "\"{{name}}\" will be added to {{count}} documents.",
+      "rename_one": "\"{{from}}\" will be renamed \"{{to}}\" in {{count}} document.",
+      "rename_other": "\"{{from}}\" will be renamed \"{{to}}\" in {{count}} documents.",
+      "remove_one": "\"{{name}}\" will be removed from {{count}} document ({{values}} with a value).",
+      "remove_other": "\"{{name}}\" will be removed from {{count}} documents ({{values}} with a value).",
+      "values": "Values that don't fit a new kind or options aren't changed: each document will point them out."
+    },
+    "confirmRemove": "You're removing {{names}}. {{count}} written values will go from the documents (they stay in the history).",
+    "confirmRemoveAction": "Remove and save",
+    "saving": "Saving…",
+    "saved_one": "Saved. {{count}} document changed.",
+    "saved_other": "Saved. {{count}} documents changed.",
+    "skipped": "Couldn't change these because their YAML can't be read: {{paths}}.",
+    "moved": "Someone saved in this folder in the meantime. Try again.",
+    "error": "Couldn't save. Try again.",
+    "documents": "Documents in the folder",
+    "allFollow_one": "The document follows the format.",
+    "allFollow_other": "All {{count}} documents follow the format.",
+    "someDont_one": "{{count}} document doesn't follow the format. It may have been changed outside Glosa.",
+    "someDont_other": "{{count}} documents don't follow the format. They may have been changed outside Glosa.",
+    "unreadable": "its properties can't be read",
+    "fix": "Fix…",
+    "saveFirst": "Save the format changes first.",
+    "fixed_one": "Fixed: {{count}} document changed.",
+    "fixed_other": "Fixed: {{count}} documents changed.",
+    "fixTitle": "Bring the documents to the format",
+    "fixIntro_one": "{{count}} document doesn't follow the format. Decide what to do with what's extra; what's missing is added.",
+    "fixIntro_other": "{{count}} documents don't follow the format. Decide what to do with what's extra; what's missing is added.",
+    "extrasTitle": "Properties that aren't in the format",
+    "inDocuments_one": "in {{count}} document",
+    "inDocuments_other": "in {{count}} documents",
+    "decide": "What to do with {{name}}",
+    "decision": {
+      "keep": "Leave it (still pointed out)",
+      "delete": "Remove it",
+      "rename": "It's \"{{name}}\""
+    },
+    "fillNote": "Missing properties are added with their default value, or empty.",
+    "byHand": "To fix by hand in each document",
+    "fixApply": "Fix and save"
   }
 }

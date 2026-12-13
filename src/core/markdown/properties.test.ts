@@ -18,7 +18,7 @@ describe('readFrontmatterProperties', () => {
         '',
       ].join('\n'),
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       status: 'ok',
       properties: [
         { key: 'title', value: { kind: 'text', value: 'Plan de lanzamiento' } },
@@ -44,7 +44,7 @@ describe('readFrontmatterProperties', () => {
 
   it('reads nested objects', () => {
     const result = readFrontmatterProperties('---\nauthor:\n  name: Ana\n  role: PM\n---\n');
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       status: 'ok',
       properties: [
         {

@@ -11,6 +11,7 @@ import { Notice } from '../../ui/Notice';
 import { relativeTime } from '../comments/time';
 import { displayLogin } from '../comments/people';
 import { ResolveDialog } from '../editor/ResolveDialog';
+import { FormatBadge } from '../properties/FormatBadge';
 import { FileChanges } from './FileChanges';
 import { useDraftName } from './labels';
 import { CombineError, useCombine, type CombineOutcome } from './useCombine';
@@ -165,6 +166,7 @@ export function ReviewDialog(props: ReviewDialogProps) {
                       ? t('review.change.renamed', { from: f.previousPath ?? '' })
                       : t(`review.change.${f.change}`)}
                   </span>
+                  <FormatBadge repo={repo} files={headFiles.data?.files} path={f.path} />
                 </button>
               </li>
             ))}

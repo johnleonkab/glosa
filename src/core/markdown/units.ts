@@ -19,7 +19,18 @@ export function splitUnits(text: string): string[] {
     units[units.length - 1] = `${units[units.length - 1] ?? ''}\n${line}`;
   };
 
-  for (const line of text.split('\n')) {
+  const lines = text.split('\n');
+  // Frontmatter: each property line is its own part, so changes to different properties combine.
+  let start = 0;
+  if (/^---[ \t]*$/.test(lines[0] ?? '')) {
+    const close = lines.findIndex((l, i) => i > 0 && /^---[ \t]*$/.test(l));
+    if (close > 0) {
+      units.push(...lines.slice(0, close + 1));
+      start = close + 1;
+    }
+  }
+
+  for (const line of lines.slice(start)) {
     if (fence !== null) {
       append(line);
       const trimmed = line.trim();

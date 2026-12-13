@@ -2,7 +2,7 @@ import { parseDocument } from 'yaml';
 
 /**
  * Reads YAML frontmatter as "properties" (name + value) to show people instead of raw YAML.
- * Read-only: the frontmatter text itself is never rewritten here.
+ * Read-only: editing goes through frontmatter.ts, which keeps the YAML text as it was.
  */
 
 export type PropertyValue =
@@ -21,7 +21,7 @@ export interface Property {
 }
 
 export type FrontmatterProperties =
-  | { status: 'ok'; properties: Property[] }
+  | { status: 'ok'; properties: Property[]; data: Record<string, unknown> }
   /** YAML that doesn't parse, or isn't a list of name: value pairs. */
   | { status: 'invalid'; message: string }
   /** TOML (+++) frontmatter: shown as text only. */
@@ -75,10 +75,11 @@ function innerText(frontmatter: string): { format: 'yaml' | 'toml'; text: string
   return { format, text: lines.slice(1, -1).join('\n') };
 }
 
-export function readFrontmatterProperties(frontmatter: string): FrontmatterProperties {
+export function readFrontmatterProperties(frontmatter: string | null): FrontmatterProperties {
+  if (frontmatter === null) return { status: 'ok', properties: [], data: {} };
   const { format, text } = innerText(frontmatter);
   if (format === 'toml') return { status: 'unsupported' };
-  if (text.trim() === '') return { status: 'ok', properties: [] };
+  if (text.trim() === '') return { status: 'ok', properties: [], data: {} };
 
   const doc = parseDocument(text, { schema: 'core', prettyErrors: true });
   const firstError = doc.errors[0];
@@ -91,11 +92,13 @@ export function readFrontmatterProperties(frontmatter: string): FrontmatterPrope
   } catch (error) {
     return { status: 'invalid', message: error instanceof Error ? error.message : String(error) };
   }
+  if (data === null) return { status: 'ok', properties: [], data: {} };
   if (!isRecord(data))
     return { status: 'invalid', message: 'Frontmatter is not a set of properties.' };
 
   return {
     status: 'ok',
+    data,
     properties: Object.entries(data).map(([key, value]) => ({
       key,
       value: toPropertyValue(value),

@@ -234,29 +234,25 @@ export class DraftMovedError extends Error {
 }
 
 /**
- * Writes the combination of two drafts as one version with both as parents, so GitHub knows the
- * other draft is now included. Never forces: if `target` moved since `targetHead`, nothing changes.
+ * Writes files as one version on top of `parents[0]` (the draft's latest version as read).
+ * Never forces: if the draft moved since then, nothing changes and DraftMovedError is thrown.
  */
-export async function commitCombination(
+async function writeVersion(
   gh: GitHubClient,
   ref: RepoRef,
-  params: {
-    target: string;
-    targetHead: string;
-    sourceHead: string;
-    writes: FileWrite[];
-    message: string;
-  },
+  params: { branch: string; parents: string[]; writes: FileWrite[]; message: string },
 ): Promise<string> {
-  const { data: head } = await gh.request('GET /repos/{owner}/{repo}/git/commits/{commit_sha}', {
+  const head = params.parents[0];
+  if (!head) throw new Error('A version needs a parent.');
+  const { data: parent } = await gh.request('GET /repos/{owner}/{repo}/git/commits/{commit_sha}', {
     ...ref,
-    commit_sha: params.targetHead,
+    commit_sha: head,
   });
-  let treeSha = head.tree.sha;
+  let treeSha = parent.tree.sha;
   if (params.writes.length > 0) {
     const { data: tree } = await gh.request('POST /repos/{owner}/{repo}/git/trees', {
       ...ref,
-      base_tree: head.tree.sha,
+      base_tree: parent.tree.sha,
       tree: params.writes.map((w) =>
         'content' in w
           ? { path: w.path, mode: w.mode, type: 'blob' as const, content: w.content }
@@ -269,12 +265,12 @@ export async function commitCombination(
     ...ref,
     message: params.message,
     tree: treeSha,
-    parents: [params.targetHead, params.sourceHead],
+    parents: params.parents,
   });
   try {
     await gh.request('PATCH /repos/{owner}/{repo}/git/refs/{ref}', {
       ...ref,
-      ref: `heads/${params.target}`,
+      ref: `heads/${params.branch}`,
       sha: commit.sha,
       force: false,
     });
@@ -283,6 +279,43 @@ export async function commitCombination(
     throw error;
   }
   return commit.sha;
+}
+
+/**
+ * Writes the combination of two drafts as one version with both as parents, so GitHub knows the
+ * other draft is now included. Never forces: if `target` moved since `targetHead`, nothing changes.
+ */
+export function commitCombination(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: {
+    target: string;
+    targetHead: string;
+    sourceHead: string;
+    writes: FileWrite[];
+    message: string;
+  },
+): Promise<string> {
+  return writeVersion(gh, ref, {
+    branch: params.target,
+    parents: [params.targetHead, params.sourceHead],
+    writes: params.writes,
+    message: params.message,
+  });
+}
+
+/** Saves several files as one version on top of `head`. Never forces (DraftMovedError). */
+export function commitFiles(
+  gh: GitHubClient,
+  ref: RepoRef,
+  params: { branch: string; head: string; writes: FileWrite[]; message: string },
+): Promise<string> {
+  return writeVersion(gh, ref, {
+    branch: params.branch,
+    parents: [params.head],
+    writes: params.writes,
+    message: params.message,
+  });
 }
 
 /** Opens a publish proposal (pull request), or finds the one already open. Returns its page. */

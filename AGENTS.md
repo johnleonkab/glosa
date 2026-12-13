@@ -64,6 +64,8 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
 2. **`src/core/` stays portable.** No imports from React, `features/`, `state/`, `ui/`, `app/`
    or `platform/`. ESLint enforces this. Use `.ts` extensions on relative imports inside `core/`.
 3. **Only Markdown is editable.** Every other file is view-only. Use `isEditable()` from `core/files.ts`.
+   The one exception is a folder's properties format (`properties.glosa.yaml`), which has its
+   own visual editor (`features/properties/FormatEditor`).
 4. **No hardcoded UI text.** Every string goes through i18next, in **all** locales (es, en).
    A test fails if locales have different keys.
 5. **No Git jargon in the UI.** Use glossary terms via `$t(glossary:...)` nesting.
@@ -132,6 +134,18 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   both changed: keep one side, both, or write it again. The result is one version with both drafts
   as parents. Drafts are never deleted automatically; one with nothing left to publish can be.
   Comments that link to a draft (Claude's replies) show a card to review it.
+- Properties (YAML frontmatter) are edited in the document's properties panel
+  (`DocumentProperties`): values, and without a format also adding, renaming (double click),
+  removing and nesting. Edits go through `core/markdown/frontmatter.ts`, which keeps comments,
+  order and quoting; the body is never touched. A folder's `properties.glosa.yaml` (JSON Schema
+  in YAML, `core/markdown/schema.ts`) fixes the properties of the `.md` files directly in it
+  (not subfolders, README.md or `x-glosa.exclude`): with a format, only values change. Saving
+  the format rewrites the affected documents in the same version (add with default, rename,
+  remove after confirmation); kind changes never rewrite values. Nothing can stop others from
+  skipping the format, so Glosa detects and repairs: issues in the panel, "Fix…" on the
+  format's page (extra properties: remove, keep, or "it's property X"), and a mark when
+  reviewing drafts. See docs/properties-format.md (with an optional GitHub check we only
+  document, never install).
 - Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
   resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
   top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.

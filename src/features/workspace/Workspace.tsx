@@ -14,6 +14,8 @@ import { ChevronIcon, DocumentIcon, FolderIcon, PlusIcon } from '../../ui/icons'
 import { Loading } from '../../ui/Loading';
 import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
+import { FormDialog } from '../../ui/FormDialog';
+import { SCHEMA_FILE } from '../../core/markdown/schema.ts';
 import { DraftsDialog } from '../drafts/DraftsDialog';
 import { useDraftName } from '../drafts/labels';
 import { ReviewDialog } from '../drafts/ReviewDialog';
@@ -97,6 +99,9 @@ export function Workspace() {
   const defaultBranch = repoInfo.data?.defaultBranch;
   const draftName = useDraftName(defaultBranch);
   const [draftsOpen, setDraftsOpen] = useState(false);
+  /** Folder whose properties format is about to be created. */
+  const [formatFolder, setFormatFolder] = useState<string | null>(null);
+  const [formatError, setFormatError] = useState(false);
   const reviewSource = params.get('review');
   const reviewTarget = params.get('into') ?? branch;
 
@@ -279,6 +284,18 @@ export function Workspace() {
                       startCreate('folder');
                     },
                   },
+                  {
+                    id: 'format',
+                    label: t('create.newFormat'),
+                    onSelect: () => {
+                      const path = joinPath(focusedFolder, SCHEMA_FILE);
+                      if (exists(path)) void navigate(hrefFor(path));
+                      else {
+                        setFormatError(false);
+                        setFormatFolder(focusedFolder);
+                      }
+                    },
+                  },
                 ]}
                 className="grid size-7 place-items-center rounded-sm text-ink-muted hover:bg-paper hover:text-ink disabled:opacity-40 aria-expanded:bg-paper aria-expanded:text-ink"
               >
@@ -295,6 +312,11 @@ export function Workspace() {
               {(repoInfo.isError || tree.isError) && (
                 <div className="px-3">
                   <Notice tone="change">{t('tree.loadError')}</Notice>
+                </div>
+              )}
+              {formatError && (
+                <div className="mb-3 px-3">
+                  <Notice tone="change">{t('create.formatError')}</Notice>
                 </div>
               )}
               {tree.data?.truncated && (
@@ -405,6 +427,32 @@ export function Workspace() {
         </div>
       </div>
 
+      <FormDialog
+        open={formatFolder !== null}
+        title={t('create.formatTitle', {
+          folder: formatFolder === '' || formatFolder === null ? t('format.root') : formatFolder,
+        })}
+        fields={[]}
+        initialValues={{}}
+        confirmLabel={t('create.formatConfirm')}
+        cancelLabel={t('properties.cancel')}
+        onCancel={() => {
+          setFormatFolder(null);
+        }}
+        onConfirm={() => {
+          const folder = formatFolder ?? '';
+          setFormatFolder(null);
+          actions.createFormat(folder).then(
+            (path) => {
+              track('properties_format_created');
+              void navigate(hrefFor(path));
+            },
+            () => {
+              setFormatError(true);
+            },
+          );
+        }}
+      />
       {branch && defaultBranch && (
         <DraftsDialog
           open={draftsOpen}
