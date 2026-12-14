@@ -285,9 +285,11 @@ export function ActivityMenu(props: ActivityMenuProps) {
         }}
         className="relative grid size-8 shrink-0 place-items-center rounded-sm text-ink-muted transition-colors duration-100 hover:bg-paper-sunken hover:text-ink aria-expanded:bg-paper-sunken aria-expanded:text-ink"
       >
-        {/* Swings once each time news arrives (a new key restarts the animation). */}
+        {/* Swings once each time news arrives (a new key restarts the animation). The keys of
+            the bell and the badge are prefixed: both counters rise together, and siblings that
+            share a key leave a stale bell behind on every arrival. */}
         <span
-          key={arrival?.id ?? 0}
+          key={`bell-${String(arrival?.id ?? 0)}`}
           data-motion=""
           className={arrival ? 'motion-nudge' : ''}
           aria-hidden="true"
@@ -296,7 +298,7 @@ export function ActivityMenu(props: ActivityMenuProps) {
         </span>
         {unread > 0 && (
           <span
-            key={unread}
+            key={`badge-${String(unread)}`}
             aria-hidden="true"
             data-motion=""
             className="motion-badge-in absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-sm bg-lapis px-1 text-micro font-semibold leading-4 text-on-ink"
