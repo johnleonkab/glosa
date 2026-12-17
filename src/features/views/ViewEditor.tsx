@@ -542,79 +542,85 @@ function ViewBody(props: {
       <div
         role="tabpanel"
         aria-label={viewName(view, index)}
-        className="min-h-0 flex-1 overflow-auto px-6 py-4"
+        // No padding on the scrolling box itself: a sticky table header would stop below it and
+        // let rows show through the gap. The spacing lives on the box inside.
+        className="min-h-0 flex-1 overflow-auto"
       >
-        {data.loading && data.rows.length === 0 ? (
-          <Loading />
-        ) : data.rows.length === 0 ? (
-          <p className="text-ink-muted">
-            {t('views.empty', { folder: data.folder || t('format.root') })}
-          </p>
-        ) : view.layout === 'board' ? (
-          boardGroup && boardKind ? (
-            <ViewBoard
-              view={{ ...view, group: boardGroup }}
-              rows={shownRows}
-              shown={view.properties ?? defaultShown({ ...view, group: boardGroup }, allProperties)}
-              kind={boardKind}
-              changed={changed}
-              groupLabel={groupLabel}
-              onMove={(row, key) => {
-                edit(row, boardGroup, columnValue(boardGroup, key));
-              }}
-              onOpen={openFile}
-              onReorder={(order) => {
-                setView({ ...view, group: boardGroup, order });
-              }}
-              onCreate={
-                canCreate
-                  ? (key) => {
-                      setNaming({ kind: 'create', key });
-                    }
-                  : null
-              }
-            />
-          ) : (
-            <Notice>{t('views.boardNeedsProperty')}</Notice>
-          )
-        ) : (
-          <>
-            <ViewTable
-              view={view}
-              rows={shownRows}
-              columns={columns}
-              kindOf={data.kindOf}
-              changed={changed}
-              groupLabel={groupLabel}
-              onEdit={edit}
-              onOpen={openFile}
-              onSort={(property) => {
-                const current = view.sort[0];
-                const rest = view.sort.filter((s) => s.property !== property);
-                const sort =
-                  current?.property !== property
-                    ? [{ property, direction: 'asc' as const }, ...rest]
-                    : current.direction === 'asc'
-                      ? [{ property, direction: 'desc' as const }, ...rest]
-                      : rest;
-                setView({ ...view, sort });
-              }}
-            />
-            {canCreate && (
-              <Button
-                variant="quiet"
-                size="sm"
-                className="mt-2"
-                onClick={() => {
-                  setNaming({ kind: 'create', key: '' });
+        <div className="px-6 py-4">
+          {data.loading && data.rows.length === 0 ? (
+            <Loading />
+          ) : data.rows.length === 0 ? (
+            <p className="text-ink-muted">
+              {t('views.empty', { folder: data.folder || t('format.root') })}
+            </p>
+          ) : view.layout === 'board' ? (
+            boardGroup && boardKind ? (
+              <ViewBoard
+                view={{ ...view, group: boardGroup }}
+                rows={shownRows}
+                shown={
+                  view.properties ?? defaultShown({ ...view, group: boardGroup }, allProperties)
+                }
+                kind={boardKind}
+                changed={changed}
+                groupLabel={groupLabel}
+                onMove={(row, key) => {
+                  edit(row, boardGroup, columnValue(boardGroup, key));
                 }}
-              >
-                <PlusIcon />
-                {t('create.newDocument')}
-              </Button>
-            )}
-          </>
-        )}
+                onOpen={openFile}
+                onReorder={(order) => {
+                  setView({ ...view, group: boardGroup, order });
+                }}
+                onCreate={
+                  canCreate
+                    ? (key) => {
+                        setNaming({ kind: 'create', key });
+                      }
+                    : null
+                }
+              />
+            ) : (
+              <Notice>{t('views.boardNeedsProperty')}</Notice>
+            )
+          ) : (
+            <>
+              <ViewTable
+                view={view}
+                rows={shownRows}
+                columns={columns}
+                kindOf={data.kindOf}
+                changed={changed}
+                groupLabel={groupLabel}
+                onEdit={edit}
+                onOpen={openFile}
+                onSort={(property) => {
+                  const current = view.sort[0];
+                  const rest = view.sort.filter((s) => s.property !== property);
+                  const sort =
+                    current?.property !== property
+                      ? [{ property, direction: 'asc' as const }, ...rest]
+                      : current.direction === 'asc'
+                        ? [{ property, direction: 'desc' as const }, ...rest]
+                        : rest;
+                  setView({ ...view, sort });
+                }}
+              />
+              {canCreate && (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => {
+                    setNaming({ kind: 'create', key: '' });
+                  }}
+                >
+                  <PlusIcon />
+                  {t('create.newDocument')}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <p

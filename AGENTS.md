@@ -133,6 +133,8 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   changes, pending comments and conversations follow). Hovering a closed folder opens it.
 - Tabs are in the person's order: drag them, or ⌥⇧← / ⌥⇧→ (views' own tabs too).
 - Suggestions while typing use `ui/Combobox` (ARIA combobox), never the browser's datalist.
+- Choices among Glosa's own controls (panels, toolbars) use `ui/Select` (ARIA select-only
+  combobox: arrows, Home/End, typing a letter, Enter, Escape) instead of the browser's `<select>`.
 - Uploaded images are saved right away to an `assets/` folder next to the document, with a
   unique name, and inserted as a relative path (`![alt](assets/x.png)`) that also works on
   github.com. Private-repo images are shown by resolving the path through the GitHub API.

@@ -12,10 +12,12 @@ import { Button } from '../../ui/Button';
 import { CloseIcon, FilterIcon, PlusIcon, PropertiesIcon, SortIcon } from '../../ui/icons';
 import { Combobox } from '../../ui/Combobox';
 import { Popover } from '../../ui/Popover';
+import { Select } from '../../ui/Select';
 import { defaultShown, groupable, usePropertyLabel } from './labels';
 import type { PropertyKind } from './useViewData';
 
-const control = 'h-7 min-w-0 rounded-sm border border-rule-strong bg-paper px-1.5 text-ui text-ink';
+const control =
+  'h-8 min-w-0 rounded-sm border border-rule-strong bg-paper px-2.5 text-ui text-ink hover:border-ink-faint';
 
 interface ToolbarProps {
   view: ViewDef;
@@ -84,27 +86,22 @@ function PropertySelect(props: {
   onChange: (property: string) => void;
   /** Adds a "none" choice with this text. */
   none?: string;
+  className?: string;
 }) {
   const label = usePropertyLabel();
+  const values = [
+    ...(props.none !== undefined ? [''] : []),
+    ...(!props.properties.includes(props.value) && props.value !== '' ? [props.value] : []),
+    ...props.properties,
+  ];
   return (
-    <select
-      aria-label={props.label}
+    <Select
+      label={props.label}
       value={props.value}
-      onChange={(e) => {
-        props.onChange(e.target.value);
-      }}
-      className={control}
-    >
-      {props.none !== undefined && <option value="">{props.none}</option>}
-      {!props.properties.includes(props.value) && props.value !== '' && (
-        <option value={props.value}>{label(props.value)}</option>
-      )}
-      {props.properties.map((p) => (
-        <option key={p} value={p}>
-          {label(p)}
-        </option>
-      ))}
-    </select>
+      options={values.map((v) => ({ value: v, label: v === '' ? (props.none ?? '') : label(v) }))}
+      onChange={props.onChange}
+      className={props.className ?? ''}
+    />
   );
 }
 
@@ -135,21 +132,18 @@ function FilterPanel({ view, properties, kindOf, suggestions, onChange }: Toolba
                   onChange={(property) => {
                     set(i, { property });
                   }}
+                  className="w-32 shrink-0"
                 />
-                <select
-                  aria-label={t('views.filterOp', { name })}
+                <Select<FilterOp>
+                  label={t('views.filterOp', { name })}
                   value={filter.op}
-                  onChange={(e) => {
-                    set(i, { op: e.target.value as FilterOp });
+                  options={FILTER_OPS.map((op) => ({ value: op, label: t(`views.op.${op}`) }))}
+                  onChange={(op) => {
+                    set(i, { op });
                   }}
-                  className={`${control} w-36 shrink-0`}
-                >
-                  {FILTER_OPS.map((op) => (
-                    <option key={op} value={op}>
-                      {t(`views.op.${op}`)}
-                    </option>
-                  ))}
-                </select>
+                  // Without a value to type, the condition takes the rest of the row.
+                  className={UNARY_OPS.has(filter.op) ? 'flex-1' : 'w-40 shrink-0'}
+                />
                 {!UNARY_OPS.has(filter.op) && (
                   <FilterValueInput
                     label={t('views.filterValue', { name })}
@@ -216,37 +210,32 @@ function FilterValueInput(props: {
   const text = value === undefined ? '' : String(value);
   if (kind?.type === 'boolean') {
     return (
-      <select
-        aria-label={props.label}
+      <Select
+        label={props.label}
         value={text}
-        onChange={(e) => {
-          onChange(e.target.value === '' ? undefined : e.target.value === 'true');
+        options={[
+          { value: '', label: '—' },
+          { value: 'true', label: t('properties.yes') },
+          { value: 'false', label: t('properties.no') },
+        ]}
+        onChange={(v) => {
+          onChange(v === '' ? undefined : v === 'true');
         }}
-        className={control}
-      >
-        <option value="">—</option>
-        <option value="true">{t('properties.yes')}</option>
-        <option value="false">{t('properties.no')}</option>
-      </select>
+        className="flex-1"
+      />
     );
   }
   if (kind && kind.options.length > 0) {
     return (
-      <select
-        aria-label={props.label}
+      <Select
+        label={props.label}
         value={text}
-        onChange={(e) => {
-          onChange(e.target.value === '' ? undefined : e.target.value);
+        options={[{ value: '', label: '—' }, ...kind.options.map((o) => ({ value: o, label: o }))]}
+        onChange={(v) => {
+          onChange(v === '' ? undefined : v);
         }}
-        className={control}
-      >
-        <option value="">—</option>
-        {kind.options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
+        className="flex-1"
+      />
     );
   }
   const commit = (raw: string) => {
@@ -300,18 +289,20 @@ function SortPanel({ view, properties, onChange }: ToolbarProps) {
                 onChange={(property) => {
                   set(i, { property });
                 }}
+                className="flex-1"
               />
-              <select
-                aria-label={t('views.sortDirection', { name: label(rule.property) })}
+              <Select<'asc' | 'desc'>
+                label={t('views.sortDirection', { name: label(rule.property) })}
                 value={rule.direction}
-                onChange={(e) => {
-                  set(i, { direction: e.target.value === 'desc' ? 'desc' : 'asc' });
+                options={[
+                  { value: 'asc', label: t('views.asc') },
+                  { value: 'desc', label: t('views.desc') },
+                ]}
+                onChange={(direction) => {
+                  set(i, { direction });
                 }}
-                className={control}
-              >
-                <option value="asc">{t('views.asc')}</option>
-                <option value="desc">{t('views.desc')}</option>
-              </select>
+                className="w-36 shrink-0"
+              />
               <button
                 type="button"
                 aria-label={t('views.removeSort', { name: label(rule.property) })}
@@ -356,8 +347,10 @@ function PropertiesPanel({ view, properties, kindOf, onChange }: ToolbarProps) {
   const board = view.layout === 'board';
   return (
     <div>
-      <label className="flex items-center gap-2 text-ui text-ink-muted">
-        <span className="shrink-0">{board ? t('views.columnsBy') : t('views.groupBy')}</span>
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="shrink-0 text-ui text-ink-muted">
+          {board ? t('views.columnsBy') : t('views.groupBy')}
+        </span>
         <PropertySelect
           label={board ? t('views.columnsBy') : t('views.groupBy')}
           value={view.group ?? ''}
@@ -366,16 +359,18 @@ function PropertiesPanel({ view, properties, kindOf, onChange }: ToolbarProps) {
           onChange={(group) => {
             onChange({ ...view, group: group || null, order: [] });
           }}
+          className="flex-1"
         />
-      </label>
-      <fieldset className="mt-3">
-        <legend className="text-meta font-semibold text-ink-muted">
+      </div>
+      <fieldset className="mt-4 border-t border-rule pt-3">
+        <legend className="sr-only">{board ? t('views.onCards') : t('views.columns')}</legend>
+        <p aria-hidden="true" className="px-1 text-meta font-semibold text-ink-muted">
           {board ? t('views.onCards') : t('views.columns')}
-        </legend>
-        <ul className="mt-1 max-h-64 overflow-y-auto">
+        </p>
+        <ul className="-mx-1 mt-1.5 max-h-72 space-y-px overflow-y-auto">
           {properties.map((p) => (
             <li key={p}>
-              <label className="flex h-7 items-center gap-2 rounded-sm px-1 text-ui text-ink hover:bg-paper-sunken">
+              <label className="flex h-9 cursor-pointer items-center gap-3 rounded-sm px-2 text-ui text-ink hover:bg-paper-sunken">
                 <input
                   type="checkbox"
                   checked={shown.includes(p)}

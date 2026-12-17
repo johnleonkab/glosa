@@ -334,3 +334,12 @@ export function MoreIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A tick: the chosen option. */
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.25 8.5 6.5 11.75l6.25-7.5" />
+    </Icon>
+  );
+}
