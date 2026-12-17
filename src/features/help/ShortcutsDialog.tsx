@@ -30,6 +30,7 @@ export function ShortcutsDialog() {
     {
       title: t('shortcuts.space'),
       rows: [
+        [t('tree.toggle'), shortcutLabel(SHORTCUTS.toggleFiles)],
         [t('drafts.title'), shortcutLabel(SHORTCUTS.drafts)],
         [t('create.newDocument'), shortcutLabel(SHORTCUTS.newDocument)],
         [t('tree.rename'), 'F2'],

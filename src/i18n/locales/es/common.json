@@ -24,6 +24,9 @@
   },
   "tree": {
     "label": "Archivos",
+    "show": "Mostrar archivos",
+    "hide": "Ocultar archivos",
+    "toggle": "Mostrar u ocultar archivos",
     "loadError": "No pudimos cargar los archivos.",
     "truncated": "Este repositorio es muy grande y no se muestran todos los archivos.",
     "empty": "Este repositorio está vacío.",
@@ -893,7 +896,8 @@
     "keywords": {
       "settings": "preferencias ajustes cuenta configuración",
       "drafts": "borradores copias versiones",
-      "save": "guardar versión"
+      "save": "guardar versión",
+      "files": "archivos lista barra lateral columna panel"
     }
   }
 }

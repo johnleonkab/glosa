@@ -13,7 +13,10 @@ interface UiState {
   theme: ThemePreference;
   setTheme: (theme: ThemePreference) => void;
   sidebarOpen: boolean;
+  /** Wide screens: the file list is hidden and the document takes the whole width. */
+  sidebarCollapsed: boolean;
   sidebarWidth: number;
+  setSidebarCollapsed: (collapsed: boolean) => void;
   setSidebarOpen: (open: boolean) => void;
   setSidebarWidth: (width: number) => void;
 }
@@ -27,7 +30,11 @@ export const useUiStore = create<UiState>()(
         set({ theme });
       },
       sidebarOpen: false,
+      sidebarCollapsed: false,
       sidebarWidth: SIDEBAR_DEFAULT,
+      setSidebarCollapsed: (sidebarCollapsed) => {
+        set({ sidebarCollapsed });
+      },
       setSidebarOpen: (sidebarOpen) => {
         set({ sidebarOpen });
       },
@@ -39,7 +46,11 @@ export const useUiStore = create<UiState>()(
       name: 'glosa.ui',
       storage: createJSONStorage(() => localStorage),
       // public/theme-init.js reads `theme` from this same key before the app loads.
-      partialize: (s) => ({ sidebarWidth: s.sidebarWidth, theme: s.theme }),
+      partialize: (s) => ({
+        sidebarWidth: s.sidebarWidth,
+        sidebarCollapsed: s.sidebarCollapsed,
+        theme: s.theme,
+      }),
     },
   ),
 );

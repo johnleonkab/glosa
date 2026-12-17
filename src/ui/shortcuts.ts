@@ -30,6 +30,7 @@ export const SHORTCUTS = {
   shortcuts: { key: '/', code: 'Slash' },
   quickOpen: { key: 'P', code: 'KeyP' },
   commands: { key: 'P', code: 'KeyP', shift: true },
+  toggleFiles: { key: '\\', code: 'Backslash' },
 } satisfies Record<string, Shortcut>;
 
 export function shortcutLabel(s: Shortcut): string {
