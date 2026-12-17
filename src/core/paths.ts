@@ -89,3 +89,9 @@ export function assetFileName(original: string, now: number = Date.now()): strin
     .slice(0, 40);
   return `${stem || 'imagen'}-${now.toString(36)}${ext ? `.${ext}` : ''}`;
 }
+
+/** True when a file or folder may move into `folder`: not where it already is, nor inside itself. */
+export function canMoveInto(path: string, isFolder: boolean, folder: string): boolean {
+  if (folder === dirname(path)) return false;
+  return !(isFolder && (folder === path || folder.startsWith(`${path}/`)));
+}

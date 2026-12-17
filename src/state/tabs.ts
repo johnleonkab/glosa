@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { RepoRef } from '../core/github/types.ts';
+import { moveKey } from '../core/order.ts';
 
 export const SIDE_MIN = 240;
 export const SIDE_MAX = 560;
@@ -32,6 +33,8 @@ interface TabsState {
   close: (workspace: string, path: string) => void;
   /** Follows a renamed file or folder: tabs (and their panels) inside it get the new path. */
   rename: (workspace: string, from: string, to: string) => void;
+  /** Puts a tab just before another (or last, with null): tabs are in the person's order. */
+  reorder: (workspace: string, path: string, before: string | null) => void;
   /** Keeps only tabs whose files still exist. */
   prune: (workspace: string, exists: (path: string) => boolean) => void;
   setPanel: (workspace: string, path: string, change: Partial<TabPanel>) => void;
@@ -93,6 +96,13 @@ export const useTabsStore = create<TabsState>()(
             },
             panels: { ...s.panels, [workspace]: panels },
           };
+        });
+      },
+      reorder: (workspace, path, before) => {
+        set((s) => {
+          const current = s.tabs[workspace] ?? [];
+          if (!current.includes(path)) return s;
+          return { tabs: { ...s.tabs, [workspace]: moveKey(current, path, before) } };
         });
       },
       prune: (workspace, exists) => {

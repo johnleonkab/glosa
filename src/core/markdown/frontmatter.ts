@@ -127,7 +127,9 @@ export function editFrontmatter(
   for (const edit of edits) apply(doc, edit);
   const map = doc.contents as YAMLMap;
   if (map.items.length === 0 && !doc.commentBefore && !doc.comment) return null;
-  const yaml = doc.toString({ lineWidth: 0, nullStr: '' }).replace(/\n/g, eol);
+  const yaml = doc
+    .toString({ lineWidth: 0, nullStr: '', flowCollectionPadding: false })
+    .replace(/\n/g, eol);
   return `---${eol}${yaml}---${gap}`;
 }
 

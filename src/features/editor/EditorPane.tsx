@@ -32,6 +32,8 @@ import { Notice } from '../../ui/Notice';
 import { FileViewer } from './FileViewer';
 import { isFormatFile } from '../../core/markdown/schema.ts';
 import { FormatEditor } from '../properties/FormatEditor';
+import { isViewFile } from '../../core/views/view.ts';
+import { ViewEditor } from '../views/ViewEditor';
 import { useFolderSchema, useOpenFile } from '../properties/useFolderSchema';
 import { markdownToText, normalizeMarkdown } from './markdown';
 import { mergeDocument, resolveDocument } from '../../core/markdown/merge.ts';
@@ -205,6 +207,17 @@ function FileBody({
   if (isFormatFile(file.path) && content.data.kind === 'text') {
     return (
       <FormatEditor
+        repo={repo}
+        branch={branch}
+        file={file}
+        text={content.data.text}
+        toggle={toggle}
+      />
+    );
+  }
+  if (isViewFile(file.path) && content.data.kind === 'text') {
+    return (
+      <ViewEditor
         repo={repo}
         branch={branch}
         file={file}

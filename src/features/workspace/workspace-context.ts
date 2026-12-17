@@ -31,11 +31,13 @@ import {
   type PropertiesSchema,
 } from '../../core/markdown/schema.ts';
 import { allFiles, withFrontmatter, writeDocuments } from '../properties/folder';
+import { starterView, stringifyView, VIEW_SUFFIX } from '../../core/views/view.ts';
 
 const EMPTY_FORMAT: PropertiesSchema = { fields: [], exclude: [], extra: {} };
 import type { FileContent, RepoRef, RepoTree } from '../../core/github/types.ts';
 import {
   assetFileName,
+  basename,
   dirname,
   joinPath,
   relativeFromDocument,
@@ -99,10 +101,17 @@ export interface WorkspaceActions {
    */
   createFormat: (folder: string, documentName: string | null) => Promise<string>;
   /**
+   * Creates a view file (`<name>.view.glosa.yaml`) showing the folder's documents, using the
+   * folder's properties format when it has one. Returns its path.
+   */
+  createView: (folder: string, name: string) => Promise<string>;
+  /**
    * Deletes a file, or a folder with everything inside, in one version. Unsaved changes and
    * unpublished comments on this device for those files go too.
    */
   remove: (path: string) => Promise<void>;
+  /** Moves a file or folder (with everything inside) into `folder`, in one version. Returns the new path. */
+  move: (path: string, folder: string) => Promise<string>;
   /** Renames a file or folder in one version. Returns the new path. */
   rename: (path: string, newName: string) => Promise<string>;
   uploadImage: (file: File, documentPath: string) => Promise<UploadedImage>;
@@ -168,6 +177,29 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
       }
     };
 
+    /**
+     * Moves a file or folder (with everything inside) to `target` as one version. Unsaved
+     * changes, unpublished comments and open conversations follow it.
+     */
+    const relocate = async (path: string, target: string, message: string): Promise<string> => {
+      const tree = queryClient.getQueryData<RepoTree>(treeKey);
+      // With a truncated listing some files inside a folder would be left behind.
+      if (tree?.truncated) throw new RenameError('truncated');
+      const entries = tree ? buildMoveEntries(tree.root, path, target) : [];
+      if (entries.length === 0) throw new RenameError('missing');
+      await commitTreeChanges(github, ref, { branch, entries, message });
+      await drafts.move(ref, branch, path, target);
+      await pendingComments.move(ref, branch, path, target);
+      // Open conversations follow the document (best effort: a failure only detaches them).
+      const threads = queryClient.getQueryData<CommentThread[]>(commentKeys.threads(ref)) ?? [];
+      await moveThreads(github, ref, threads, path, target).catch(() => undefined);
+      void queryClient.invalidateQueries({ queryKey: commentKeys.threads(ref) });
+      void queryClient.invalidateQueries({ queryKey: ['pending-comments', owner, name] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(ref, branch) });
+      await waitForPath(target);
+      return target;
+    };
+
     return {
       repo: ref,
       branch,
@@ -230,6 +262,43 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         return path;
       },
 
+      async createView(folder, viewName) {
+        const path = joinPath(folder, `${viewName.trim()}${VIEW_SUFFIX}`);
+        const tree = queryClient.getQueryData<RepoTree>(treeKey);
+        const formatNode = tree ? findFile(tree.root, joinPath(folder, SCHEMA_FILE)) : undefined;
+        let format: { name: string; boardBy: string | null } | null = null;
+        if (formatNode?.kind === 'file') {
+          format = { name: SCHEMA_FILE, boardBy: null };
+          try {
+            const content = await queryClient.query({
+              queryKey: queryKeys.blob(ref, formatNode.sha),
+              queryFn: () => getFile(github, ref, formatNode.path, formatNode.sha),
+              staleTime: Infinity,
+            });
+            const read = content.kind === 'text' ? parseSchema(content.text) : null;
+            if (read?.status === 'ok') {
+              format.boardBy =
+                read.schema.fields.find((f) => f.type === 'text' && f.options.length > 0)?.key ??
+                null;
+            }
+          } catch {
+            // Without reading the format the view still works; it just starts with a table.
+          }
+        }
+        const file = starterView(format, {
+          table: t('views.defaultTable'),
+          board: t('views.defaultBoard'),
+        });
+        await apiCreateDocument(github, ref, {
+          path,
+          branch,
+          text: stringifyView(file),
+          message: t('commits.createView', { path }),
+        });
+        await waitForPath(path);
+        return path;
+      },
+
       async remove(path) {
         const tree = queryClient.getQueryData<RepoTree>(treeKey);
         // With a truncated listing some files inside a folder would be left behind.
@@ -254,32 +323,15 @@ export function useWorkspaceActions(repo: RepoRef, branch: string): WorkspaceAct
         await waitForPath(path, false);
       },
 
-      async rename(path, newName) {
-        const tree = queryClient.getQueryData<RepoTree>(treeKey);
-        // With a truncated listing some files inside a folder would be left behind.
-        if (tree?.truncated) throw new RenameError('truncated');
-        const entries = tree
-          ? buildMoveEntries(tree.root, path, joinPath(dirname(path), newName))
-          : [];
-        if (entries.length === 0) throw new RenameError('missing');
+      rename(path, newName) {
         const target = joinPath(dirname(path), newName);
-        await commitTreeChanges(github, ref, {
-          branch,
-          entries,
-          message: t('commits.rename', { from: path, to: target }),
-        });
-        await drafts.move(ref, branch, path, target);
-        await pendingComments.move(ref, branch, path, target);
-        // Open conversations follow the document (best effort: a failure only detaches them).
-        const threads = queryClient.getQueryData<CommentThread[]>(commentKeys.threads(ref)) ?? [];
-        await moveThreads(github, ref, threads, path, target).catch(() => undefined);
-        void queryClient.invalidateQueries({ queryKey: commentKeys.threads(ref) });
-        void queryClient.invalidateQueries({ queryKey: ['pending-comments', owner, name] });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.drafts(ref, branch) });
-        await waitForPath(target);
-        return target;
+        return relocate(path, target, t('commits.rename', { from: path, to: target }));
       },
 
+      move(path, folder) {
+        const target = joinPath(folder, basename(path));
+        return relocate(path, target, t('commits.move', { from: path, to: target }));
+      },
       async uploadImage(file, documentPath) {
         if (!IMAGE_TYPES.includes(file.type)) throw new UploadError('type');
         if (file.size > MAX_IMAGE_BYTES) throw new UploadError('size');

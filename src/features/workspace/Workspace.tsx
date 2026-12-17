@@ -24,6 +24,7 @@ import {
   PropertiesIcon,
   SaveIcon,
   SidebarIcon,
+  TableIcon,
   TrashIcon,
 } from '../../ui/icons';
 import { useMediaQuery } from '../../ui/useMediaQuery';
@@ -42,6 +43,7 @@ import { MenuButton } from '../../ui/MenuButton';
 import { Notice } from '../../ui/Notice';
 import { FormDialog } from '../../ui/FormDialog';
 import { NAMED_FORMAT_SUFFIX, SCHEMA_FILE } from '../../core/markdown/schema.ts';
+import { displayFileName, isViewFile, VIEW_SUFFIX } from '../../core/views/view.ts';
 import { ActivityMenu } from '../activity/ActivityMenu';
 import { useDraftActivity } from '../activity/useDraftActivity';
 import { DraftsDialog } from '../drafts/DraftsDialog';
@@ -104,6 +106,7 @@ export function Workspace() {
   const openTab = useTabsStore((s) => s.open);
   const closeTab = useTabsStore((s) => s.close);
   const renameTab = useTabsStore((s) => s.rename);
+  const reorderTab = useTabsStore((s) => s.reorder);
   const pruneTabs = useTabsStore((s) => s.prune);
 
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
@@ -147,6 +150,16 @@ export function Workspace() {
   /** Folder whose properties format is about to be created. */
   const [formatFolder, setFormatFolder] = useState<string | null>(null);
   const [formatError, setFormatError] = useState(false);
+  /** An item dropped on another folder, waiting for confirmation. */
+  const [moving, setMoving] = useState<{
+    node: TreeNode;
+    folder: string;
+    count: number;
+    unsaved: boolean;
+  } | null>(null);
+  /** Folder where a view is about to be created. */
+  const [viewFolder, setViewFolder] = useState<string | null>(null);
+  const [viewError, setViewError] = useState(false);
   const [deleting, setDeleting] = useState<{
     node: TreeNode;
     /** Files inside a folder. */
@@ -239,8 +252,13 @@ export function Workspace() {
     if (problem) return problem;
     const node = root ? findFile(root, path) : undefined;
     // Markdown documents stay Markdown: "plan" becomes "plan.md".
+    // Views keep their ending too: "Roadmap" becomes "Roadmap.view.glosa.yaml".
     const newName =
-      node?.kind === 'file' && isEditable(path) ? withMarkdownExtension(name) : name.trim();
+      node?.kind === 'file' && isEditable(path)
+        ? withMarkdownExtension(name)
+        : node?.kind === 'file' && isViewFile(path) && !name.trim().endsWith(VIEW_SUFFIX)
+          ? `${name.trim()}${VIEW_SUFFIX}`
+          : name.trim();
     if (newName === basename(path)) {
       setRenamingPath(null);
       return null;
@@ -261,6 +279,52 @@ export function Workspace() {
         return t('rename.truncated');
       return t('rename.error');
     }
+  };
+
+  /** Asks before moving: from where to where, and what goes with it. */
+  const requestMove = (node: TreeNode, folder: string) => {
+    setTreeError(null);
+    const target = joinPath(folder, node.name);
+    const where = folder || t('format.root');
+    if (exists(target)) {
+      setTreeError(t('move.exists', { to: where }));
+      return;
+    }
+    const inside = node.kind === 'dir' && root ? filesUnder(root, node.path) : [];
+    const unsaved =
+      node.kind === 'file'
+        ? changed.has(node.path)
+        : [...changed].some((p) => p.startsWith(`${node.path}/`));
+    setMoving({
+      node,
+      folder,
+      count: inside.filter((f) => isEditable(f.path)).length,
+      unsaved,
+    });
+  };
+
+  const confirmMove = () => {
+    if (!moving) return;
+    const { node, folder } = moving;
+    setMoving(null);
+    actions.move(node.path, folder).then(
+      (target) => {
+        track('item_moved', { item_kind: node.kind });
+        const path = node.path;
+        const moved = (p: string) =>
+          p === path || p.startsWith(`${path}/`) ? target + p.slice(path.length) : p;
+        renameTab(workspaceKey, path, target);
+        setFocused((f) => (f ? moved(f) : f));
+        if (filePath && moved(filePath) !== filePath) void navigate(hrefFor(moved(filePath)));
+      },
+      (error: unknown) => {
+        setTreeError(
+          error instanceof RenameError && error.reason === 'truncated'
+            ? t('rename.truncated')
+            : t('move.error'),
+        );
+      },
+    );
   };
 
   /** Asks before deleting: what goes, and whether unsaved changes go with it. */
@@ -357,6 +421,15 @@ export function Workspace() {
           setFormatFolder(node.path);
         },
       },
+      {
+        id: 'view',
+        label: t('create.newView'),
+        icon: <TableIcon />,
+        onSelect: () => {
+          setViewError(false);
+          setViewFolder(node.path);
+        },
+      },
       ...common,
     ];
   };
@@ -373,7 +446,7 @@ export function Workspace() {
       (path: string): PaletteItem => ({
         id: `${group}:${path}`,
         group,
-        label: basename(path),
+        label: displayFileName(path),
         ...(dirname(path) ? { detail: dirname(path) } : {}),
         path,
         icon: badge(path),
@@ -436,6 +509,16 @@ export function Workspace() {
         keywords: t('palette.keywords.files'),
         onSelect: () => {
           setFilesShown(!filesShown);
+        },
+      },
+      {
+        id: 'ws:new-view',
+        group: 'actions',
+        label: t('create.newView'),
+        icon: <TableIcon />,
+        onSelect: () => {
+          setViewError(false);
+          setViewFolder(focusedFolder);
         },
       },
       {
@@ -644,6 +727,15 @@ export function Workspace() {
                       setFormatFolder(focusedFolder);
                     },
                   },
+                  {
+                    id: 'view',
+                    label: t('create.newView'),
+                    icon: <TableIcon />,
+                    onSelect: () => {
+                      setViewError(false);
+                      setViewFolder(focusedFolder);
+                    },
+                  },
                 ]}
                 className="grid size-7 place-items-center rounded-sm text-ink-muted hover:bg-paper hover:text-ink disabled:opacity-40 aria-expanded:bg-paper aria-expanded:text-ink"
               >
@@ -670,6 +762,11 @@ export function Workspace() {
               {formatError && (
                 <div className="mb-3 px-3">
                   <Notice tone="change">{t('create.formatError')}</Notice>
+                </div>
+              )}
+              {viewError && (
+                <div className="mb-3 px-3">
+                  <Notice tone="change">{t('create.viewError')}</Notice>
                 </div>
               )}
               {tree.data?.truncated && (
@@ -703,6 +800,7 @@ export function Workspace() {
                   changed={changed}
                   menuFor={menuFor}
                   onRequestDelete={requestDelete}
+                  onRequestMove={requestMove}
                   hrefFor={hrefFor}
                   onNavigate={() => {
                     setSidebarOpen(false);
@@ -725,6 +823,9 @@ export function Workspace() {
                 void navigate(hrefFor(path));
               }}
               onClose={close}
+              onReorder={(path, before) => {
+                reorderTab(workspaceKey, path, before);
+              }}
             />
 
             <div className="relative min-h-0 flex-1">
@@ -783,12 +884,45 @@ export function Workspace() {
       </div>
 
       <FormDialog
+        open={moving !== null}
+        title={t('move.title', {
+          name: moving
+            ? moving.node.kind === 'dir'
+              ? moving.node.name
+              : displayFileName(moving.node.name)
+            : '',
+        })}
+        description={[
+          moving
+            ? t('move.description', {
+                from: dirname(moving.node.path) || t('format.root'),
+                to: moving.folder || t('format.root'),
+              })
+            : '',
+          moving?.node.kind === 'dir' && moving.count > 0
+            ? t('move.folderNote', { count: moving.count })
+            : '',
+          moving?.unsaved ? t('move.unsavedNote') : '',
+          moving && isEditable(moving.node.path) ? t('move.linksNote') : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        fields={[]}
+        initialValues={{}}
+        confirmLabel={t('move.confirm')}
+        cancelLabel={t('properties.cancel')}
+        onCancel={() => {
+          setMoving(null);
+        }}
+        onConfirm={confirmMove}
+      />
+      <FormDialog
         open={deleting !== null}
         danger
         title={
           deleting?.node.kind === 'dir'
             ? t('delete.folderTitle', { name: deleting.node.name })
-            : t('delete.fileTitle', { name: deleting?.node.name ?? '' })
+            : t('delete.fileTitle', { name: displayFileName(deleting?.node.name ?? '') })
         }
         description={[
           deleting?.node.kind === 'dir' && deleting.count > 0
@@ -846,6 +980,43 @@ export function Workspace() {
             },
             () => {
               setFormatError(true);
+            },
+          );
+        }}
+      />
+      <FormDialog
+        open={viewFolder !== null}
+        title={t('create.viewTitle', {
+          folder: viewFolder === '' || viewFolder === null ? t('format.root') : viewFolder,
+        })}
+        description={t('create.viewHint')}
+        fields={[{ name: 'name', label: t('create.viewName'), required: true }]}
+        initialValues={{ name: '' }}
+        confirmLabel={t('views.create')}
+        cancelLabel={t('properties.cancel')}
+        onCancel={() => {
+          setViewFolder(null);
+        }}
+        onConfirm={(values) => {
+          const folder = viewFolder ?? '';
+          const name = (values.name ?? '').trim();
+          setViewFolder(null);
+          if (checkName(name) !== null) {
+            setViewError(true);
+            return;
+          }
+          const path = joinPath(folder, `${name}${VIEW_SUFFIX}`);
+          if (exists(path)) {
+            void navigate(hrefFor(path));
+            return;
+          }
+          actions.createView(folder, name).then(
+            (created) => {
+              track('view_created');
+              void navigate(hrefFor(created));
+            },
+            () => {
+              setViewError(true);
             },
           );
         }}

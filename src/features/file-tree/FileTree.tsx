@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isEditable } from '../../core/files.ts';
@@ -8,6 +8,8 @@ import { ContextMenu, type ContextMenuItem } from '../../ui/ContextMenu';
 import { FileTypeBadge } from '../../ui/FileTypeBadge';
 import { ChevronIcon, FolderIcon, FolderOpenIcon } from '../../ui/icons';
 import { InlineNameInput } from './InlineNameInput';
+import { canMoveInto } from '../../core/paths.ts';
+import { displayFileName, isViewFile } from '../../core/views/view.ts';
 
 export interface PendingCreate {
   kind: 'document' | 'folder';
@@ -45,7 +47,12 @@ interface FileTreeProps {
   menuFor: (node: TreeNode) => ContextMenuItem[];
   /** Delete key (or ⌘⌫) on an item. */
   onRequestDelete: (node: TreeNode) => void;
+  /** An item was dropped on a folder ('' is the top level): ask, then move it there. */
+  onRequestMove: (node: TreeNode, folder: string) => void;
 }
+
+/** How long hovering a closed folder while dragging takes to open it. */
+const OPEN_ON_HOVER_MS = 600;
 
 function ancestorsOf(path: string | undefined): string[] {
   if (!path) return [];
@@ -64,7 +71,11 @@ export function FileTree(props: FileTreeProps) {
   const { nodes, currentPath, focusedPath, onFocusItem, changed, hrefFor, onNavigate } = props;
   const { pendingCreate, onSubmitCreate, onCancelCreate } = props;
   const { renamingPath, onStartRename, onSubmitRename, onCancelRename } = props;
-  const { menuFor, onRequestDelete } = props;
+  const { menuFor, onRequestDelete, onRequestMove } = props;
+  /** The item being dragged, and the folder it would go into. */
+  const [dragging, setDragging] = useState<TreeNode | null>(null);
+  const [dropFolder, setDropFolder] = useState<string | null>(null);
+  const openTimer = useRef<{ folder: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const [menu, setMenu] = useState<{
     node: TreeNode;
     x: number;
@@ -127,6 +138,66 @@ export function FileTree(props: FileTreeProps) {
     openMenu(node, e.currentTarget, e.clientX, e.clientY);
   };
 
+  /** Drag handles for an item; files and folders can both be moved. */
+  const dragProps = (node: TreeNode) => ({
+    draggable: renamingPath !== node.path,
+    onDragStart: (e: DragEvent<HTMLElement>) => {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', node.path);
+      setDragging(node);
+    },
+    onDragEnd: () => {
+      endDrag();
+    },
+  });
+
+  const endDrag = () => {
+    if (openTimer.current) clearTimeout(openTimer.current.timer);
+    openTimer.current = null;
+    setDragging(null);
+    setDropFolder(null);
+  };
+
+  /** The folder under the pointer: the nearest folder row's group, or the top level. */
+  const folderAt = (e: DragEvent<HTMLElement>) =>
+    (e.target as HTMLElement).closest<HTMLElement>('[data-drop]')?.dataset.drop ?? '';
+
+  const onDragOver = (e: DragEvent<HTMLElement>) => {
+    if (!dragging) return;
+    const folder = folderAt(e);
+    if (!canMoveInto(dragging.path, dragging.kind === 'dir', folder)) {
+      if (dropFolder !== null) setDropFolder(null);
+      return;
+    }
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dropFolder !== folder) setDropFolder(folder);
+    // Hovering a closed folder opens it, so deeper folders can be reached.
+    if (folder && !open.has(folder) && openTimer.current?.folder !== folder) {
+      if (openTimer.current) clearTimeout(openTimer.current.timer);
+      openTimer.current = {
+        folder,
+        timer: setTimeout(() => {
+          setOpen((prev) => new Set([...prev, folder]));
+        }, OPEN_ON_HOVER_MS),
+      };
+    }
+  };
+
+  const onDrop = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    const folder = folderAt(e);
+    const node = dragging;
+    endDrag();
+    if (node && canMoveInto(node.path, node.kind === 'dir', folder)) onRequestMove(node, folder);
+  };
+
+  /** A folder that would take the dragged item: washed in blue pencil, with its contents. */
+  const dropWash = (folder: string) =>
+    dragging && dropFolder === folder
+      ? 'rounded-sm bg-note-wash/70 outline outline-1 outline-lapis/40'
+      : '';
+
   const pendingRow = (parent: string, depth: number) =>
     pendingCreate?.parent === parent ? (
       <li key="__pending__">
@@ -153,9 +224,9 @@ export function FileTree(props: FileTreeProps) {
           return (
             <li key={node.path}>
               <InlineNameInput
-                initial={node.name}
-                label={t('tree.renameLabel', { name: node.name })}
-                selectStem={node.kind === 'file'}
+                initial={displayFileName(node.name)}
+                label={t('tree.renameLabel', { name: displayFileName(node.name) })}
+                selectStem={node.kind === 'file' && !isViewFile(node.name)}
                 glyph={node.kind === 'dir' ? <FolderIcon /> : <FileTypeBadge name={node.name} />}
                 style={indent}
                 onSubmit={(name) => onSubmitRename(node.path, name)}
@@ -173,9 +244,10 @@ export function FileTree(props: FileTreeProps) {
           const dirty = hasChangedInside(node.path, changed);
           const focused = node.path === focusedPath;
           return (
-            <li key={node.path}>
+            <li key={node.path} data-drop={node.path} className={dropWash(node.path)}>
               <button
                 type="button"
+                {...dragProps(node)}
                 aria-expanded={expanded}
                 onClick={() => {
                   toggle(node.path);
@@ -229,6 +301,7 @@ export function FileTree(props: FileTreeProps) {
           <li key={node.path}>
             <Link
               to={hrefFor(node.path)}
+              {...dragProps(node)}
               onClick={() => {
                 onFocusItem(node.path);
                 onNavigate?.();
@@ -258,8 +331,10 @@ export function FileTree(props: FileTreeProps) {
               )}
               <span aria-hidden="true" className="w-3 shrink-0" />
               <FileTypeBadge name={node.name} />
-              <span className={`flex-1 truncate ${editable ? 'font-medium' : ''}`}>
-                {node.name}
+              <span
+                className={`flex-1 truncate ${editable || isViewFile(node.name) ? 'font-medium' : ''}`}
+              >
+                {displayFileName(node.name)}
               </span>
               {focusNote(node.path)}
               {dirty && (
@@ -279,12 +354,28 @@ export function FileTree(props: FileTreeProps) {
 
   return (
     <>
-      {render(nodes, 0, '')}
+      {/* Dropping anywhere in the tree goes to the folder under the pointer (top level outside any). */}
+      <div
+        data-drop=""
+        onDragOver={onDragOver}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropFolder(null);
+        }}
+        onDrop={onDrop}
+        className={`min-h-full pb-8 ${dropWash('')}`}
+      >
+        {render(nodes, 0, '')}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {dragging && dropFolder !== null
+          ? t('move.dropHere', { folder: dropFolder || t('format.root') })
+          : ''}
+      </p>
       {menu && (
         <ContextMenu
           x={menu.x}
           y={menu.y}
-          label={t('tree.menu', { name: menu.node.name })}
+          label={t('tree.menu', { name: displayFileName(menu.node.name) })}
           items={menuFor(menu.node)}
           onClose={(refocus) => {
             if (refocus) menu.trigger.focus();

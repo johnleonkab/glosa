@@ -1,6 +1,7 @@
 import { createPendingStore } from '../../core/comments/pending.ts';
 import { createDraftStore } from '../../core/drafts/drafts.ts';
 import { createGitHubClient } from '../../core/github/client.ts';
+import { createPendingViewStore } from '../../core/views/pending.ts';
 import type { Platform } from '../types.ts';
 import { createIdbStore } from '../web/idb-store.ts';
 import { createDesktopAuthProvider } from './auth.ts';
@@ -19,6 +20,7 @@ export function createDesktopPlatform(bridge: DesktopBridge): Platform {
     github: createGitHubClient(() => auth.getGitHubToken()),
     drafts: createDraftStore(storage),
     pendingComments: createPendingStore(storage),
+    pendingViews: createPendingViewStore(storage),
     config: () => bridge.config(),
   };
 }

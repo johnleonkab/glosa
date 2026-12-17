@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assetFileName,
+  canMoveInto,
   checkName,
   isRepoRelative,
   joinPath,
@@ -54,5 +55,17 @@ describe('paths', () => {
     expect(titleFromFileName('docs/plan-de_lanzamiento.md')).toBe('plan de lanzamiento');
     expect(assetFileName('Mi Fotó (1).PNG', 1000)).toBe('mi-foto-1-rs.png');
     expect(assetFileName('¿¿??.png', 1000)).toBe('imagen-rs.png');
+  });
+});
+
+describe('canMoveInto', () => {
+  it('allows other folders, not the same one or a folder inside itself', () => {
+    expect(canMoveInto('a/b.md', false, 'c')).toBe(true);
+    expect(canMoveInto('a/b.md', false, '')).toBe(true);
+    expect(canMoveInto('a/b.md', false, 'a')).toBe(false);
+    expect(canMoveInto('a', true, 'a/x')).toBe(false);
+    expect(canMoveInto('a', true, 'a')).toBe(false);
+    expect(canMoveInto('a', true, 'ab')).toBe(true);
+    expect(canMoveInto('top.md', false, '')).toBe(false);
   });
 });

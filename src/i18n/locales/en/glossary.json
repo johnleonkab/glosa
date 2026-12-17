@@ -41,5 +41,11 @@
     "other": "comments",
     "One": "Comment",
     "Other": "Comments"
+  },
+  "view": {
+    "one": "view",
+    "other": "views",
+    "One": "View",
+    "Other": "Views"
   }
 }

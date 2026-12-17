@@ -56,7 +56,16 @@ describe('editFrontmatter', () => {
 describe('editFrontmatter replace', () => {
   it('repairs YAML that does not parse', () => {
     expect(editFrontmatter('---\na: [\n---\n\n', [{ kind: 'replace', yaml: 'a: [1]\n' }])).toBe(
-      '---\na: [ 1 ]\n---\n\n',
+      '---\na: [1]\n---\n\n',
+    );
+  });
+});
+
+describe('untouched lines', () => {
+  it('keeps inline lists as they were written', () => {
+    const fm = '---\ntags: [ux, web]\nowner: Ana\n---\n';
+    expect(editFrontmatter(fm, [{ kind: 'set', path: ['owner'], value: 'Marta' }])).toBe(
+      '---\ntags: [ux, web]\nowner: Marta\n---\n',
     );
   });
 });

@@ -71,8 +71,8 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
 2. **`src/core/` stays portable.** No imports from React, `features/`, `state/`, `ui/`, `app/`
    or `platform/`. ESLint enforces this. Use `.ts` extensions on relative imports inside `core/`.
 3. **Only Markdown is editable.** Every other file is view-only. Use `isEditable()` from `core/files.ts`.
-   The one exception is a folder's properties format (`properties.glosa.yaml`), which has its
-   own visual editor (`features/properties/FormatEditor`).
+   The exceptions are properties formats (`properties.glosa.yaml`), which have their own visual
+   editor (`features/properties/FormatEditor`), and views (`*.view.glosa.yaml`, `features/views`).
 4. **No hardcoded UI text.** Every string goes through i18next, in **all** locales (es, en).
    A test fails if locales have different keys.
 5. **No Git jargon in the UI.** Use glossary terms via `$t(glossary:...)` nesting.
@@ -127,6 +127,12 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   its code (`features/editor/mermaid.ts`); the cursor entering it shows the code. Only the view
   changes, never the Markdown. Mermaid loads on demand, and its SVG is shown through an `<img>`
   (never inserted into the page), with plain-text labels.
+- Moving: dragging a file or folder onto another folder in the tree (or onto the empty space,
+  for the top level) asks first, saying from where to where, how many documents a folder takes
+  and that relative links aren't rewritten; then it is one version, like renaming (unsaved
+  changes, pending comments and conversations follow). Hovering a closed folder opens it.
+- Tabs are in the person's order: drag them, or ⌥⇧← / ⌥⇧→ (views' own tabs too).
+- Suggestions while typing use `ui/Combobox` (ARIA combobox), never the browser's datalist.
 - Uploaded images are saved right away to an `assets/` folder next to the document, with a
   unique name, and inserted as a relative path (`![alt](assets/x.png)`) that also works on
   github.com. Private-repo images are shown by resolving the path through the GitHub API.
@@ -167,6 +173,13 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   format's page (extra properties: remove, keep, or "it's property X"), and a mark when
   reviewing drafts. See docs/properties-format.md (with an optional GitHub check we only
   document, never install).
+- Views (`features/views`, `core/views`): `<name>.view.glosa.yaml` shows a folder's documents
+  (optionally only those a properties format governs, which then types the properties) as a
+  table or a board, with filters, order, shown properties and grouping per view (like
+  Obsidian's Bases, in our own declarative YAML). Edited cells, moved cards and the view's own
+  settings stay on the device (`pendingViews`) until "Save version" writes them as one version,
+  touching only the edited properties. Created from the "+" menu, a folder's context menu or ⌘P.
+  See docs/views.md.
 - News (`features/activity`): the drafts list is checked every 15 s while the page is visible
   (ETag, so unchanged answers are free 304s). When another draft gets versions, is created or
   is deleted, a short notice and the bell in the header say who and the version's message, with

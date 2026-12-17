@@ -18,13 +18,16 @@ interface MenuButtonProps {
   /** Visible content of the trigger (a glyph). The label is its accessible name. */
   children: ReactNode;
   className?: string;
+  /** Which edge of the button the menu lines up with (it opens towards the other side). */
+  align?: 'start' | 'end';
 }
 
 /**
  * Button that opens a small menu (WAI-ARIA menu button pattern): arrow keys move,
  * Enter selects, Escape or a click outside closes and returns focus to the button.
  */
-export function MenuButton({ label, items, disabled, children, className = '' }: MenuButtonProps) {
+export function MenuButton(props: MenuButtonProps) {
+  const { label, items, disabled, children, className = '', align = 'end' } = props;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const id = useId();
@@ -118,7 +121,7 @@ export function MenuButton({ label, items, disabled, children, className = '' }:
               close(false);
             }
           }}
-          className="motion-pop-in absolute right-0 top-full z-20 mt-1 min-w-48 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet"
+          className={`motion-pop-in absolute ${align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'} top-full z-20 mt-1 min-w-48 rounded-lg border border-rule-strong bg-paper-raised py-1 shadow-sheet`}
         >
           {items.map((item, index) => (
             <button

@@ -95,14 +95,16 @@ export class TooManyFilesError extends Error {
   }
 }
 
-/** A format's documents as they are in the draft's latest version (read fresh, not cached). */
+/**
+ * Documents as they are in the draft's latest version (read fresh, not cached): those a format
+ * governs (`{ format }`), or the given `{ paths }`.
+ */
 export async function loadDocuments(
   github: Client,
   queryClient: Cache,
   repo: RepoRef,
   branch: string,
-  format: string,
-  creating = false,
+  which: { format: string; creating?: boolean } | { paths: readonly string[] },
 ): Promise<{ head: string; documents: (FolderDocument & { mode: BlobMode })[] }> {
   const head = await getBranchHead(github, repo, branch);
   if (!head) throw new Error('The draft has no versions.');
@@ -113,7 +115,9 @@ export async function loadDocuments(
   });
   if (truncated) throw new TooManyFilesError();
   const documents: (FolderDocument & { mode: BlobMode })[] = [];
-  for (const path of documentsOf(format, files.keys(), creating)) {
+  const paths =
+    'paths' in which ? which.paths : documentsOf(which.format, files.keys(), which.creating);
+  for (const path of paths) {
     const entry = files.get(path);
     if (!entry) continue;
     const content = await queryClient.query<FileContent>({
@@ -128,7 +132,7 @@ export async function loadDocuments(
 }
 
 /**
- * Rewrites the documents of a format as one version, on top of the draft's latest version, so
+ * Rewrites documents (a format's, or the given paths) as one version, on top of the draft's latest version, so
  * nobody's work is overwritten. `change` returns a document's new text, or null to leave it.
  * Throws DraftMovedError if someone saved in between.
  */
@@ -139,9 +143,11 @@ export async function writeDocuments(
   branch: string,
   params: {
     /** Path of the format whose documents are rewritten. */
-    format: string;
+    format?: string;
     /** The format is being created in this same version. */
     creating?: boolean;
+    /** Or exactly these documents. */
+    paths?: readonly string[];
     change: (doc: FolderDocument) => string | null;
     /** Other files to write in the same version (the format itself). */
     extra?: FileWrite[] | ((documents: FolderDocument[]) => FileWrite[]);
@@ -153,8 +159,9 @@ export async function writeDocuments(
     queryClient,
     repo,
     branch,
-    params.format,
-    params.creating,
+    params.paths
+      ? { paths: params.paths }
+      : { format: params.format ?? '', creating: params.creating ?? false },
   );
   const extra = typeof params.extra === 'function' ? params.extra(documents) : (params.extra ?? []);
   const writes: FileWrite[] = [...extra];

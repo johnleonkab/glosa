@@ -22,6 +22,7 @@ Do not ship a 🟡 term in a user-facing release without validating it.
 | locally stored draft (IndexedDB) | guardado en este dispositivo          | saved on this device                | 🟡                                                              |
 | frontmatter (YAML at the top)    | propiedades                           | properties                          | 🟡                                                              |
 | folder frontmatter schema        | formato de propiedades                | properties format                   | ✅                                                              |
+| saved table/board of documents   | vista                                 | view                                | 🟡                                                              |
 | issue (comment thread)           | conversación / comentario             | conversation / comment              | 🟡                                                              |
 | close issue                      | resolver                              | resolve                             | 🟡                                                              |
 | reopen issue                     | reabrir                               | reopen                              | 🟡                                                              |

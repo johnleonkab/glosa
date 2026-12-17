@@ -172,9 +172,10 @@ export function CommandPalette() {
             const { item, match } = result;
             const newGroup = i === 0 || results[i - 1]?.item.group !== item.group;
             // File matches index the whole path; the label is its last part.
-            const nameStart = item.path ? item.path.length - item.label.length : 0;
+            // (a view's label is its own name, shorter than the file name).
+            const nameStart = item.path ? item.path.lastIndexOf('/') + 1 : 0;
             const labelIndices = match.indices
-              .filter((x) => x >= nameStart)
+              .filter((x) => x >= nameStart && x < nameStart + item.label.length)
               .map((x) => x - nameStart);
             return (
               <Fragment key={item.id}>

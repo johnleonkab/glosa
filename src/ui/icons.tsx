@@ -286,3 +286,51 @@ export function SidebarIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A grid with a header row: a table view. */
+export function TableIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2" y="2.75" width="12" height="10.5" rx="1" />
+      <path d="M2 6.25h12M6.5 6.25v7" />
+    </Icon>
+  );
+}
+
+/** Three columns of cards: a board view. */
+export function BoardIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2" y="2.75" width="3.25" height="10.5" rx="0.75" />
+      <rect x="6.375" y="2.75" width="3.25" height="7" rx="0.75" />
+      <rect x="10.75" y="2.75" width="3.25" height="8.75" rx="0.75" />
+    </Icon>
+  );
+}
+
+/** A funnel: filters. */
+export function FilterIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 3.25h11l-4.25 5v4.5l-2.5-1.25V8.25Z" />
+    </Icon>
+  );
+}
+
+/** Two arrows, up and down: order. */
+export function SortIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 12.75V3.25M2.75 5.5 5 3.25 7.25 5.5M11 3.25v9.5M8.75 10.5 11 12.75l2.25-2.25" />
+    </Icon>
+  );
+}
+
+/** Three dots: more actions. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.25" />
+    </Icon>
+  );
+}
