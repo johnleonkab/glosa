@@ -12,7 +12,6 @@ import type { ContextMenuItem } from '../../ui/ContextMenu';
 import { basename, checkName, dirname, joinPath, withMarkdownExtension } from '../../core/paths.ts';
 import { useOpenTabs, useTabsStore, workspaceKeyOf } from '../../state/tabs';
 import { useUiStore } from '../../state/ui';
-import { Button } from '../../ui/Button';
 import {
   ChevronIcon,
   CommentIcon,
@@ -24,8 +23,10 @@ import {
   PlusIcon,
   PropertiesIcon,
   SaveIcon,
+  SidebarIcon,
   TrashIcon,
 } from '../../ui/icons';
+import { useMediaQuery } from '../../ui/useMediaQuery';
 import { FileTypeBadge } from '../../ui/FileTypeBadge';
 import { usePaletteStore, type PaletteItem } from '../../state/palette';
 import { allFiles } from '../properties/folder';
@@ -81,6 +82,22 @@ export function Workspace() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
   const sidebarWidth = useUiStore((s) => s.sidebarWidth);
+  const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
+  const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
+  // Wide screens keep the file list as a column that can be collapsed; narrow ones show it
+  // over the document only when asked (Tailwind's `md`).
+  const wide = useMediaQuery('(min-width: 48rem)');
+  const filesShown = wide ? !sidebarCollapsed : sidebarOpen;
+  const sidebarRef = useRef<HTMLElement>(null);
+  const filesButtonRef = useRef<HTMLButtonElement>(null);
+  const setFilesShown = (shown: boolean) => {
+    // Focus inside a list that is about to hide goes back to the button that shows it again.
+    if (!shown && sidebarRef.current?.contains(document.activeElement)) {
+      filesButtonRef.current?.focus();
+    }
+    if (wide) setSidebarCollapsed(!shown);
+    else setSidebarOpen(shown);
+  };
 
   const workspaceKey = workspaceKeyOf(ref, branch ?? '');
   const tabs = useOpenTabs(workspaceKey);
@@ -183,6 +200,7 @@ export function Workspace() {
     setRenamingPath(null);
     setPendingCreate({ kind, parent });
     setSidebarOpen(true);
+    setSidebarCollapsed(false);
   };
 
   const nameProblem = (name: string): string | null => {
@@ -410,6 +428,17 @@ export function Workspace() {
         },
       },
       {
+        id: 'ws:files',
+        group: 'actions',
+        label: filesShown ? t('tree.hide') : t('tree.show'),
+        icon: <SidebarIcon />,
+        shortcut: SHORTCUTS.toggleFiles,
+        keywords: t('palette.keywords.files'),
+        onSelect: () => {
+          setFilesShown(!filesShown);
+        },
+      },
+      {
         id: 'ws:drafts',
         group: 'actions',
         label: t('drafts.title'),
@@ -463,8 +492,12 @@ export function Workspace() {
     [setPaletteSource],
   );
 
-  // ⇧⌘D: the drafts list. ⌥⌘N: a new document in the folder in focus.
-  const shortcutsRef = useRef<{ openDrafts: () => void; newDocument: () => void } | null>(null);
+  // ⇧⌘D: the drafts list. ⌥⌘N: a new document in the folder in focus. ⌘\\: the file list.
+  const shortcutsRef = useRef<{
+    openDrafts: () => void;
+    newDocument: () => void;
+    toggleFiles: () => void;
+  } | null>(null);
   // The handlers change every render; the listener reads the latest through the ref.
   useEffect(() => {
     shortcutsRef.current = {
@@ -473,6 +506,9 @@ export function Workspace() {
       },
       newDocument: () => {
         if (root) startCreate('document');
+      },
+      toggleFiles: () => {
+        setFilesShown(!filesShown);
       },
     };
   });
@@ -485,6 +521,9 @@ export function Workspace() {
       } else if (matchesShortcut(e, SHORTCUTS.newDocument)) {
         e.preventDefault();
         shortcutsRef.current?.newDocument();
+      } else if (matchesShortcut(e, SHORTCUTS.toggleFiles)) {
+        e.preventDefault();
+        shortcutsRef.current?.toggleFiles();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -497,17 +536,21 @@ export function Workspace() {
     <WorkspaceContext value={actions}>
       <div className="flex h-full flex-col bg-paper">
         <AppHeader>
-          <Button
-            variant="quiet"
-            className="md:hidden"
-            aria-expanded={sidebarOpen}
+          <button
+            ref={filesButtonRef}
+            type="button"
+            aria-label={t('tree.label')}
+            aria-expanded={filesShown}
             aria-controls="file-sidebar"
+            aria-keyshortcuts={ariaShortcut(SHORTCUTS.toggleFiles)}
+            title={`${filesShown ? t('tree.hide') : t('tree.show')} (${shortcutLabel(SHORTCUTS.toggleFiles)})`}
             onClick={() => {
-              setSidebarOpen(!sidebarOpen);
+              setFilesShown(!filesShown);
             }}
+            className="grid size-8 shrink-0 place-items-center rounded-sm text-ink-muted transition-colors duration-100 hover:bg-paper-sunken hover:text-ink aria-expanded:text-ink"
           >
-            {t('tree.label')}
-          </Button>
+            <SidebarIcon />
+          </button>
           <nav aria-label="breadcrumb" className="min-w-0 truncate text-meta text-ink-muted">
             <span className="text-ink-faint">{owner} / </span>
             <span className="text-ink">{repo}</span>
@@ -558,13 +601,15 @@ export function Workspace() {
 
         <div className="relative flex min-h-0 flex-1">
           <aside
+            ref={sidebarRef}
             id="file-sidebar"
             aria-label={t('tree.label')}
             style={{ '--sidebar-width': `${sidebarWidth}px` } as CSSProperties}
             className={[
               'w-72 shrink-0 flex-col overflow-hidden bg-paper-sunken text-ui md:w-[var(--sidebar-width)]',
-              'absolute inset-y-0 left-0 z-10 border-r border-rule md:static md:flex md:border-r-0',
+              'absolute inset-y-0 left-0 z-10 border-r border-rule md:static md:border-r-0',
               sidebarOpen ? 'flex' : 'hidden',
+              sidebarCollapsed ? 'md:hidden' : 'md:flex',
             ].join(' ')}
           >
             <div className="flex h-9 shrink-0 items-center gap-1 border-b border-rule pl-3 pr-1.5">
@@ -667,7 +712,7 @@ export function Workspace() {
             </div>
           </aside>
 
-          <SidebarResizer controls="file-sidebar" />
+          {!sidebarCollapsed && <SidebarResizer controls="file-sidebar" />}
 
           <main className="flex min-w-0 flex-1 flex-col">
             <TabBar

@@ -276,3 +276,13 @@ export function HomeIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A window with a column on its left: the file list. */
+export function SidebarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1" />
+      <path d="M6 2.75v10.5" />
+    </Icon>
+  );
+}

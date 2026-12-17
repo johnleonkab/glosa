@@ -115,6 +115,9 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   folder and everything inside it move together. Creating saves a version to GitHub right away. Folders are kept with a
   hidden `.gitkeep` file (Git has no empty folders); the file tree hides it. Only `.md` files
   can be created.
+- The file list column can be hidden completely: the button at the start of the header, ⌘\\
+  (Ctrl+\\) or quick open. On wide screens it collapses and stays collapsed on the device
+  (`state/ui.ts`); on narrow screens it opens over the document. Creating a document shows it.
 - The file tree has its own context menu (`ui/ContextMenu`, right click, the menu key or
   Shift+F10) instead of the browser's: open, new document/folder/properties format inside a
   folder, rename, delete. Deleting (also the Delete key) asks first, says how many files a

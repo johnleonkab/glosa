@@ -24,6 +24,9 @@
   },
   "tree": {
     "label": "Files",
+    "show": "Show files",
+    "hide": "Hide files",
+    "toggle": "Show or hide files",
     "loadError": "We couldn't load the files.",
     "truncated": "This repository is very large and not every file is shown.",
     "empty": "This repository is empty.",
@@ -893,7 +896,8 @@
     "keywords": {
       "settings": "preferences settings account configuration",
       "drafts": "drafts copies versions",
-      "save": "save version"
+      "save": "save version",
+      "files": "files list sidebar column panel"
     }
   }
 }
