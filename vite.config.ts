@@ -28,8 +28,8 @@ function socialPreview(): Plugin {
   const site = (process.env.VITE_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
   const title = 'Glosa';
   const description =
-    'Escribe en Markdown. Glosa guarda cada versión en tu GitHub: borradores, comentarios en el ' +
-    'margen y propuestas antes de publicar, sin saber Git.';
+    'Pon a todo tu equipo a trabajar con Git, tan fácil como escribir un documento: borradores, ' +
+    'comentarios en el margen y propuestas antes de publicar, sin aprender Git.';
   const image = `${site}/og.png`;
   const tags: [string, string, string][] = [
     ['property', 'og:type', 'website'],
@@ -43,7 +43,7 @@ function socialPreview(): Plugin {
     [
       'property',
       'og:image:alt',
-      'Glosa: escribe en Markdown; cada versión se guarda en tu GitHub.',
+      'Glosa: pon a todo tu equipo a trabajar con Git, tan fácil como escribir un documento.',
     ],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', title],

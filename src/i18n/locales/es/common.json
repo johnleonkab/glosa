@@ -391,8 +391,8 @@
   },
   "landing": {
     "signIn": "Entrar",
-    "title": "Escribe en Markdown. Glosa guarda cada versión en tu GitHub.",
-    "body": "Un editor para documentos que necesitan historia: borradores, propuestas antes de publicar y comentarios en el margen. No hace falta saber Git, y no hay servidores de por medio: todo vive en tus repositorios.",
+    "title": "Pon a todo tu equipo a trabajar con Git. Tan fácil como escribir un documento.",
+    "body": "Borradores, propuestas antes de publicar y comentarios en el margen, en un editor tan sencillo como un documento cualquiera. Nadie en tu equipo tiene que aprender Git, y no hay servidores de por medio: todo vive en tus repositorios.",
     "githubNote": "Necesitas una cuenta de GitHub, que es gratuita. <0>Crear una cuenta</0>.",
     "specimen": {
       "label": "Un documento en Glosa, con un comentario en el margen y su historial",
