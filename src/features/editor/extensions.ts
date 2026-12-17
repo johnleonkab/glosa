@@ -6,6 +6,7 @@ import { Markdown } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
 import { CommentHighlights } from './comment-highlights';
 import { RepoImage } from './image';
+import { MermaidCodeBlock, type MermaidLabels } from './mermaid';
 import {
   FootnoteDefinition,
   FootnoteReference,
@@ -24,6 +25,8 @@ export interface EditorExtensionOptions {
   /** Resolves images stored in the repository (relative paths). */
   resolveImage?: (src: string) => Promise<string | null>;
   missingImageLabel?: string;
+  /** Texts for the diagram/code switch on ```mermaid blocks. */
+  mermaidLabels?: MermaidLabels;
 }
 
 export function markdownExtensions(options: EditorExtensionOptions = {}): AnyExtension[] {
@@ -31,6 +34,7 @@ export function markdownExtensions(options: EditorExtensionOptions = {}): AnyExt
     StarterKit.configure({
       underline: false,
       link: false,
+      codeBlock: false,
       heading: { levels: [1, 2, 3, 4, 5, 6] },
     }),
     MarkdownLink.configure({
@@ -39,6 +43,7 @@ export function markdownExtensions(options: EditorExtensionOptions = {}): AnyExt
       defaultProtocol: 'https',
       HTMLAttributes: { rel: 'noreferrer', target: '_blank' },
     }),
+    MermaidCodeBlock.configure({ labels: options.mermaidLabels ?? null }),
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),

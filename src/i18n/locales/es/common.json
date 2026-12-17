@@ -129,6 +129,14 @@
     "wrongType": "Ese tipo de archivo no es una imagen admitida.",
     "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo."
   },
+  "mermaid": {
+    "view": "Ver como",
+    "diagram": "Diagrama",
+    "code": "Código",
+    "alt": "Diagrama Mermaid",
+    "loading": "Dibujando el diagrama…",
+    "error": "No se puede dibujar este diagrama. Revisa su código."
+  },
   "properties": {
     "title": "Propiedades",
     "showSource": "Ver YAML",

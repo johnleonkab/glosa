@@ -12,6 +12,7 @@ const lossless: Record<string, string> = {
   tasks: '- [ ] todo\n- [x] done\n',
   quote: '> A quote\n',
   code: '```ts\nconst a = 1;\n\n\n\nconst b = 2;\n```\n',
+  mermaid: '```mermaid\ngraph TD\n  A[Start] --> B{Ok?}\n  B -- yes --> C\n```\n',
   image: '![Cover](https://example.com/cover.png "t")\n',
   hr: 'Before\n\n---\n\nAfter\n',
   hardBreak: 'line one  \nline two\n',

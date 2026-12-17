@@ -129,6 +129,14 @@
     "wrongType": "That file type isn't a supported image.",
     "uploadError": "Couldn't upload the image. Please try again."
   },
+  "mermaid": {
+    "view": "Show as",
+    "diagram": "Diagram",
+    "code": "Code",
+    "alt": "Mermaid diagram",
+    "loading": "Drawing the diagram…",
+    "error": "This diagram can't be drawn. Check its code."
+  },
   "properties": {
     "title": "Properties",
     "showSource": "View YAML",
