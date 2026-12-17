@@ -120,6 +120,10 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   folder, rename, delete. Deleting (also the Delete key) asks first, says how many files a
   folder takes with it and whether unsaved changes go too, and is one version (history keeps
   it). A folder left empty by a delete keeps a `.gitkeep`.
+- Mermaid: a ` ```mermaid ` code block shows as a diagram, with a switch to see and edit
+  its code (`features/editor/mermaid.ts`); the cursor entering it shows the code. Only the view
+  changes, never the Markdown. Mermaid loads on demand, and its SVG is shown through an `<img>`
+  (never inserted into the page), with plain-text labels.
 - Uploaded images are saved right away to an `assets/` folder next to the document, with a
   unique name, and inserted as a relative path (`![alt](assets/x.png)`) that also works on
   github.com. Private-repo images are shown by resolving the path through the GitHub API.
