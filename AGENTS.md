@@ -188,6 +188,15 @@ APIs out of `app.ts`, `session.ts`, `config.ts` and `providers.ts`.
   "Review changes" and "Open". The open draft and your own versions are left out. Only the
   acknowledged versions (names and SHAs) are kept on the device; news is rebuilt from GitHub.
   Webhooks would need a stateful server with live connections, which Glosa doesn't have.
+- What changed (`features/recap`, `core/recap`, `core/github/recap.ts`, `server/recap.ts`): a header
+  button opens a recap written by Gemini of what changed since the person's last visit to the
+  space, 7 days back at most, with the dates it covers always in sight. The browser reads GitHub
+  (the activity log gives the exact before and after of each draft, plus proposals), picks the
+  changes that matter (documents first, no lockfiles) and sends one text to `POST /api/recap`; the
+  server holds the key and the instructions. Off without `GEMINI_API_KEY`, and in the desktop app.
+  Nothing is sent until someone opens it, and the AI isn't asked when nothing changed. Each point
+  links to its versions and proposals; the AI's text is always shown as plain text. A visit ends
+  after 30 minutes away; only its times are kept, on the device (`glosa:visit:…`).
 - Comments: each conversation is a GitHub issue labeled `glosa` (replies are issue comments,
   resolving closes it). Glosa's data (path, quote with context) is a hidden HTML comment at the
   top of the issue body (`core/comments/format.ts`); on github.com it reads as a normal issue.

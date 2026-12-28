@@ -7,7 +7,8 @@ import {
 import type { PublicConfig } from '../types.ts';
 import { resetIdentity, track } from './analytics.ts';
 
-const CSRF_HEADER = { 'X-Glosa-Request': '1' };
+/** Browsers can't add it cross-origin, so other sites can't make these requests. */
+export const CSRF_HEADER = { 'X-Glosa-Request': '1' };
 
 /** Auth for the web build: talks to the Glosa server, which keeps tokens in an encrypted cookie. */
 export function createWebAuthProvider(): AuthProvider {

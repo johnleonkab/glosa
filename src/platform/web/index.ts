@@ -5,6 +5,7 @@ import { createPendingViewStore } from '../../core/views/pending.ts';
 import type { Platform } from '../types.ts';
 import { createWebAuthProvider, fetchPublicConfig } from './auth.ts';
 import { createIdbStore } from './idb-store.ts';
+import { writeRecap } from './recap.ts';
 
 /** The web build: a small stateless server signs people in; drafts live in IndexedDB. */
 export function createWebPlatform(): Platform {
@@ -17,6 +18,7 @@ export function createWebPlatform(): Platform {
     drafts: createDraftStore(storage),
     pendingComments: createPendingStore(storage),
     pendingViews: createPendingViewStore(storage),
+    writeRecap,
     config: fetchPublicConfig,
   };
 }

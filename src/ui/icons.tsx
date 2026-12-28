@@ -237,6 +237,16 @@ export function PropertiesIcon(props: IconProps) {
   );
 }
 
+/** Lines of text with a rule in the margin: the gist of what changed. */
+export function RecapIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.75 2.75v10.5" />
+      <path d="M6 4h7.25M6 8h7.25M6 12h4" />
+    </Icon>
+  );
+}
+
 /** A curved arrow back: discard unsaved changes. */
 export function UndoIcon(props: IconProps) {
   return (

@@ -594,6 +594,8 @@
         "GITHUB_APP_SLUG": "Your app's short name (from github.com/apps/<name>).",
         "GOOGLE_CLIENT_ID": "Only if you turn on Google sign-in.",
         "GOOGLE_CLIENT_SECRET": "Only if you turn on Google sign-in.",
+        "GEMINI_API_KEY": "Optional: a Gemini API key (Google AI Studio). Turns on the \"What changed\" summaries, which send the space's recent messages and changes to Google.",
+        "GEMINI_MODEL": "Optional: the Gemini model that writes the summaries. Defaults to gemini-3.8-flash.",
         "SOURCE_URL": "Where your installation's source code is published. In practice required if you modify it (see license).",
         "GLOSA_DOMAIN": "Only on a VPS with Docker: your domain, or <ip>.sslip.io if you don't have one.",
         "PORT": "The Node server's port. 8787 by default.",
@@ -862,6 +864,31 @@
     "andOthers_one": "and {{count}} more",
     "andOthers_other": "and {{count}} more"
   },
+  "recap": {
+    "title": "What changed",
+    "hint": "What changed: a summary written with AI (Gemini)",
+    "working": "Reading the changes and writing the summary…",
+    "range": {
+      "visit": "Since your last visit on this device",
+      "capped": "The last 7 days: your last visit was before that",
+      "first": "The last 7 days: this is your first visit on this device",
+      "week": "The last 7 days"
+    },
+    "nothing": "Nothing changed in this period.",
+    "sources": "Where it comes from",
+    "ai": "Written by Gemini, Google's AI, from this period's $t(glossary:version.other), $t(glossary:proposal.other) and changes. It can be wrong: the links lead to the originals.",
+    "seeWeek": "See the last 7 days",
+    "seeVisit": "See since my last visit",
+    "refresh": "Update",
+    "retry": "Try again",
+    "close": "Close",
+    "error": {
+      "busy": "Gemini is overloaded or out of quota. Try again in a while.",
+      "signed-out": "Your session has expired. Reload the page and sign in again.",
+      "failed": "Couldn't write the summary.",
+      "github": "Couldn't read the changes from GitHub."
+    }
+  },
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "general": "General",
@@ -904,7 +931,8 @@
       "settings": "preferences settings account configuration",
       "drafts": "drafts copies versions",
       "save": "save version",
-      "files": "files list sidebar column panel"
+      "files": "files list sidebar column panel",
+      "recap": "summary recap news changes ai gemini last visit"
     }
   },
   "views": {

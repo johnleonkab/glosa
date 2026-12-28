@@ -13,6 +13,7 @@ const config: ServerConfig = {
   sourceUrl: 'https://example.com/glosa',
   github: { clientId: 'Iv1.test', clientSecret: 'secret', appSlug: 'glosa-test' },
   google: null,
+  gemini: null,
 };
 const app = createApp(config, createProviders(config));
 

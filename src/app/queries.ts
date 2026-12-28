@@ -10,8 +10,13 @@ import {
   listFileHistory,
 } from '../core/github/api.ts';
 import { compareDrafts, getFiles, listDrafts } from '../core/github/drafts.ts';
+import { collectChanges } from '../core/github/recap.ts';
 import type { RepoRef } from '../core/github/types.ts';
 import { documentPreview } from '../core/markdown/preview.ts';
+import { recapMaterial } from '../core/recap/material.ts';
+import { recapRange, type RecapRange } from '../core/recap/range.ts';
+import type { RecapSummary } from '../core/recap/types.ts';
+import i18n from '../i18n';
 import { usePlatform } from './platform-context';
 
 export const queryKeys = {
@@ -31,6 +36,8 @@ export const queryKeys = {
   branches: (r: RepoRef) => ['branches', r.owner, r.repo] as const,
   compare: (r: RepoRef, base: string, head: string) =>
     ['compare', r.owner, r.repo, base, head] as const,
+  recap: (r: RepoRef, mode: 'visit' | 'week', since: number | null, language: string) =>
+    ['recap', r.owner, r.repo, mode, since, language] as const,
   files: (r: RepoRef, commitSha: string) => ['files', r.owner, r.repo, commitSha] as const,
 };
 
@@ -183,5 +190,60 @@ export function useVersionFiles(ref: RepoRef, commitSha: string | undefined) {
     enabled: commitSha !== undefined,
     staleTime: Infinity,
     gcTime: 10 * 60 * 1000,
+  });
+}
+
+/** Whether this instance can write recaps (it has a Gemini key, and a server to use it). */
+export function useRecapAvailable(): boolean {
+  const { writeRecap } = usePlatform();
+  const config = usePublicConfig().data;
+  return writeRecap !== null && (config?.recapEnabled ?? false);
+}
+
+/** A version or a publish proposal a recap is based on. */
+export interface RecapSource {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface Recap {
+  range: RecapRange;
+  /** Null when nothing changed (the AI is not asked). */
+  summary: RecapSummary | null;
+  sources: RecapSource[];
+}
+
+/**
+ * What changed in a space, summarized by AI: since the last visit (a week at most) or during the
+ * last week. Written once and kept until the page closes; `refetch` writes it again.
+ */
+export function useRecap(
+  ref: RepoRef,
+  defaultBranch: string,
+  mode: 'visit' | 'week',
+  since: number | null,
+  nameOf: (draft: string) => string,
+) {
+  const { github, writeRecap } = usePlatform();
+  const language = i18n.resolvedLanguage === 'es' ? 'es' : 'en';
+  return useQuery({
+    queryKey: queryKeys.recap(ref, mode, since, language),
+    queryFn: async (): Promise<Recap> => {
+      const range = recapRange(mode, since, Date.now());
+      const changes = await collectChanges(github, ref, defaultBranch, range.from);
+      const sources = [...changes.versions, ...changes.proposals].map(({ id, title, url }) => ({
+        id,
+        title,
+        url,
+      }));
+      if (sources.length === 0 || !writeRecap) return { range, summary: null, sources };
+      const material = recapMaterial(changes, range, nameOf);
+      return { range, summary: await writeRecap({ language, material }), sources };
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+    // Each try costs an AI request: the person decides whether to try again.
+    retry: false,
   });
 }

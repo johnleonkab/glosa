@@ -32,6 +32,10 @@ if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
   secrets.GOOGLE_CLIENT_ID = env.GOOGLE_CLIENT_ID;
   secrets.GOOGLE_CLIENT_SECRET = env.GOOGLE_CLIENT_SECRET;
 }
+if (env.GEMINI_API_KEY) {
+  secrets.GEMINI_API_KEY = env.GEMINI_API_KEY;
+  if (env.GEMINI_MODEL) secrets.GEMINI_MODEL = env.GEMINI_MODEL;
+}
 
 const missing = Object.entries(secrets)
   .filter(([, value]) => !value)

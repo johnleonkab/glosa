@@ -21,6 +21,7 @@ export function createDesktopPlatform(bridge: DesktopBridge): Platform {
     drafts: createDraftStore(storage),
     pendingComments: createPendingStore(storage),
     pendingViews: createPendingViewStore(storage),
+    writeRecap: null,
     config: () => bridge.config(),
   };
 }

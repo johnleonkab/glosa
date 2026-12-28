@@ -34,6 +34,8 @@ const VARIABLES = [
   { name: 'GITHUB_APP_SLUG', required: true },
   { name: 'GOOGLE_CLIENT_ID', required: false },
   { name: 'GOOGLE_CLIENT_SECRET', required: false },
+  { name: 'GEMINI_API_KEY', required: false },
+  { name: 'GEMINI_MODEL', required: false },
   { name: 'SOURCE_URL', required: false },
   { name: 'GLOSA_DOMAIN', required: false },
   { name: 'PORT', required: false },

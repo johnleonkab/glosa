@@ -594,6 +594,8 @@
         "GITHUB_APP_SLUG": "El nombre corto de tu app (de github.com/apps/<nombre>).",
         "GOOGLE_CLIENT_ID": "Solo si activas el acceso con Google.",
         "GOOGLE_CLIENT_SECRET": "Solo si activas el acceso con Google.",
+        "GEMINI_API_KEY": "Opcional: clave de la API de Gemini (Google AI Studio). Activa los resúmenes de «Qué ha cambiado», que envían a Google los mensajes y cambios recientes del espacio.",
+        "GEMINI_MODEL": "Opcional: el modelo de Gemini que escribe los resúmenes. Por defecto, gemini-3.8-flash.",
         "SOURCE_URL": "Dónde está publicado el código de tu instalación. Obligatorio en la práctica si la modificas (ver licencia).",
         "GLOSA_DOMAIN": "Solo en un VPS con Docker: tu dominio, o <ip>.sslip.io si no tienes.",
         "PORT": "Puerto del servidor en Node. Por defecto, 8787.",
@@ -862,6 +864,31 @@
     "andOthers_one": "y {{count}} más",
     "andOthers_other": "y {{count}} más"
   },
+  "recap": {
+    "title": "Qué ha cambiado",
+    "hint": "Qué ha cambiado: resumen escrito con IA (Gemini)",
+    "working": "Leyendo los cambios y escribiendo el resumen…",
+    "range": {
+      "visit": "Desde tu última visita en este dispositivo",
+      "capped": "Los últimos 7 días: tu última visita fue antes",
+      "first": "Los últimos 7 días: es tu primera visita en este dispositivo",
+      "week": "Los últimos 7 días"
+    },
+    "nothing": "No ha cambiado nada en este periodo.",
+    "sources": "De dónde sale",
+    "ai": "Lo escribe Gemini, la IA de Google, a partir de las $t(glossary:version.other), las $t(glossary:proposal.other) y los cambios de este periodo. Puede equivocarse: los enlaces llevan al original.",
+    "seeWeek": "Ver los últimos 7 días",
+    "seeVisit": "Ver desde mi última visita",
+    "refresh": "Actualizar",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "error": {
+      "busy": "Gemini está saturado o se ha agotado su cuota. Prueba dentro de un rato.",
+      "signed-out": "Tu sesión ha caducado. Recarga la página y vuelve a entrar.",
+      "failed": "No se ha podido escribir el resumen.",
+      "github": "No se han podido leer los cambios de GitHub."
+    }
+  },
   "shortcuts": {
     "title": "Atajos de teclado",
     "general": "General",
@@ -904,7 +931,8 @@
       "settings": "preferencias ajustes cuenta configuración",
       "drafts": "borradores copias versiones",
       "save": "guardar versión",
-      "files": "archivos lista barra lateral columna panel"
+      "files": "archivos lista barra lateral columna panel",
+      "recap": "resumen novedades cambios ia gemini última visita"
     }
   },
   "views": {
