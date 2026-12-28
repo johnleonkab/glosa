@@ -1,5 +1,13 @@
 export const DEFAULT_SOURCE_URL = 'https://github.com/johnleonkab/glosa';
 
+/** Used unless GEMINI_MODEL says otherwise. */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+
+export interface GeminiConfig {
+  apiKey: string;
+  model: string;
+}
+
 export interface ServerConfig {
   port: number;
   publicUrl: URL;
@@ -9,6 +17,8 @@ export interface ServerConfig {
   sourceUrl: string;
   github: { clientId: string; clientSecret: string; appSlug: string };
   google: { clientId: string; clientSecret: string } | null;
+  /** Writes the "What changed" recaps. Null turns them off. */
+  gemini: GeminiConfig | null;
 }
 
 function required(env: EnvVars, name: string): string {
@@ -34,6 +44,8 @@ export function loadConfig(env: EnvVars): ServerConfig {
   const sourceUrl = str(env, 'SOURCE_URL')?.trim();
   const googleId = str(env, 'GOOGLE_CLIENT_ID')?.trim();
   const googleSecret = str(env, 'GOOGLE_CLIENT_SECRET')?.trim();
+  const geminiKey = str(env, 'GEMINI_API_KEY')?.trim();
+  const geminiModel = str(env, 'GEMINI_MODEL')?.trim() ?? '';
 
   return {
     port: Number(str(env, 'PORT') ?? 8787),
@@ -47,5 +59,8 @@ export function loadConfig(env: EnvVars): ServerConfig {
       appSlug: required(env, 'GITHUB_APP_SLUG'),
     },
     google: googleId && googleSecret ? { clientId: googleId, clientSecret: googleSecret } : null,
+    gemini: geminiKey
+      ? { apiKey: geminiKey, model: geminiModel === '' ? DEFAULT_GEMINI_MODEL : geminiModel }
+      : null,
   };
 }

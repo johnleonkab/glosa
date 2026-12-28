@@ -25,6 +25,32 @@ export function diffHeads(seen: ReadonlyMap<string, string>, now: readonly Draft
   return changes;
 }
 
+/** A commit as GitHub's lists and comparisons describe it. */
+interface CommitLike {
+  sha: string;
+  html_url: string;
+  commit: {
+    message: string;
+    author: { name?: string; date?: string } | null;
+    committer: { date?: string } | null;
+  };
+  author: { login?: string; avatar_url?: string } | null;
+}
+
+export function toHistoryEntry(c: CommitLike): HistoryEntry {
+  const [title = '', ...rest] = c.commit.message.split('\n');
+  return {
+    sha: c.sha,
+    title,
+    body: rest.join('\n').trim(),
+    authorName: c.commit.author?.name ?? c.author?.login ?? '',
+    authorLogin: c.author?.login ?? null,
+    avatarUrl: c.author?.avatar_url ?? null,
+    date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
+    url: c.html_url,
+  };
+}
+
 /**
  * The versions `head` has that `base` doesn't, newest first (at most `limit`). Throws when GitHub
  * can't compare them (e.g. the draft was rewritten and `base` no longer exists).
@@ -41,21 +67,6 @@ export async function versionsBetween(
     basehead: `${base}...${head}`,
     per_page: limit,
   });
-  const entries = data.commits
-    .slice(-limit)
-    .reverse()
-    .map((c): HistoryEntry => {
-      const [title = '', ...rest] = c.commit.message.split('\n');
-      return {
-        sha: c.sha,
-        title,
-        body: rest.join('\n').trim(),
-        authorName: c.commit.author?.name ?? c.author?.login ?? '',
-        authorLogin: c.author?.login ?? null,
-        avatarUrl: c.author?.avatar_url ?? null,
-        date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
-        url: c.html_url,
-      };
-    });
+  const entries = data.commits.slice(-limit).reverse().map(toHistoryEntry);
   return { entries, total: data.ahead_by };
 }

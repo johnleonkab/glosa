@@ -2,7 +2,13 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { track } from '../../platform/web/analytics';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useDraftList, useDraftPaths, useRepo, useRepoTree } from '../../app/queries';
+import {
+  useDraftList,
+  useDraftPaths,
+  useRecapAvailable,
+  useRepo,
+  useRepoTree,
+} from '../../app/queries';
 import { useWatchBranch } from './useWatchBranch';
 import { isEditable } from '../../core/files.ts';
 import { filesUnder, findFile } from '../../core/github/tree.ts';
@@ -22,6 +28,7 @@ import {
   PencilIcon,
   PlusIcon,
   PropertiesIcon,
+  RecapIcon,
   SaveIcon,
   SidebarIcon,
   TableIcon,
@@ -50,6 +57,7 @@ import { DraftsDialog } from '../drafts/DraftsDialog';
 import { useDraftName } from '../drafts/labels';
 import { ReviewDialog } from '../drafts/ReviewDialog';
 import { EditorPane } from '../editor/EditorPane';
+import { RecapMenu } from '../recap/RecapMenu';
 import { FileTree, type PendingCreate } from '../file-tree/FileTree';
 import { AppHeader } from './AppHeader';
 import { EmptyState } from './EmptyState';
@@ -146,6 +154,8 @@ export function Workspace() {
   const defaultBranch = repoInfo.data?.defaultBranch;
   const draftName = useDraftName(defaultBranch);
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const recapAvailable = useRecapAvailable();
   const activity = useDraftActivity(ref, branch, defaultBranch);
   /** Folder whose properties format is about to be created. */
   const [formatFolder, setFormatFolder] = useState<string | null>(null);
@@ -532,6 +542,20 @@ export function Workspace() {
           setDraftsOpen(true);
         },
       },
+      ...(recapAvailable
+        ? [
+            {
+              id: 'ws:recap',
+              group: 'actions' as const,
+              label: t('recap.title'),
+              icon: <RecapIcon />,
+              keywords: t('palette.keywords.recap'),
+              onSelect: () => {
+                setRecapOpen(true);
+              },
+            },
+          ]
+        : []),
       ...(active
         ? [
             {
@@ -665,7 +689,16 @@ export function Workspace() {
             </button>
           )}
           {branch && (
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-1">
+              {defaultBranch && (
+                <RecapMenu
+                  key={`${owner}/${repo}`}
+                  repo={ref}
+                  defaultBranch={defaultBranch}
+                  open={recapOpen}
+                  onOpenChange={setRecapOpen}
+                />
+              )}
               <ActivityMenu
                 items={activity.items}
                 unread={activity.unread}

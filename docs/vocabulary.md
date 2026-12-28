@@ -28,6 +28,7 @@ Do not ship a 🟡 term in a user-facing release without validating it.
 | reopen issue                     | reabrir                               | reopen                              | 🟡                                                              |
 | diff                             | cambios ("Revisar cambios")           | changes ("Review changes")          | ✅                                                              |
 | history (`git log`)              | historial                             | history                             | 🟡                                                              |
+| recap of recent activity (AI)    | qué ha cambiado / resumen             | what changed / summary              | 🟡                                                              |
 | revert                           | _(to decide)_                         | _(to decide)_                       | —                                                               |
 | conflict                         | partes que habéis cambiado los dos    | parts you both changed              | 🟡                                                              |
 | resolve conflict                 | elegir qué conservar                  | choose what to keep                 | 🟡                                                              |

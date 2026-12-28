@@ -1,8 +1,10 @@
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import * as oidc from 'openid-client';
 import type { ServerConfig } from './config.ts';
 import type { Providers } from './providers.ts';
+import { MAX_RECAP_BODY, parseRecapRequest, writeRecap } from './recap.ts';
 import { STATIC_HEADERS } from './security-headers.ts';
 import {
   DESKTOP_HANDOFF_MAX_AGE_S,
@@ -146,6 +148,7 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
   app.get('/api/config', (c) =>
     c.json({
       googleEnabled: providers.google !== null,
+      recapEnabled: config.gemini !== null,
       sourceUrl: config.sourceUrl,
       githubAppInstallUrl: `https://github.com/apps/${config.github.appSlug}/installations/new`,
     }),
@@ -208,6 +211,34 @@ export function createApp(config: ServerConfig, providers: Providers, log?: AppL
 
     return c.json({ token: account.accessToken, expiresAt: account.accessTokenExpiresAt });
   });
+
+  // ---- "What changed" recaps --------------------------------------------------------------
+
+  /** Only for people signed in with GitHub: every recap spends the instance's Gemini quota. */
+  app.post(
+    '/api/recap',
+    bodyLimit({
+      maxSize: MAX_RECAP_BODY,
+      onError: (c) => c.json({ error: 'too_large' }, 413),
+    }),
+    async (c) => {
+      c.header('Cache-Control', 'no-store');
+      if (c.req.header('X-Glosa-Request') !== '1') return c.json({ error: 'forbidden' }, 403);
+      if (!config.gemini) return c.json({ error: 'not_found' }, 404);
+      const session = await readSession(c);
+      if (!session.github) return c.json({ error: 'github_not_connected' }, 401);
+      const request = parseRecapRequest(await c.req.json().catch(() => null));
+      if (!request) return c.json({ error: 'bad_request' }, 400);
+
+      const result = await writeRecap(config.gemini, request);
+      if ('error' in result) {
+        console.warn(`[recap] ${result.detail}`);
+        log?.('warn', 'recap_failed', { reason: result.error });
+        return c.json({ error: result.error }, result.error === 'busy' ? 503 : 502);
+      }
+      return c.json(result.summary);
+    },
+  );
 
   // ---- OAuth round trips -----------------------------------------------------------------
 

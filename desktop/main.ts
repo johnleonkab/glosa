@@ -230,6 +230,8 @@ function registerBridge() {
 
   ipcMain.handle('glosa:config', () => ({
     googleEnabled: false,
+    // Recaps need the Glosa server, which holds the Gemini key.
+    recapEnabled: false,
     sourceUrl: GLOSA_SOURCE_URL,
     githubAppInstallUrl: `https://github.com/apps/${GLOSA_APP_SLUG}/installations/new`,
   }));

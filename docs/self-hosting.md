@@ -60,6 +60,24 @@ Google sign-in only identifies the person. They still connect GitHub before they
 
 Leave both empty to hide the Google button.
 
+## (Optional) "What changed" recaps with Gemini
+
+A button in the header summarizes what changed in a space since the person's last visit (a week at
+most). It is off unless you set a key.
+
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/apikey) → `GEMINI_API_KEY`.
+2. Optionally choose the model with `GEMINI_MODEL` (Gemini 3 or later; `gemini-3.8-flash` by default).
+
+- **What is sent to Google:** when someone opens a recap, and only then, the messages of recent
+  versions, the text of recent publish proposals and the main changed lines of files (at most
+  120,000 characters), private repositories included. Check that Google's terms for your key suit
+  your documents: free and paid tiers treat data differently.
+- **The key stays on the server.** The browser reads the changes from GitHub and sends them to
+  `POST /api/recap`; the server adds the instructions and calls Gemini. Nothing is stored.
+- **Cost:** anyone who can sign in to your instance can ask for recaps, and Glosa keeps no state to
+  count them. On a public instance, set a quota or a spending limit for the key in Google.
+- The desktop app has no server, so it doesn't offer recaps.
+
 ## 3. Configure
 
 ```sh
